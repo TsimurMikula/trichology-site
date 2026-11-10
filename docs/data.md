@@ -1,0 +1,81 @@
+# Данные и параметры ссылок
+
+Часть `site/ARCHITECTURE.md`. Схема каждого файла после его задачи живёт в `domain/schema.ts` — она главнее примеров ниже; здесь — правила и «почему».
+
+## 4. Данные (`content/`)
+Форма каждого файла — схема Valibot в `domain/schema.ts`. Цены в JSON — BYN, в `domain` — копейки. Числа из настроек в текстах — подстановками: `{delivery.price}`, `{delivery.daysMin}`, `{returns.days}`.
+
+**products.json:**
+```jsonc
+{
+  "id": "lotion-x-100",              // не меняется; на него ссылаются подбор, наборы, заказы
+  "slug": "losyon-protiv-vypadeniya-x",
+  "kind": "single",                  // single | bundle
+  "section": "vypadenie",            // id из site.json → sections
+  "type": "lotion",                  // lotion | serum | ampoules | shampoo | minoxidil | roller
+  "name": "Лосьон против выпадения, 100 мл",
+  "brand": "…",
+  "purpose": "Когда волосы сыплются сильнее обычного",
+  "visible": true, "inStock": true,
+  "price": 95,                       // за 1 шт.
+  "unitNames": ["флакон", "флакона", "флаконов"],
+  "daysPerUnit": 28,                 // null → нет данных с упаковки (N24)
+  "packs": [
+    { "units": 1 },                  // без price → units × price
+    { "units": 3, "price": 270, "default": true, "gift": "Мерная пипетка и памятка" },
+    { "units": 6, "price": 510, "badge": "выгоднее" }
+  ],
+  "components": [],                  // bundle: [{ "productId": "…", "units": 3 }]
+  "similar": ["serum-x-12"],         // пусто → товары того же раздела
+  "excludeIf": {},                   // ответы подбора, при которых товар нельзя
+  "sections": [{ "id": "forWhom", "title": "Кому подходит", "text": "…" }],   // секции карточки
+  "faq": [{ "q": "…", "a": "…" }],
+  "images": [{ "src": "lotion-x", "alt": "…" }],          // размеры и форматы готовит scripts/images.ts
+  "seo": { "title": "…", "description": "…" }
+}
+```
+Миноксидил: `"excludeIf": { "pol": ["zhen"], "beremennost": ["da"], "sobytie": ["rody"] }`.
+
+**collections.json** (шаблон один для всех): `[{ "path": "/protiv-vypadeniya/syvorotki", "parent": "/protiv-vypadeniya", "filter": { "section": ["vypadenie"], "type": ["serum", "ampoules"] }, "h1": "…", "intro": "…", "text": "…", "faq": [...], "seo": {...} }]`. Индексируется, только если ≥ 2 видимых товаров и есть `text`; иначе страница есть, но `noindex` (и «Сейчас нет» + соседние подборки, если товаров 0).
+
+**Витрины — `home.json` и `landings.json`:** `{ "path": "/boroda", "seo": {...}, "blocks": [{ "type": "hero", "headline": "…", "productId": "kirkland-5" }, { "type": "products", "productIds": ["kirkland-5"] }, { "type": "timeline", "items": [...] }, { "type": "faq", "items": [...] }] }`. Виды блоков — в §8в. Неизвестный вид или неверные данные блока роняют сборку.
+
+**quiz.json:**
+```jsonc
+{
+  "entryQuestion": "cel",
+  "questions": [
+    { "id": "cel", "text": "Чего хотите добиться?", "why": "…", "multiple": false,
+      "options": [{ "id": "vypadenie", "label": "Остановить выпадение", "hint": "…", "summary": "волосы выпадают сильнее обычного" }, …, { "id": "boroda", "feature": "boroda", … }] },
+    { "id": "sobytie", "multiple": true, … },
+    { "id": "pol", "showIf": { "cel": ["vypadenie", "rost", "gusche", "neznayu"] }, … },
+    { "id": "beremennost", "showIf": { "pol": ["zhen"] }, … }
+  ],
+  "breaks": [{ "after": "gde", "text": "…" }],
+  "rules": [
+    { "id": "pleshi", "when": { "gde": ["pleshi"] }, "result": { "kind": "advice", "cta": "trichologist", "text": "…" } },
+    { "id": "boroda", "when": { "cel": ["boroda"] }, "result": { "kind": "product", "productIds": ["kirkland-5"], "pack": 3, "note": "По инструкции — для кожи головы…", "reasons": ["…"] } },
+    { "id": "rost-muzh", "when": { "cel": ["rost"], "pol": ["muzh"], "gde": ["makushka", "viski"] }, "result": { "kind": "product", "productIds": ["kirkland-5", "folixidil-5"], "reasons": ["…"] } },
+    { "id": "rost-zhen", "when": { "cel": ["rost"], "pol": ["zhen"] }, "result": { "kind": "advice", "cta": "consultant", "text": "…" } },
+    { "id": "default", "when": {}, "result": { "kind": "product", "productIds": ["lotion-x-100"], "reasons": ["…"] } }
+  ],
+  "addons": [{ "when": { "kozha": ["zhirnaya"] }, "productId": "shampoo-x-oily", "checked": true }]
+}
+```
+Ответы — всегда списки. `when`: все вопросы совпадают, внутри — любой из ответов. Неотвеченный вопрос не совпадает. `productIds` — первый видимый, в наличии и не запрещённый `excludeIf`; нет такого → следующее правило. `summary` есть у каждого варианта.
+
+**Остальное:** `promos.json` — `[{ code, partner, discount: { type: percent | fixed | none, value }, minTotal, active }]` (коды открыты в коде сайта — для партнёрских это нормально). `delivery.json` — `{ carrier, price, freeFrom, handlingDays, daysMin, daysMax, returns: { days } }`. `messages.json` — шаблоны: сообщение другу, подтверждение покупателю (N34), «Сохранить подбор в Telegram». `features.json` — `{ boroda, promo, remindRefill, reviews, officePicker, saveQuizToTelegram }`. `analytics.json` — `{ metrika, meta, tiktok: { enabled, id } }`. `site.json` — бренд, домен (для абсолютных `canonical`), контакты, реквизиты ИП, консультант, разделы, строка оплаты, `apiBase`, ключ Turnstile, `minReviewsForRating`. `reviews.json` (после запуска) — `{ productId, name, age, rating, weeks, text, photo, verified, date }`; рейтинг показываем с 5 живых отзывов (D51).
+
+**`validateContent` (CI):** уникальные `id`, `slug`, пути (товары, подборки, посадочные не пересекаются); все ссылки существуют (подбор, наборы, похожие, блоки, добавки, `excludeIf`, `showIf`, разделы, `filter` подборок, `parent`); одна фасовка по умолчанию; **цена фасовки ≤ штуки × цена за штуку** (защита от устаревшей цены после смены прайса); последнее правило — `when: {}`; `showIf` — только на более ранний вопрос; нет стоп-слов D53 («гарантируем результат», «вылечит», «врач рекомендует»…); неизвестная подстановка `{…}`.
+
+**Секреты** — переменные окружения Worker, свои в каждом окружении: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_WEBHOOK_SECRET`, `TURNSTILE_SECRET`.
+
+## 5. Параметры ссылок и источник
+| Параметр | Что делает | Неверное значение |
+|---|---|---|
+| `kol` (`?kol=6`) | выбирает фасовку на этой странице | по умолчанию |
+| `promo` (`?promo=anna10`) | подставляет код в заказ (верхний регистр) | на сайте — «промокод не найден», заказ уходит без скидки, код виден другу |
+| `cel` (`/podbor?cel=rost`) | выбирает первый ответ подбора | подбор с начала |
+| `utm_*`, `fbclid`, `ttclid`, `yclid` | источник заказа; метки — для передачи заказов в рекламу с сервера (позже) | — |
+`kol` и `cel` действуют только на открытой странице. Источник хранится в браузере 30 дней, новый вход с `utm`, `promo` или меткой заменяет старый (последний переход); при заказе добавляются куки `_fbc`, `_fbp`, `_ttp`. **Хранилище браузера — только после показа страницы** и в try/catch (иначе ошибка гидратации и прыжок вёрстки; во встроенных браузерах оно может не работать). Блоки фасовок — одной высоты. Ключ черновика с версией; позиции с исчезнувшим товаром или фасовкой выбрасываются.
+**Заказ из каталога:** «В заказ» кладёт 1 шт.; в строке заказа — переключатель «1 / 3 (курс 3 мес.) / 6» и «убрать».
