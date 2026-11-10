@@ -1,53 +1,56 @@
 <!doctype html>
-<html lang="ru" data-palette="a">
+<html lang="ru" data-palette="b">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Копна — макет v1</title>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* Палитры: A «Каштан» (рекомендую), B «Шалфей», C «Клиника» */
-:root,[data-palette="a"]{--bg:#FBF8F6;--surface:#FFFFFF;--ink:#2B201B;--muted:#6E625B;--line:#EADFD8;--primary:#6B3A26;--soft:#F1E6DF;--accent:#4E7262;--accent-soft:#E4ECE7;--strand:#6B3A26}
-[data-palette="b"]{--bg:#F3F5F1;--surface:#FFFFFF;--ink:#1C2621;--muted:#5D6862;--line:#DCE3DD;--primary:#2C5545;--soft:#E2EBE4;--accent:#B7862F;--accent-soft:#F3EAD6;--strand:#2C5545}
-[data-palette="c"]{--bg:#F4F6F9;--surface:#FFFFFF;--ink:#16233A;--muted:#5A6475;--line:#DCE3EC;--primary:#1D4E79;--soft:#E1E9F2;--accent:#B5654A;--accent-soft:#F5E4DD;--strand:#1D4E79}
+/* Палитры и стиль: A «Какао», B «Шалфей», C «Пудра», D «Графит и мёд» */
+[data-palette="a"]{--bg:#FAF6F2;--surface:#FFFFFF;--ink:#33281F;--muted:#6F6359;--line:#E9DFD6;--primary:#86553E;--soft:#F0E5DC;--tint:#E7ECE2;--r:12px;--rc:18px;--hw:800}
+[data-palette="b"]{--bg:#F3F5F1;--surface:#FFFFFF;--ink:#1C2621;--muted:#5D6862;--line:#DCE3DD;--primary:#2C5545;--soft:#E2EBE4;--tint:#F3EAD6;--r:12px;--rc:18px;--hw:800}
+[data-palette="c"]{--bg:#F8F4F4;--surface:#FFFFFF;--ink:#2E2430;--muted:#6B6070;--line:#ECE0E2;--primary:#6E4A6B;--soft:#F0E3E6;--tint:#F6ECE4;--r:24px;--rc:26px;--hw:600}
+[data-palette="d"]{--bg:#FFFFFF;--surface:#FFFFFF;--ink:#1E2022;--muted:#5F6368;--line:#E3E1DC;--primary:#2B2F33;--soft:#F2F1EE;--tint:#F7EBCF;--r:4px;--rc:6px;--hw:700}
 
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"Golos Text",system-ui,sans-serif;background:#E7E4E1;color:var(--ink);padding:20px 16px 48px;font-size:15px;line-height:1.45}
-.bar{max-width:1900px;margin:0 auto 22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;text-align:center}
+body{font-family:"Golos Text",system-ui,sans-serif;background:#E6E4E1;color:var(--ink);padding:20px 16px 48px;font-size:15px;line-height:1.45}
+.bar{max-width:1900px;margin:0 auto 22px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;text-align:center}
 .bar h1{font-size:19px;width:100%}
 .bar p{font-size:13px;color:#555;width:100%}
 .sw{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.sw button{font:600 13px "Golos Text",sans-serif;border:1.5px solid #bbb;background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.sw button{font:600 13px "Golos Text",sans-serif;border:1.5px solid #bbb;background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;display:flex;gap:8px;align-items:center;color:#222}
 .sw button[aria-pressed="true"]{border-color:#222;background:#222;color:#fff}
 .sw i{width:14px;height:14px;border-radius:50%;display:inline-block}
 
-.row{display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+.row{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
 .col{display:flex;flex-direction:column;align-items:center;gap:8px}
 .label{font-size:13px;font-weight:700;color:#333}
 .phone{width:360px;max-width:100%;height:760px;background:var(--bg);border-radius:34px;border:9px solid #1a1a1a;overflow:hidden;position:relative;display:flex;flex-direction:column}
 .scroll{flex:1;overflow-y:auto;padding-bottom:96px}
-.pad{padding:16px 20px}
+.pad{padding:8px 20px 16px}
 
-.top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px}
-.logo{font-weight:800;font-size:22px;letter-spacing:-.8px;color:var(--primary)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;gap:14px}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.8px;color:var(--primary);margin-right:auto}
 .link{font-size:14px;font-weight:600;color:var(--primary);text-decoration:underline;text-underline-offset:3px}
 
-h2{font-size:30px;line-height:1.1;letter-spacing:-.8px;font-weight:800;margin:4px 0 12px}
-h3{font-size:20px;line-height:1.2;letter-spacing:-.3px;font-weight:700;margin-bottom:12px}
+h2{font-size:30px;line-height:1.1;letter-spacing:-.8px;font-weight:var(--hw);margin:4px 0 12px}
+h3{font-size:24px;line-height:1.2;letter-spacing:-.4px;font-weight:var(--hw);margin-bottom:10px}
+h4{font-size:16px;margin-bottom:6px}
 .lead{color:var(--muted);font-size:16px}
 .small{font-size:13px;color:var(--muted)}
 
-.btn{display:block;width:100%;text-align:center;background:var(--primary);color:#fff;font:700 17px "Golos Text",sans-serif;padding:16px;border-radius:12px;border:0;text-decoration:none}
-.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{display:block;width:100%;text-align:center;background:var(--primary);color:#fff;font:700 17px "Golos Text",sans-serif;padding:16px;border-radius:var(--r);border:0;text-decoration:none}
+.btn.sm{display:inline-block;width:auto;font-size:14px;padding:9px 14px}
+.btn.out{background:transparent;color:var(--primary);box-shadow:inset 0 0 0 1.5px var(--primary)}
 .under{font-size:13px;color:var(--muted);margin-top:10px}
+.second{display:block;text-align:center;margin-top:14px;font-weight:600;color:var(--primary);text-decoration:underline;text-underline-offset:3px}
 
-.strands{margin:22px -20px 0;height:150px;display:block}
-
-.timeline{list-style:none;margin-top:4px}
-.timeline li{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.strands{margin:18px -20px 0;height:140px;display:block}
+.timeline{list-style:none}
+.timeline li{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
 .timeline li b{color:var(--primary);font-size:13px}
-.person{display:flex;gap:12px;align-items:center;margin-top:22px;padding:14px;background:var(--soft);border-radius:16px}
-.ava{width:52px;height:52px;border-radius:50%;background:var(--accent-soft);border:2px solid var(--surface);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted)}
+.person{display:flex;gap:12px;align-items:center;margin-top:22px;padding:14px;background:var(--soft);border-radius:var(--rc)}
+.ava{width:52px;height:52px;border-radius:50%;background:var(--tint);border:2px solid var(--surface);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted)}
 .person b{display:block}
 
 .sticky{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px 16px;display:flex;gap:12px;align-items:center}
@@ -55,14 +58,28 @@ h3{font-size:20px;line-height:1.2;letter-spacing:-.3px;font-weight:700;margin-bo
 .sticky .sum{font-size:13px;color:var(--muted);line-height:1.25;white-space:nowrap}
 .sticky .sum b{display:block;font-size:18px;color:var(--ink)}
 
+/* каталог */
+.hint{display:block;background:var(--soft);border-radius:var(--rc);padding:12px 14px;font-size:14px;margin-bottom:14px;color:var(--ink);text-decoration:none}
+.hint b{color:var(--primary);text-decoration:underline;text-underline-offset:3px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -20px 12px;padding:0 20px}
+.chips span{white-space:nowrap;font-size:14px;font-weight:600;padding:8px 13px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line)}
+.chips span.on{background:var(--ink);color:var(--bg);box-shadow:none}
+.item{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.thumb{width:64px;height:64px;border-radius:var(--r);background:var(--soft)}
+.item .nm{font-weight:600;font-size:15px;line-height:1.25}
+.item .ds{font-size:13px;color:var(--muted);margin:2px 0 8px}
+.item .pr{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.item .pr b{font-size:17px}
+.item .pr small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+
 /* квиз */
 .progress{height:4px;background:var(--line);margin:0 20px;border-radius:4px;overflow:hidden}
 .progress span{display:block;height:100%;width:50%;background:var(--primary)}
 .qtop{display:flex;justify-content:space-between;padding:14px 20px 10px;font-size:13px;color:var(--muted)}
-.q{font-size:24px;font-weight:800;line-height:1.15;letter-spacing:-.4px;margin:14px 0 18px}
+.q{font-size:24px;font-weight:var(--hw);line-height:1.15;letter-spacing:-.4px;margin:14px 0 18px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.opt{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 8px 12px;text-align:center;font-size:14px;font-weight:600}
-.opt.sel{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+.opt{background:var(--surface);border-radius:var(--rc);padding:12px 8px;text-align:center;font-size:14px;font-weight:600;box-shadow:inset 0 0 0 1.5px var(--line)}
+.opt.sel{box-shadow:inset 0 0 0 2.5px var(--primary)}
 .opt svg{display:block;margin:0 auto 8px}
 details{margin-top:18px;font-size:14px;color:var(--muted)}
 summary{cursor:pointer;color:var(--primary);font-weight:600}
@@ -70,37 +87,38 @@ details p{margin-top:8px}
 
 /* результат и карточка */
 .for{font-size:14px;color:var(--muted);margin-bottom:16px}
-.course{background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:16px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px}
-.seg div{text-align:center;padding:9px 4px;border-radius:9px;font-size:14px;font-weight:600;color:var(--muted)}
+.course{background:var(--surface);border-radius:var(--rc);padding:16px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border-radius:var(--r);padding:4px;gap:4px;margin-bottom:14px}
+.seg div{text-align:center;padding:8px 2px;border-radius:calc(var(--r) - 3px);font-size:13px;font-weight:600;color:var(--muted);line-height:1.25}
 .seg div.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.seg small{display:block;font-size:11px;font-weight:500;color:var(--accent)}
+.seg small{display:block;font-size:11px;font-weight:500}
 .price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .price b{font-size:30px;letter-spacing:-.6px}
 .price span{font-size:15px;color:var(--primary);font-weight:600}
-.inside{margin-top:10px;font-size:14px}
-.gift{margin-top:12px;font-size:14px;background:var(--accent-soft);border-radius:10px;padding:9px 12px}
+.inside{margin-top:8px;font-size:14px}
+.gift{margin-top:12px;font-size:14px;background:var(--tint);border-radius:calc(var(--r) - 2px);padding:9px 12px}
 .why{margin-top:18px}
 .why li{margin:0 0 6px 18px;font-size:14px}
-.pay{margin-top:16px;font-size:14px;padding-left:12px;border-left:3px solid var(--accent)}
-.textbtn{display:block;margin-top:16px;font-size:14px;font-weight:600;color:var(--primary);text-align:center}
-.photo{height:210px;margin:0 -20px 16px;background:linear-gradient(160deg,var(--soft),var(--accent-soft));display:flex;align-items:flex-end;padding:12px 20px;font-size:12px;color:var(--muted)}
+.pay{margin-top:16px;font-size:14px;padding-left:12px;border-left:3px solid var(--primary)}
+.photo{height:200px;margin:0 -20px 16px;background:linear-gradient(160deg,var(--soft),var(--tint));display:flex;align-items:flex-end;padding:12px 20px;font-size:12px;color:var(--muted)}
 .rating{font-size:14px;color:var(--muted);margin:-4px 0 14px}
 .block{margin-top:20px}
-.block h4{font-size:16px;margin-bottom:6px}
 
 /* заказ */
+.line{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.line .x{color:var(--muted);font-size:13px;text-decoration:underline}
 .field{margin-bottom:14px}
 .field label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
-.field div{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:14px;font-size:16px;color:#9a948f}
+.field div{background:var(--surface);border-radius:var(--r);padding:14px;font-size:16px;color:#9a948f;box-shadow:inset 0 0 0 1.5px var(--line)}
+.field p{font-size:12px;color:var(--muted);margin-top:5px}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
 .check{display:flex;gap:10px;font-size:14px;margin:4px 0 18px}
 .box{width:22px;height:22px;border-radius:6px;background:var(--primary);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.total{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:14px;font-size:14px}
-.total .r{display:flex;justify-content:space-between;padding:4px 0}
+.total .r{display:flex;justify-content:space-between;padding:4px 0;font-size:14px}
 .total .t{border-top:1px solid var(--line);margin-top:8px;padding-top:10px;font-weight:700;font-size:16px}
 
 .legend{max-width:1100px;margin:28px auto 0;background:#fff;border-radius:16px;padding:18px 22px;font-size:14px;line-height:1.6;color:#333}
-.legend h2{font-size:17px;margin:0 0 6px;letter-spacing:0}
+.legend h2{font-size:17px;margin:0 0 6px;letter-spacing:0;font-weight:700}
 .legend ul{margin:0 0 10px 18px}
 </style>
 </head>
@@ -108,11 +126,12 @@ details p{margin-top:8px}
 
 <div class="bar">
   <h1>«Копна» — макет сайта v1 для телефона</h1>
-  <p>Цены, бренды, отзывы, имя консультанта и условия — примеры. Переключите палитру:</p>
+  <p>Цены, бренды, отзывы, имя консультанта и условия — примеры. Палитра и стиль:</p>
   <div class="sw" role="group" aria-label="Палитра">
-    <button data-p="a" aria-pressed="true"><i style="background:#6B3A26"></i>A. Каштан (рекомендую)</button>
-    <button data-p="b" aria-pressed="false"><i style="background:#2C5545"></i>B. Шалфей</button>
-    <button data-p="c" aria-pressed="false"><i style="background:#1D4E79"></i>C. Клиника</button>
+    <button data-p="a" aria-pressed="false"><i style="background:#86553E"></i>A. Какао</button>
+    <button data-p="b" aria-pressed="true"><i style="background:#2C5545"></i>B. Шалфей (рекомендую)</button>
+    <button data-p="c" aria-pressed="false"><i style="background:#6E4A6B"></i>C. Пудра — мягкий стиль</button>
+    <button data-p="d" aria-pressed="false"><i style="background:#2B2F33;box-shadow:inset 0 0 0 3px #C9962E"></i>D. Графит и мёд — строгий стиль</button>
   </div>
 </div>
 
@@ -121,98 +140,122 @@ details p{margin-top:8px}
 <!-- 1. Главная -->
 <div class="col"><div class="label">1. Главная (прокрутите внутри экрана)</div>
 <div class="phone">
-  <div class="top"><div class="logo">копна</div><a class="link" href="#">Написать</a></div>
-  <div class="scroll"><div class="pad" style="padding-top:8px">
-    <h2>Волосы выпадают? Подберём курс за минуту</h2>
-    <p class="lead">Профессиональные лосьоны против выпадения. Шесть вопросов, и вы получите курс с ценой и схемой нанесения.</p>
-    <a class="btn" href="#" style="margin-top:20px">Подобрать курс</a>
+  <div class="top"><div class="logo">копна</div><a class="link" href="#">Цены</a><a class="link" href="#">Написать</a></div>
+  <div class="scroll"><div class="pad">
+    <h2>Волосы выпадают? Подберём уход за минуту</h2>
+    <p class="lead">Профессиональные средства против выпадения. Ответьте на 6 вопросов — покажем подходящий курс, цену и как наносить.</p>
+    <a class="btn" href="#" style="margin-top:20px">Подобрать уход</a>
     <p class="under">Оплата на почте при получении. Без предоплаты и регистрации.</p>
-    <svg class="strands" viewBox="0 0 360 150" preserveAspectRatio="none" aria-hidden="true" data-strands></svg>
+    <a class="second" href="#">Смотреть все товары и цены</a>
+    <svg class="strands" viewBox="0 0 360 140" preserveAspectRatio="none" aria-hidden="true" data-strands></svg>
 
-    <h3 style="margin-top:26px">Как идёт курс</h3>
+    <h3 style="margin-top:24px;font-size:20px">Чего ждать от курса</h3>
     <ol class="timeline">
-      <li><b>1-й месяц</b><span>Выпадение постепенно замедляется</span></li>
+      <li><b>1-й месяц</b><span>Выпадение обычно начинает замедляться</span></li>
       <li><b>2–3-й месяц</b><span>Появляются новые короткие волоски</span></li>
       <li><b>4–6-й месяц</b><span>Волосы становятся заметно гуще</span></li>
     </ol>
-    <p class="small">У всех по-разному. Первые изменения обычно видны через 2–3 месяца.</p>
+    <p class="small">У всех по-разному. Первые изменения чаще всего видны через 2–3 месяца.</p>
 
-    <div class="person"><div class="ava">фото</div><div><b>Ольга, консультант</b><span class="small">Отвечает в Telegram весь курс: как наносить, что делать, если сомневаетесь</span></div></div>
+    <div class="person"><div class="ava">фото</div><div><b>Ольга, консультант</b><span class="small">Ответит в Telegram на любой вопрос по уходу — до и после покупки</span></div></div>
   </div></div>
-  <div class="sticky"><a class="btn" href="#">Подобрать курс</a></div>
+  <div class="sticky"><a class="btn" href="#">Подобрать уход</a></div>
 </div></div>
 
-<!-- 2. Квиз -->
-<div class="col"><div class="label">2. Квиз: вопрос 3 из 6</div>
+<!-- 2. Каталог -->
+<div class="col"><div class="label">2. Все товары и цены (без квиза)</div>
+<div class="phone">
+  <div class="top"><div class="logo">копна</div><a class="link" href="#">Заказ (1)</a></div>
+  <div class="scroll"><div class="pad">
+    <h3>Товары и цены</h3>
+    <a class="hint" href="#">Не знаете, что выбрать? <b>Пройдите подбор</b> — 1 минута</a>
+    <div class="chips"><span class="on">Все</span><span>Курсы</span><span>Лосьоны</span><span>Шампуни</span><span>Миноксидил</span></div>
+    <div class="item"><div class="thumb"></div><div><div class="nm">Курс «Укрепление», 3 месяца</div><div class="ds">3 лосьона и шампунь. Когда волосы редеют</div><div class="pr"><b>270 руб.<small>≈ 3 руб. в день</small></b><a class="btn sm out" href="#">Подробнее</a></div></div></div>
+    <div class="item"><div class="thumb"></div><div><div class="nm">Курс «После стресса», 3 месяца</div><div class="ds">После болезни, родов, диеты</div><div class="pr"><b>240 руб.<small>≈ 2,7 руб. в день</small></b><a class="btn sm out" href="#">Подробнее</a></div></div></div>
+    <div class="item"><div class="thumb"></div><div><div class="nm">Лосьон против выпадения, 100 мл</div><div class="ds">[бренд из списка поставщика]. Хватает на 4 недели</div><div class="pr"><b>95 руб.</b><a class="btn sm" href="#">В заказ</a></div></div></div>
+    <div class="item"><div class="thumb"></div><div><div class="nm">Шампунь для кожи головы, 250 мл</div><div class="ds">[бренд]. Для жирной кожи</div><div class="pr"><b>35 руб.</b><a class="btn sm" href="#">В заказ</a></div></div></div>
+    <div class="item"><div class="thumb"></div><div><div class="nm">Миноксидил 5 %, 60 мл</div><div class="ds">Kirkland. Для мужчин</div><div class="pr"><b>55 руб.</b><a class="btn sm" href="#">В заказ</a></div></div></div>
+  </div></div>
+</div></div>
+
+<!-- 3. Квиз -->
+<div class="col"><div class="label">3. Подбор: вопрос 3 из 6</div>
 <div class="phone">
   <div class="qtop"><span>Назад</span><span>3 из 6</span></div>
   <div class="progress"><span></span></div>
-  <div class="scroll"><div class="pad">
-    <div class="q">Где выпадение заметнее всего?</div>
+  <div class="scroll"><div class="pad" style="padding-top:16px">
+    <div class="q">Где волос стало меньше?</div>
     <div class="opts">
-      <div class="opt"><svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="34" fill="var(--primary)" fill-opacity=".3"/><circle cx="38" cy="38" r="22" fill="var(--surface)"/></svg>По всей голове</div>
-      <div class="opt sel"><svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="34" fill="var(--primary)" fill-opacity=".3"/><rect x="34" y="6" width="8" height="40" rx="4" fill="var(--surface)"/><circle cx="38" cy="44" r="10" fill="var(--surface)"/></svg>Пробор и макушка</div>
-      <div class="opt"><svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="34" fill="var(--primary)" fill-opacity=".3"/><path d="M8 30 Q20 8 30 10 L26 30 Z M68 30 Q56 8 46 10 L50 30 Z" fill="var(--surface)"/></svg>Виски, залысины</div>
-      <div class="opt"><svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="34" fill="var(--primary)" fill-opacity=".3"/><circle cx="26" cy="30" r="8" fill="var(--surface)"/><circle cx="50" cy="48" r="6" fill="var(--surface)"/></svg>Пятнами, очагами</div>
+      <div class="opt"><svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="34" fill="var(--primary)" fill-opacity=".28"/><circle cx="38" cy="38" r="22" fill="var(--surface)" fill-opacity=".7"/></svg>По всей голове</div>
+      <div class="opt sel"><svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="34" fill="var(--primary)" fill-opacity=".28"/><rect x="34" y="6" width="8" height="40" rx="4" fill="var(--surface)"/><circle cx="38" cy="44" r="10" fill="var(--surface)"/></svg>Пробор и макушка</div>
+      <div class="opt"><svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="34" fill="var(--primary)" fill-opacity=".28"/><path d="M8 30 Q20 8 30 10 L26 30 Z M68 30 Q56 8 46 10 L50 30 Z" fill="var(--surface)"/></svg>Виски, залысины</div>
+      <div class="opt"><svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="34" fill="var(--primary)" fill-opacity=".28"/><circle cx="26" cy="30" r="8" fill="var(--surface)"/><circle cx="50" cy="48" r="6" fill="var(--surface)"/></svg>Круглые проплешины</div>
     </div>
-    <details><summary>Зачем спрашиваем</summary><p>От зоны зависит, какое средство подойдёт. Если волосы выпадают пятнами, подскажем, когда лучше сначала сходить к трихологу.</p></details>
+    <details><summary>Зачем спрашиваем</summary><p>От этого зависит, какое средство подойдёт. Если появились круглые проплешины, подскажем, когда лучше сначала сходить к трихологу.</p></details>
   </div></div>
 </div></div>
 
-<!-- 3. Результат -->
-<div class="col"><div class="label">3. Результат квиза</div>
+<!-- 4. Результат -->
+<div class="col"><div class="label">4. Результат подбора</div>
 <div class="phone">
   <div class="top"><div class="logo">копна</div><a class="link" href="#">Пройти заново</a></div>
-  <div class="scroll"><div class="pad" style="padding-top:8px">
-    <h3 style="font-size:24px;margin-bottom:6px">Ваш курс: «Укрепление»</h3>
-    <p class="for">Подобран по ответам: волосы редеют на проборе, 3–12 месяцев, кожа жирная</p>
+  <div class="scroll"><div class="pad">
+    <h3>Вам подойдёт курс «Укрепление»</h3>
+    <p class="for">Вы ответили: волос стало меньше на проборе, уже 3–12 месяцев, кожа головы жирная</p>
     <div class="course">
-      <div class="seg"><div>1 мес.</div><div class="on">3 мес.<small>чаще берут</small></div><div>6 мес.</div></div>
-      <div class="price"><b>270 BYN</b><span>3 BYN в день</span></div>
+      <div class="seg"><div>1 флакон<small>на 4 недели</small></div><div class="on">3 месяца<small>чаще берут</small></div><div>6 месяцев<small>выгоднее</small></div></div>
+      <div class="price"><b>270 руб.</b><span>≈ 3 руб. в день</span></div>
       <p class="inside">3 флакона лосьона и шампунь той же линии</p>
       <p class="gift">В подарок: мерная пипетка и памятка по курсу</p>
     </div>
-    <div class="why"><h4 style="font-size:16px;margin-bottom:8px">Почему этот курс</h4>
-      <ul><li>Лосьон работает с кожей головы в зоне пробора</li><li>3 месяца — срок, за который обычно видны первые изменения</li><li>Шампунь подходит для жирной кожи</li></ul></div>
-    <p class="pay">Платите на почте при получении. Доставка Белпочтой 5 BYN, 2–4 дня.</p>
-    <a class="textbtn" href="#">Отправить подбор себе в Telegram</a>
+    <div class="why"><h4>Почему этот курс</h4>
+      <ul><li>Подходит, когда волосы редеют на проборе и макушке</li><li>3 месяца — срок, за который обычно видны первые изменения</li><li>Шампунь в наборе — для жирной кожи головы</li></ul></div>
+    <p class="pay">Оплата на почте при получении. Доставка Белпочтой — 5 руб., 2–4 дня.</p>
+    <a class="second" href="#">Сохранить подбор в Telegram</a>
   </div></div>
-  <div class="sticky"><div class="sum">с доставкой<b>275 BYN</b></div><a class="btn" href="#">Заказать курс</a></div>
+  <div class="sticky"><div class="sum">с доставкой<b>275 руб.</b></div><a class="btn" href="#">Заказать</a></div>
 </div></div>
 
-<!-- 4. Карточка курса -->
-<div class="col"><div class="label">4. Карточка курса</div>
+<!-- 5. Карточка -->
+<div class="col"><div class="label">5. Карточка курса</div>
 <div class="phone">
-  <div class="top"><div class="logo">копна</div><a class="link" href="#">Написать</a></div>
+  <div class="top"><div class="logo">копна</div><a class="link" href="#">Заказ (0)</a></div>
   <div class="scroll"><div class="pad" style="padding-top:0">
     <div class="photo">фото: флаконы в руках у человека</div>
-    <h3 style="font-size:24px;margin-bottom:8px">Курс «Укрепление»</h3>
-    <p class="rating">4,8 из 5, 23 отзыва</p>
-    <div class="seg"><div>1 мес.</div><div class="on">3 мес.<small>чаще берут</small></div><div>6 мес.</div></div>
-    <div class="price"><b>270 BYN</b><span>3 BYN в день</span></div>
+    <h3>Курс «Укрепление»</h3>
+    <p class="rating">4,8 из 5 — 23 отзыва</p>
+    <div class="seg"><div>1 флакон<small>на 4 недели</small></div><div class="on">3 месяца<small>чаще берут</small></div><div>6 месяцев<small>выгоднее</small></div></div>
+    <div class="price"><b>270 руб.</b><span>≈ 3 руб. в день</span></div>
     <p class="inside">3 флакона лосьона по 100 мл и шампунь. Бренд: [из списка поставщика]</p>
-    <div class="block"><h4>Как наносить</h4><p>1 мл на кожу головы 3 раза в неделю, не смывать. Один флакон — на 4 недели.</p></div>
-    <div class="block"><h4>Когда ждать результат</h4><p>Выпадение замедляется в первый месяц, новые волоски появляются через 2–3 месяца.</p></div>
-    <div class="block"><h4>Если не подошло</h4><p>Вернём деньги за невскрытые флаконы в течение 14 дней.</p></div>
+    <div class="block"><h4>Как наносить</h4><p>1 мл на кожу головы 3 раза в неделю, не смывать.</p></div>
+    <div class="block"><h4>Когда ждать результат</h4><p>Выпадение обычно замедляется в первый месяц, новые волоски появляются через 2–3 месяца.</p></div>
+    <div class="block"><h4>Возврат</h4><p>Невскрытые флаконы можно вернуть в течение 14 дней.</p></div>
     <div class="block"><h4>Отзывы</h4><p>«Через 2 месяца на подушке почти пусто» — Анна, 38 лет, курс 3 месяца</p></div>
   </div></div>
-  <div class="sticky"><div class="sum">с доставкой<b>275 BYN</b></div><a class="btn" href="#">Заказать</a></div>
+  <div class="sticky"><div class="sum">с доставкой<b>275 руб.</b></div><a class="btn" href="#">Заказать</a></div>
 </div></div>
 
-<!-- 5. Заказ -->
-<div class="col"><div class="label">5. Заказ: 3 поля</div>
+<!-- 6. Заказ -->
+<div class="col"><div class="label">6. Оформление заказа</div>
 <div class="phone">
   <div class="top"><div class="logo">копна</div><a class="link" href="#">Назад</a></div>
-  <div class="scroll"><div class="pad" style="padding-top:8px">
-    <h3 style="font-size:24px">Оформление</h3>
-    <div class="field"><label>Имя</label><div>Как к вам обращаться</div></div>
+  <div class="scroll"><div class="pad">
+    <h3>Ваш заказ</h3>
+    <div class="line"><span>Курс «Укрепление», 3 месяца</span><span>270 руб.</span></div>
+    <div class="line"><span>Шампунь, 250 мл</span><span>35 руб. <span class="x">убрать</span></span></div>
+    <h4 style="margin:18px 0 10px">Получатель</h4>
+    <div class="field"><label>Фамилия и имя</label><div>Как в паспорте</div><p>На почте посылку выдают по документу</p></div>
     <div class="field"><label>Телефон</label><div>+375 (__) ___-__-__</div></div>
-    <div class="field"><label>Отделение Белпочты</label><div>Город или индекс</div></div>
-    <div class="check"><div class="box">✓</div><div>Напомнить, когда флакон будет заканчиваться</div></div>
+    <div class="two">
+      <div class="field"><label>Город, посёлок</label><div>Минск</div></div>
+      <div class="field"><label>Индекс</label><div>220000</div></div>
+    </div>
+    <p class="small" style="margin:-6px 0 14px">Индекс не помните — оставьте пустым, уточним при звонке</p>
+    <div class="check"><div class="box">✓</div><div>Напомнить, когда средство будет заканчиваться</div></div>
     <div class="total">
-      <div class="r"><span>Курс «Укрепление», 3 мес.</span><span>270 BYN</span></div>
-      <div class="r"><span>Доставка Белпочтой</span><span>5 BYN</span></div>
-      <div class="r t"><span>Оплата на почте</span><span>275 BYN</span></div>
+      <div class="r"><span>Товары</span><span>305 руб.</span></div>
+      <div class="r"><span>Доставка Белпочтой</span><span>5 руб.</span></div>
+      <div class="r t"><span>К оплате на почте</span><span>310 руб.</span></div>
     </div>
     <p class="small" style="margin-top:12px">Перед отправкой позвоним или напишем, чтобы подтвердить заказ.</p>
   </div></div>
@@ -222,26 +265,25 @@ details p{margin-top:8px}
 </div>
 
 <div class="legend">
-<h2>Что изменилось и почему</h2>
+<h2>Что изменилось</h2>
 <ul>
-<li><b>Без повторов.</b> «Оплата при получении» стоит один раз на экране, рядом с решением: под кнопкой, под ценой, в итоге заказа. Кнопка квиза на первом экране одна; липкая копия появляется, когда первый экран прокручен.</li>
-<li><b>Меньше нагрузки.</b> «Зачем спрашиваем» свёрнуто в одну строку. Варианты курса — переключатель 1 / 3 / 6 месяцев внутри одной карточки, а не три карточки. В квизе нет кнопки «Далее»: ответ сразу ведёт дальше.</li>
-<li><b>Главная деталь дизайна</b> — линии-волосы, которые становятся гуще слева направо: «копна» и ход курса. Остальное спокойное.</li>
-<li><b>Цвета.</b> A «Каштан» — цвет волос, тёплый и «бьюти», не аптечный (рекомендую). B «Шалфей» — рост и натуральность, но зелёный в РБ похож на аптеку. C «Клиника» — доверие и наука, но холоднее. Контраст текста и кнопок по WCAG (стандарт доступности) — 8–15 при норме 4,5.</li>
-<li><b>Шрифт</b> Golos Text — сделан под кириллицу, хорошо читается на телефоне.</li>
-<li><b>Необязательный контакт:</b> «Отправить подбор себе в Telegram» — для тех, кто не готов купить сразу. Обязательного ввода почты до результата нет.</li>
+<li><b>Цены без квиза.</b> В шапке ссылка «Цены», на главной под кнопкой — «Смотреть все товары и цены». Подбор — главная кнопка, но не обязательный путь.</li>
+<li><b>Можно купить один товар.</b> В каталоге у отдельных средств кнопка «В заказ», у курса есть вариант «1 флакон». Заказ собирает несколько товаров; отдельной страницы корзины нет.</li>
+<li><b>Адрес:</b> «Город» и «Индекс» — отдельные поля, индекс не обязателен. Имя — «Фамилия и имя, как в паспорте»: на почте выдают по документу.</li>
+<li><b>Деньги — «руб.»</b>, как говорят покупатели, а не BYN.</li>
+<li><b>Тексты</b>: «Подобрать уход» вместо «Подобрать курс» (понятнее с первого взгляда), «Где волос стало меньше?», «Круглые проплешины», «Вы ответили: …», «Сохранить подбор в Telegram», «Возврат».</li>
+<li><b>Палитры:</b> «Клиника» убрана, «Каштан» смягчён до «Какао», добавлены «Пудра» (мягкий стиль, скругления) и «Графит и мёд» (строгий стиль, прямые углы). Контраст текста и кнопок — 6–16 при норме 4,5.</li>
 </ul>
 </div>
 
 <script>
-// линии-волосы: редкие слева, густые справа
 document.querySelectorAll('[data-strands]').forEach(function(svg){
   var ns='http://www.w3.org/2000/svg', n=70;
   for(var i=0;i<n;i++){
-    var t=i/(n-1), x=Math.pow(t,0.62)*350+5, h=40+t*95, sway=(i%2?1:-1)*(6+((i*37)%11));
+    var t=i/(n-1), x=Math.pow(t,0.62)*350+5, h=36+t*95, sway=(i%2?1:-1)*(6+((i*37)%11));
     var p=document.createElementNS(ns,'path');
-    p.setAttribute('d','M'+x.toFixed(1)+' 150 Q'+(x+sway).toFixed(1)+' '+(150-h*0.55).toFixed(1)+' '+(x+sway*0.4).toFixed(1)+' '+(150-h).toFixed(1));
-    p.setAttribute('fill','none');p.setAttribute('stroke','var(--strand)');
+    p.setAttribute('d','M'+x.toFixed(1)+' 140 Q'+(x+sway).toFixed(1)+' '+(140-h*0.55).toFixed(1)+' '+(x+sway*0.4).toFixed(1)+' '+(140-h).toFixed(1));
+    p.setAttribute('fill','none');p.setAttribute('stroke','var(--primary)');
     p.setAttribute('stroke-width',(0.8+t*0.9).toFixed(2));p.setAttribute('stroke-linecap','round');
     p.setAttribute('opacity',(0.25+t*0.6).toFixed(2));
     svg.appendChild(p);
