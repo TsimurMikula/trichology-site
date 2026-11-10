@@ -129,6 +129,18 @@ details p{margin-top:8px}
 .olist div.sel{box-shadow:inset 0 0 0 2.5px var(--primary)}
 .olist small{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px}
 .addon{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-top:12px}
+.stock{font-size:13px;color:var(--primary);font-weight:600;margin-top:6px}
+.trust{list-style:none;display:grid;gap:10px;margin-top:6px}
+.trust li{font-size:14px;padding-left:22px;position:relative}
+.trust li::before{content:"";position:absolute;left:0;top:6px;width:12px;height:7px;border-left:2px solid var(--primary);border-bottom:2px solid var(--primary);transform:rotate(-45deg)}
+.faq details{border-top:1px solid var(--line);padding:12px 0;margin:0;color:var(--ink)}
+.faq summary{color:var(--ink)}
+.foot{margin:28px -20px 0;padding:18px 20px;background:var(--soft);font-size:12px;color:var(--muted);line-height:1.55}
+.verified{font-size:12px;color:var(--primary);font-weight:600}
+.done{width:56px;height:56px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--primary);margin:24px 0 14px}
+.sticky.late{transform:translateY(110%);transition:transform .2s}
+.sticky.late.show{transform:none}
+@media (prefers-reduced-motion:reduce){.sticky.late{transition:none}}
 </style>
 </head>
 <body>
@@ -174,8 +186,27 @@ details p{margin-top:8px}
     <p class="small">У всех по-разному. Первые изменения чаще всего видны через 2–3 месяца.</p>
 
     <div class="person"><div class="ava">фото</div><div><b>Ольга, консультант</b><span class="small">Ответит в Telegram на любой вопрос — до и после покупки</span></div></div>
+
+    <h3 style="margin-top:24px;font-size:20px">Почему у нас</h3>
+    <ul class="trust">
+      <li>Оригинал от официального поставщика — покажем номер партии</li>
+      <li>Не подошло — вернём деньги за невскрытые флаконы</li>
+      <li>Консультант на связи весь курс</li>
+    </ul>
+
+    <h3 style="margin-top:24px;font-size:20px">Отзывы</h3>
+    <p style="font-size:14px">«Через 2 месяца на подушке почти пусто» — Анна, курс 3 месяца <span class="verified">купила на сайте</span></p>
+    <p class="small" style="margin-top:6px">Отзывы — с первых заказов; за отзыв с фото — баллы</p>
+
+    <div class="faq" style="margin-top:20px"><h3 style="font-size:20px">Частые вопросы</h3>
+      <details><summary>Как оплатить?</summary><p>На почте при получении, наличными или картой.</p></details>
+      <details><summary>Сколько идёт доставка?</summary><p>Белпочтой 2–4 дня, 5 BYN.</p></details>
+      <details><summary>Можно вместе лосьон и миноксидил?</summary><p>Напишите консультанту — подскажем по вашей ситуации.</p></details>
+    </div>
+
+    <div class="foot">ИП [ФИО], УНП [номер], Минск. [телефон], Telegram @gustota_by. Доставка и оплата. Возврат. Политика данных.</div>
   </div></div>
-  <div class="sticky"><a class="btn" href="#">Подобрать средство</a></div>
+  <div class="sticky late"><a class="btn" href="#">Подобрать средство</a></div>
 </div></div>
 
 <!-- 2. Каталог -->
@@ -186,12 +217,12 @@ details p{margin-top:8px}
     <h3>Товары и цены</h3>
     <a class="hint" href="#">Не знаете, что выбрать? <b>Пройдите подбор</b> — 1 минута</a>
     <div class="chips"><span class="on">Все</span><span>Против выпадения</span><span>Для роста</span><span>Шампуни</span><span>Наборы</span></div>
-    <div class="item"><div class="thumb"></div><div><div class="nm">Лосьон против выпадения, 100 мл</div><div class="ds">[бренд из списка поставщика]. 1 флакон — на 4 недели</div><div class="pr"><b>95 BYN<small>курс 3 мес. — 270 BYN</small></b><a class="btn sm" href="#">В заказ</a></div></div></div>
-    <div class="item"><div class="thumb"></div><div><div class="nm">Сыворотка против выпадения, 12 ампул</div><div class="ds">[бренд]. Когда выпадение началось недавно</div><div class="pr"><b>80 BYN<small>курс 2 уп. — 150 BYN</small></b><a class="btn sm" href="#">В заказ</a></div></div></div>
-    <div class="item"><div class="thumb"></div><div><div class="nm">Миноксидил 5 %, 60 мл</div><div class="ds">Kirkland. Для роста на макушке</div><div class="pr"><b>55 BYN<small>курс 3 фл. — 150 BYN</small></b><a class="btn sm" href="#">В заказ</a></div></div></div>
-    <div class="item"><div class="thumb"></div><div><div class="nm">Шампунь для кожи головы, 250 мл</div><div class="ds">[бренд]. Для жирной кожи</div><div class="pr"><b>35 BYN</b><a class="btn sm" href="#">В заказ</a></div></div></div>
+    <div class="item"><div class="thumb"></div><div><div class="nm">Лосьон против выпадения, 100 мл</div><div class="ds">[бренд из списка поставщика]. 1 флакон — на 4 недели</div><div class="stock" style="margin:-4px 0 8px">В наличии</div><div class="pr"><b>95 BYN<small>курс 3 мес. — 270 BYN</small></b><a class="btn sm" href="#">В заказ</a></div></div></div>
+    <div class="item"><div class="thumb"></div><div><div class="nm">Сыворотка против выпадения, 12 ампул</div><div class="ds">[бренд]. Когда выпадение началось недавно</div><div class="stock" style="margin:-4px 0 8px">В наличии</div><div class="pr"><b>80 BYN<small>курс 2 уп. — 150 BYN</small></b><a class="btn sm" href="#">В заказ</a></div></div></div>
+    <div class="item"><div class="thumb"></div><div><div class="nm">Миноксидил 5 %, 60 мл</div><div class="ds">Kirkland. Для роста на макушке</div><div class="stock" style="margin:-4px 0 8px">В наличии</div><div class="pr"><b>55 BYN<small>курс 3 фл. — 150 BYN</small></b><a class="btn sm" href="#">В заказ</a></div></div></div>
+    <div class="item"><div class="thumb"></div><div><div class="nm">Шампунь для кожи головы, 250 мл</div><div class="ds">[бренд]. Для жирной кожи</div><div class="stock" style="margin:-4px 0 8px">В наличии</div><div class="pr"><b>35 BYN</b><a class="btn sm" href="#">В заказ</a></div></div></div>
     <h4 style="margin:18px 0 4px">Наборы</h4>
-    <div class="item"><div class="thumb"></div><div><div class="nm">Лосьон + шампунь, курс 3 месяца</div><div class="ds">3 флакона лосьона и шампунь той же линии</div><div class="pr"><b>305 BYN<small>≈ 3,4 BYN в день</small></b><a class="btn sm out" href="#">Подробнее</a></div></div></div>
+    <div class="item"><div class="thumb"></div><div><div class="nm">Лосьон + шампунь, курс 3 месяца</div><div class="ds">3 флакона лосьона и шампунь той же линии</div><div class="stock" style="margin:-4px 0 8px">В наличии</div><div class="pr"><b>305 BYN<small>≈ 3,4 BYN в день</small></b><a class="btn sm out" href="#">Подробнее</a></div></div></div>
   </div></div>
 </div></div>
 
@@ -206,6 +237,7 @@ details p{margin-top:8px}
       <div>Остановить выпадение<small>Волосы сыплются сильнее обычного</small></div>
       <div class="sel">Отрастить волосы, где их стало меньше<small>Макушка, пробор, залысины</small></div>
       <div>Сделать волосы гуще и крепче<small>Выпадения нет, но хочется больше объёма</small></div>
+      <div>Отрастить бороду<small>Редкая или растёт пятнами</small></div>
       <div>Пока не знаю<small>Подскажем по следующим ответам</small></div>
     </div>
     <details><summary>Зачем спрашиваем</summary><p>Против выпадения и для роста подходят разные средства. Ответ поможет сразу показать нужное.</p></details>
@@ -222,6 +254,7 @@ details p{margin-top:8px}
     <div class="course">
       <div class="seg"><div>1 флакон<small>на 4 недели</small></div><div class="on">3 флакона<small>курс 3 мес.</small></div><div>6 флаконов<small>выгоднее</small></div></div>
       <div class="price"><b>270 BYN</b><span>≈ 3 BYN в день</span></div>
+      <p class="stock">В наличии, доставим 13–15 ноября</p>
       <label class="addon"><span class="box">✓</span><span>Шампунь той же линии для жирной кожи <b>+35 BYN</b></span></label>
       <p class="gift">В подарок: мерная пипетка и памятка по курсу</p>
     </div>
@@ -243,11 +276,19 @@ details p{margin-top:8px}
     <p class="rating">[бренд] — 4,8 из 5, 23 отзыва</p>
     <div class="seg"><div>1 флакон<small>95 BYN</small></div><div class="on">3 флакона<small>курс 3 мес.</small></div><div>6 флаконов<small>выгоднее</small></div></div>
     <div class="price"><b>270 BYN</b><span>≈ 3 BYN в день</span></div>
+    <p class="stock">В наличии, доставим 13–15 ноября</p>
+    <p class="pay">Оплата на почте при получении. Доставка 5 BYN.</p>
     <div class="block"><h4>Кому подходит</h4><p>Женщинам и мужчинам, когда волосы выпадают сильнее обычного: после стресса, болезни, родов, смены сезона.</p></div>
     <div class="block"><h4>Как наносить</h4><p>1 мл на кожу головы 3 раза в неделю, не смывать. Флакон — на 4 недели.</p></div>
+    <div class="block"><h4>Состав</h4><p>[главные действующие вещества — по упаковке]</p></div>
     <div class="block"><h4>Когда ждать результат</h4><p>Выпадение обычно замедляется в первый месяц, новые волоски появляются через 2–3 месяца.</p></div>
     <div class="block"><h4>Возврат</h4><p>Невскрытые флаконы можно вернуть в течение 14 дней.</p></div>
-    <div class="block"><h4>Отзывы</h4><p>«Через 2 месяца на подушке почти пусто» — Анна, 38 лет, курс 3 месяца</p></div>
+    <div class="block"><h4>Отзывы</h4><p>«Через 2 месяца на подушке почти пусто» — Анна, 38 лет, курс 3 месяца <span class="verified">купила на сайте</span></p></div>
+    <div class="block faq"><h4>Вопросы</h4>
+      <details><summary>Можно вместе с миноксидилом?</summary><p>Ответит консультант по вашей ситуации.</p></details>
+      <details><summary>Что если перестать наносить?</summary><p>…</p></details>
+    </div>
+    <a class="second" href="#">Задать вопрос консультанту в Telegram</a>
   </div></div>
   <div class="sticky"><div class="sum">с доставкой<b>275 BYN</b></div><a class="btn" href="#">Заказать</a></div>
 </div></div>
@@ -263,11 +304,9 @@ details p{margin-top:8px}
     <h4 style="margin:18px 0 10px">Получатель</h4>
     <div class="field"><label>Фамилия и имя</label><div>Как в паспорте</div><p>На почте посылку выдают по документу</p></div>
     <div class="field"><label>Телефон</label><div>+375 (__) ___-__-__</div></div>
-    <div class="two">
-      <div class="field"><label>Город, посёлок</label><div>Минск</div></div>
-      <div class="field"><label>Индекс</label><div>220000</div></div>
-    </div>
-    <p class="small" style="margin:-6px 0 14px">Индекс не помните — оставьте пустым, уточним при звонке</p>
+    <div class="field"><label>Город или населённый пункт</label><div>Например, Смолевичи</div></div>
+    <div class="field"><label>Отделение Белпочты</label><div>Улица или индекс отделения</div><p>Выберите из списка — индекс подставится сам</p></div>
+    <details style="margin:0 0 14px"><summary>Есть промокод?</summary><div class="field" style="margin-top:8px"><div>Введите код</div></div></details>
     <div class="check"><div class="box">✓</div><div>Напомнить, когда средство будет заканчиваться</div></div>
     <div class="total">
       <div class="r"><span>Товары</span><span>305 BYN</span></div>
@@ -298,17 +337,37 @@ details p{margin-top:8px}
   <div class="sticky"><div class="sum">с доставкой<b>155 BYN</b></div><a class="btn" href="#">Заказать</a></div>
 </div></div>
 
+<!-- 8. Спасибо -->
+<div class="col"><div class="label">8. Заказ принят</div>
+<div class="phone">
+  <div class="top"><div class="logo">густота</div></div>
+  <div class="scroll"><div class="pad">
+    <div class="done">✓</div>
+    <h3>Заказ принят</h3>
+    <p class="lead">Номер 1042. Позвоним или напишем сегодня, чтобы подтвердить, и отправим Белпочтой.</p>
+    <div class="total" style="margin-top:18px">
+      <div class="r"><span>К оплате на почте</span><span>310 BYN</span></div>
+      <div class="r"><span>Доставка</span><span>2–4 дня</span></div>
+    </div>
+    <a class="btn" href="#" style="margin-top:22px">Открыть Telegram с консультантом</a>
+    <p class="under">Там же пришлём трек-номер и напомним, когда средство будет заканчиваться.</p>
+  </div></div>
+</div></div>
+
 </div>
 
 <div class="legend">
-<h2>Что изменилось</h2>
+<h2>Что добавлено после проверки по чек-листам (7a, 6)</h2>
 <ul>
-<li><b>Название — «Густота».</b></li>
-<li><b>Без деления на мужское и женское.</b> Разделы по назначению: «Против выпадения», «Для роста», «Уход за кожей головы». Пол спрашиваем только в подборе и только чтобы не предложить неподходящее: миноксидил 5 % Kirkland по инструкции — для мужчин; при беременности и кормлении миноксидил не предлагаем.</li>
-<li><b>Подбор учитывает миноксидил.</b> Первый вопрос — «Чего хотите добиться?». «Отрастить, где волос стало меньше» + макушка / пробор + давно и постепенно → миноксидил (мужчинам) или другое средство (женщинам). «Остановить выпадение» → лосьоны и сыворотки.</li>
-<li><b>Сначала товары, потом наборы.</b> В каталоге — отдельные средства с ценой за штуку, под ценой мелко — «курс 3 мес. — …». Наборы из разных средств — ниже. На карточке можно взять 1 флакон или курс; по умолчанию выбран курс.</li>
-<li><b>Шампунь — галочкой в результате</b>, а не внутри обязательного набора: сразу видно, за что платите.</li>
-<li><b>Цены — в BYN.</b> «Курс» — только про время применения.</li>
+<li><b>Липкая кнопка на главной</b> появляется только после прокрутки первого экрана — на первом экране кнопка одна (прокрутите экран 1).</li>
+<li><b>Адрес:</b> «Город или населённый пункт» + «Отделение Белпочты» — выбор из списка отделений этого города, индекс подставляется сам; без уточнения по звонку.</li>
+<li><b>Наличие и дата доставки</b> у цены («В наличии, доставим 13–15 ноября») — в каталоге, результате и карточке.</li>
+<li><b>Карточка:</b> строка оплаты под ценой, состав, частые вопросы, «Задать вопрос консультанту», отзыв с пометкой «купила на сайте».</li>
+<li><b>Главная:</b> «Почему у нас» (оригинал с номером партии, возврат, консультант), отзывы, частые вопросы, подвал с реквизитами ИП.</li>
+<li><b>Заказ:</b> поле «Есть промокод?» — свёрнуто; нужно для партнёров (N20) и «приведи друга» (N27).</li>
+<li><b>Экран «Заказ принят»</b> — номер, сумма к оплате на почте, что дальше, переход в Telegram.</li>
+<li><b>Подбор:</b> вариант «Отрастить бороду» → миноксидил, с честной пометкой «по инструкции — для кожи головы».</li>
+<li><b>Реклама на конкретный товар:</b> у каждого товара свой адрес; ссылка из рекламы может сразу выбрать количество и промокод — см. research/7-site.md.</li>
 </ul>
 </div>
 
@@ -324,6 +383,10 @@ document.querySelectorAll('[data-strands]').forEach(function(svg){
     p.setAttribute('opacity',(0.25+t*0.6).toFixed(2));
     svg.appendChild(p);
   }
+});
+document.querySelectorAll('.sticky.late').forEach(function(st){
+  var sc=st.parentNode.querySelector('.scroll');
+  sc.addEventListener('scroll',function(){st.classList.toggle('show',sc.scrollTop>330)});
 });
 document.querySelectorAll('.sw button').forEach(function(b){
   b.addEventListener('click',function(){
