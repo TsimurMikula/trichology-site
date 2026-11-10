@@ -8,6 +8,7 @@ on:
 # Минимальные права для GITHUB_TOKEN; секреты Cloudflare нужны только шагу выкладки.
 permissions:
   contents: read
+  pull-requests: read # gitleaks читает коммиты PR
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -60,8 +61,24 @@ jobs:
       - name: Уязвимости пакетов
         run: npm audit --audit-level=high
 
+  deploy-test:
+    # Отдельный job: токен Cloudflare не доступен шагам с npm ci и сборкой пакетов
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: site/.nvmrc
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run build
       - name: Выкладка в тест
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: npx wrangler deploy --env test
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -63,6 +63,14 @@ export default tseslint.config(
     extends: [...angular.configs.tsRecommended],
     processor: angular.processInlineTemplates,
     rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...noXssBypass,
+        {
+          selector: "Decorator[expression.callee.name='Component'] Property[key.name='styles']",
+          message: 'Стили компонента — только в .css и токенах (stylelint)',
+        },
+      ],
       '@angular-eslint/directive-selector': [
         'error',
         { type: 'attribute', prefix: 'app', style: 'camelCase' },
@@ -80,6 +88,13 @@ export default tseslint.config(
   {
     files: ['src/**/*.html'],
     extends: [...angular.configs.templateRecommended, ...angular.configs.templateAccessibility],
+    rules: {
+      '@angular-eslint/template/no-inline-styles': 'error',
+      'no-restricted-syntax': [
+        'error',
+        { selector: "BoundAttribute[name='innerHTML']", message: '[innerHTML] запрещён' },
+      ],
+    },
   },
   {
     // Сервер (Cloudflare Worker): ни Angular, ни src
@@ -95,6 +110,18 @@ export default tseslint.config(
     // Логика магазина: чистый TypeScript, ни Angular, ни Cloudflare, ни DOM
     files: ['domain/**/*.ts'],
     rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...noXssBypass,
+        {
+          selector: 'ImportExpression[source.value=/^(@angular|@cloudflare|cloudflare:|wrangler)/]',
+          message: 'domain не знает про Angular и Cloudflare (динамический import тоже)',
+        },
+        {
+          selector: 'MemberExpression[object.name="globalThis"]',
+          message: 'domain не использует globalThis (DOM и среда выполнения)',
+        },
+      ],
       ...banImports(
         'domain ни от чего не зависит (ни Angular, ни Cloudflare, ни src / worker)',
         ['@angular/*', '@angular/**'],

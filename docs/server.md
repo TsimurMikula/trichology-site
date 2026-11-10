@@ -75,7 +75,7 @@ interface Captcha      { verify(token: string, ip: string | null): Promise<boole
 **Ошибки:** журналы Worker; сбой базы при ушедшем уведомлении → `alert` в чат; ошибки браузера — `ErrorHandler` → console. Sentry не нужен.
 
 ### Откат выкладки
-Сайт сломался после выкладки → `npx wrangler deployments list` → `npx wrangler rollback <id прошлой версии>` (≈ 1 мин) → исправить в коде → обычная выкладка. База D1 откатывается отдельно: `npx wrangler d1 time-travel restore gustota --timestamp=<время>` (до 30 дней назад) — только если испорчены данные.
+**Без командной строки (проверено в задаче 01, 10.11.2026):** GitHub → Actions → «Откат выкладки» → Run workflow (окружение `test` / `production`, версия — пусто = предыдущая) → ≈ 30 с. Локально: сайт сломался после выкладки → `npx wrangler deployments list` (для теста — с `--env test`) → `npx wrangler rollback <id прошлой версии>` (≈ 1 мин) → исправить в коде → обычная выкладка. База D1 откатывается отдельно: `npx wrangler d1 time-travel restore gustota --timestamp=<время>` (до 30 дней назад) — только если испорчены данные.
 
 ### Замена ключа (утёк или ушёл человек)
 1. Новый ключ у сервиса: бот — `/revoke` у @BotFather; Turnstile — новый секрет в панели Cloudflare; токен Cloudflare для CI — новый токен с правами только на Worker и D1.

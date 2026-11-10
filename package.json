@@ -11,12 +11,12 @@
     "test:watch": "vitest",
     "e2e": "playwright test",
     "e2e:ui": "playwright test --ui",
-    "lint": "eslint . && tsc -b tsconfig.worker.json tsconfig.tools.json && tsc -p tsconfig.app.json --noEmit",
+    "lint": "eslint . && tsc -b domain tsconfig.worker.json tsconfig.tools.json && tsc -p tsconfig.app.json --noEmit",
     "lint:css": "stylelint \"src/**/*.css\"",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "deploy:test": "wrangler deploy --env test",
-    "deploy:production": "wrangler deploy"
+    "deploy:production": "wrangler deploy --env=\"\""
   },
   "private": true,
   "packageManager": "npm@11.19.0",

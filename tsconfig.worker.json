@@ -9,6 +9,10 @@
     "declaration": true,
     "outDir": "./.angular/tsbuild/worker"
   },
-  "include": ["worker/**/*.ts", "domain/**/*.ts"],
-  "exclude": ["**/*.test.ts"]
+  "include": ["worker/**/*.ts"],
+  "references": [
+    {
+      "path": "./domain"
+    }
+  ]
 }
