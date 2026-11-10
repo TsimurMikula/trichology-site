@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "declaration": true,
+    "outDir": "./.angular/tsbuild/tools"
+  },
+  "include": ["*.config.ts", "e2e/**/*.ts"]
+}

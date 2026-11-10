@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["@cloudflare/workers-types"],
+    "lib": ["ES2022"],
+    "allowImportingTsExtensions": true,
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "declaration": true,
+    "outDir": "./.angular/tsbuild/worker"
+  },
+  "include": ["worker/**/*.ts", "domain/**/*.ts"],
+  "exclude": ["**/*.test.ts"]
+}
