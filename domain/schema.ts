@@ -62,6 +62,8 @@ export const siteSchema = v.strictObject({
   consultant: v.strictObject({ name: text, telegram: text }),
   sections: v.array(v.strictObject({ id, title: text, path: v.pipe(text, v.startsWith('/')) })),
   payLine: text,
+  /** Публичный ключ Turnstile (сайт). Секрет — только в секретах Worker. */
+  turnstileSiteKey: text,
 });
 
 export const deliverySchema = v.pipe(
@@ -84,7 +86,47 @@ export const deliverySchema = v.pipe(
   ),
 );
 
+/** Код партнёра или блогера: латиница и цифры, хранится в верхнем регистре. */
+export const promoCode = v.pipe(
+  text,
+  v.regex(/^[A-Z0-9]{2,20}$/, 'код: 2–20 заглавных латинских букв и цифр'),
+);
+
+export const promoSchema = v.strictObject({
+  code: promoCode,
+  partner: text, // кто привёл: видит друг в сообщении
+  discount: v.variant('type', [
+    v.strictObject({
+      type: v.literal('percent'),
+      value: v.pipe(v.number(), v.minValue(1), v.maxValue(100)),
+    }),
+    v.strictObject({ type: v.literal('fixed'), value: money }), // BYN
+    v.strictObject({ type: v.literal('none') }),
+  ]),
+  minTotal: v.pipe(v.number(), v.minValue(0)), // BYN, сумма товаров
+  active: v.boolean(),
+});
+
+export const promosSchema = v.array(promoSchema);
+
+/** Шаблоны текстов заказа. Подстановки — `ORDER_VARS` и числа из настроек. */
+export const messagesSchema = v.strictObject({
+  /** Подтверждение для покупателя (N34): друг копирует из сообщения о заказе. */
+  confirmation: text,
+  /** Сайт не принял заказ (503): покупатель отправляет этот текст консультанту в Telegram. */
+  fallback: text,
+});
+
+/** Флаги: вкл / выкл функций без кода. Каждая задача добавляет свои. */
+export const featuresSchema = v.strictObject({
+  promo: v.boolean(),
+  remindRefill: v.boolean(),
+});
+
 export type Pack = v.InferOutput<typeof packSchema>;
+export type Promo = v.InferOutput<typeof promoSchema>;
+export type Messages = v.InferOutput<typeof messagesSchema>;
+export type Features = v.InferOutput<typeof featuresSchema>;
 export type Product = v.InferOutput<typeof productSchema>;
 export type Site = v.InferOutput<typeof siteSchema>;
 export type Delivery = v.InferOutput<typeof deliverySchema>;

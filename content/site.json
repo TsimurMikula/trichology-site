@@ -7,5 +7,6 @@
     { "id": "rost", "title": "Для роста волос", "path": "/dlya-rosta" },
     { "id": "uhod", "title": "Уход", "path": "/uhod" }
   ],
-  "payLine": "Оплата на почте при получении. Доставка {delivery.price} BYN."
+  "payLine": "Оплата на почте при получении. Доставка {delivery.price} BYN.",
+  "turnstileSiteKey": "1x00000000000000000000AA"
 }

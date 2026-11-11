@@ -1,0 +1,54 @@
+.done {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: var(--space-6) 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--soft);
+  color: var(--primary);
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+.lead {
+  margin-top: var(--space-2);
+  color: var(--muted);
+}
+
+.total {
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  font-size: 0.875rem;
+}
+
+.button {
+  display: block;
+  min-height: var(--control-height);
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: var(--fs-button);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.under {
+  margin-top: var(--space-3);
+  color: var(--muted);
+  font-size: var(--fs-small);
+  text-align: center;
+}

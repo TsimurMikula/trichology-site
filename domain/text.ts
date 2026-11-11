@@ -12,6 +12,19 @@ export const textVars = (delivery: Delivery): TextVars => ({
   'returns.days': String(delivery.returns.days),
 });
 
+/** Подстановки в шаблонах заказа (messages.json): магазин, номер, позиции, сумма, получатель. */
+export const ORDER_VARS = [
+  'shop',
+  'number',
+  'items',
+  'total',
+  'name',
+  'phone',
+  'city',
+  'index',
+] as const;
+export type OrderVar = (typeof ORDER_VARS)[number];
+
 const PLACEHOLDER = /\{([^{}]*)\}/g;
 
 export const placeholdersIn = (template: string): string[] =>

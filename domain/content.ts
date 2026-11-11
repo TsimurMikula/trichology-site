@@ -4,18 +4,27 @@ import * as v from 'valibot';
 import { toKopecks } from './pricing';
 import {
   deliverySchema,
+  featuresSchema,
+  messagesSchema,
   productsSchema,
+  promosSchema,
   siteSchema,
   type Delivery,
+  type Features,
+  type Messages,
   type Product,
+  type Promo,
   type Site,
 } from './schema';
-import { placeholdersIn, textVars } from './text';
+import { ORDER_VARS, placeholdersIn, textVars } from './text';
 
 export interface ContentInput {
   products: Product[];
   site: Site;
   delivery: Delivery;
+  promos: Promo[];
+  messages: Messages;
+  features: Features;
 }
 
 /** Стоп-слова D53: обещания результата и «врач рекомендует». */
@@ -95,10 +104,13 @@ export const validateContent = (content: ContentInput): string[] => {
     ...issuesOf('products', v.safeParse(productsSchema, content.products)),
     ...issuesOf('site', v.safeParse(siteSchema, content.site)),
     ...issuesOf('delivery', v.safeParse(deliverySchema, content.delivery)),
+    ...issuesOf('promos', v.safeParse(promosSchema, content.promos)),
+    ...issuesOf('messages', v.safeParse(messagesSchema, content.messages)),
+    ...issuesOf('features', v.safeParse(featuresSchema, content.features)),
   ];
   if (schemaErrors.length > 0) return schemaErrors;
 
-  const { products, site, delivery } = content;
+  const { products, site, delivery, promos } = content;
   const errors: string[] = [];
 
   for (const id of duplicates(products.map((p) => p.id))) errors.push(`Дубль id товара: ${id}`);
@@ -109,14 +121,17 @@ export const validateContent = (content: ContentInput): string[] => {
     errors.push(`Дубль id раздела в site.json: ${id}`);
   }
   products.forEach((p, i) => errors.push(...checkProduct(p, i, products, site)));
+  for (const code of duplicates(promos.map((p) => p.code))) errors.push(`Дубль промокода: ${code}`);
 
-  const known = textVars(delivery);
+  const known = new Set(Object.keys(textVars(delivery)));
+  const knownInMessages = new Set([...known, ...ORDER_VARS]);
   walkStrings(content, 'content', (text, path) => {
     for (const word of STOP_WORDS) {
       if (word.test(text)) errors.push(`${path}: стоп-слово D53 (${String(word)})`);
     }
+    const allowed = path.startsWith('content.messages.') ? knownInMessages : known;
     for (const name of placeholdersIn(text)) {
-      if (!(name in known)) errors.push(`${path}: неизвестная подстановка {${name}}`);
+      if (!allowed.has(name)) errors.push(`${path}: неизвестная подстановка {${name}}`);
     }
   });
   return errors;

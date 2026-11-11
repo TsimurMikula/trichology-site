@@ -1,4 +1,5 @@
-import type { Pack, Product } from './schema';
+import { deliveryTotal } from './delivery';
+import type { Delivery, Pack, Product, Promo } from './schema';
 
 /** Деньги в domain — копейки (целые): без ошибок плавающей запятой. */
 export const toKopecks = (byn: number): number => Math.round(byn * 100);
@@ -47,3 +48,102 @@ export const formatPerDay = (kopecksPerDay: number): string =>
 
 /** Курс в месяцах для подписи фасовки: 84 дня → 3. */
 export const courseMonths = (courseDays: number): number => Math.round(courseDays / 30);
+
+/** Позиция в запросе: товар + фасовка (штук). */
+export interface OrderLine {
+  productId: string;
+  units: number;
+}
+
+export interface PricedLine extends OrderLine {
+  name: string;
+  /** Цена фасовки, копейки. */
+  price: number;
+  gift: string | null;
+}
+
+export type PromoStatus = 'applied' | 'unknown' | 'inactive' | 'below-min';
+
+export interface AppliedPromo {
+  code: string;
+  /** Кто привёл; null — кода нет в promos.json. */
+  partner: string | null;
+  status: PromoStatus;
+}
+
+/** Суммы — копейки. */
+export interface OrderTotal {
+  lines: PricedLine[];
+  goods: number;
+  discount: number;
+  delivery: number;
+  total: number;
+  promo: AppliedPromo | null;
+}
+
+export interface Shop {
+  products: readonly Product[];
+  delivery: Pick<Delivery, 'price' | 'freeFrom'>;
+  promos: readonly Promo[];
+}
+
+const priceLine = (line: OrderLine, products: readonly Product[]): PricedLine => {
+  const product = products.find((p) => p.id === line.productId);
+  const pack = product?.packs.find((p) => p.units === line.units);
+  if (!product || !pack)
+    throw new Error(`Нет товара или фасовки: ${line.productId} × ${String(line.units)}`);
+  return {
+    productId: product.id,
+    name: product.name,
+    units: pack.units,
+    price: packView(product, pack).price,
+    gift: pack.gift ?? null,
+  };
+};
+
+const discountOf = (promo: Promo, goods: number): number => {
+  switch (promo.discount.type) {
+    case 'percent':
+      return Math.round((goods * promo.discount.value) / 100);
+    case 'fixed':
+      return Math.min(goods, toKopecks(promo.discount.value));
+    case 'none':
+      return 0;
+  }
+};
+
+/** Промокод: статус и скидка (копейки). Неизвестный и неактивный — без скидки, код виден другу. */
+const applyPromo = (
+  input: string | null,
+  goods: number,
+  promos: readonly Promo[],
+): { promo: AppliedPromo | null; discount: number } => {
+  const code = (input ?? '').trim().toUpperCase();
+  if (code === '') return { promo: null, discount: 0 };
+  const found = promos.find((p) => p.code === code);
+  if (!found) return { promo: { code, partner: null, status: 'unknown' }, discount: 0 };
+  const status: PromoStatus = !found.active
+    ? 'inactive'
+    : goods < toKopecks(found.minTotal)
+      ? 'below-min'
+      : 'applied';
+  return {
+    promo: { code, partner: found.partner, status },
+    discount: status === 'applied' ? discountOf(found, goods) : 0,
+  };
+};
+
+/**
+ * Сумма заказа: фасовки, подарки, промокод, доставка (бесплатно — от суммы после скидки).
+ * Одна функция для сайта и сервера (ADR 0001). Позиции уже проверены `validateOrder`.
+ */
+export const orderTotal = (
+  order: { lines: readonly OrderLine[]; promo: string | null },
+  shop: Shop,
+): OrderTotal => {
+  const lines = order.lines.map((line) => priceLine(line, shop.products));
+  const goods = lines.reduce((sum, line) => sum + line.price, 0);
+  const { promo, discount } = applyPromo(order.promo, goods, shop.promos);
+  const delivery = deliveryTotal(goods - discount, shop.delivery);
+  return { lines, goods, discount, delivery, total: goods - discount + delivery, promo };
+};

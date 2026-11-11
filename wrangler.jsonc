@@ -21,7 +21,21 @@
       "workers_dev": true,
       "preview_urls": false,
       "observability": { "enabled": true },
-      "vars": { "NOINDEX": "1" },
+      "vars": {
+        "NOINDEX": "1",
+        // Тестовые ключи Turnstile (публичные, проходят всегда): https://developers.cloudflare.com/turnstile/troubleshooting/testing/
+        "TURNSTILE_SECRET": "1x0000000000000000000000000000000AA",
+        // npm run dev: сайт на :4200 шлёт заказ через прокси на :8787
+        "ALLOWED_ORIGINS": "http://localhost:4200",
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "gustota-test",
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "worker/migrations",
+        },
+      ],
       "assets": {
         "directory": "dist/browser",
         "binding": "ASSETS",

@@ -1,0 +1,15 @@
+// Тесты сервера: те же типы Workers + Node (node:fs, getPlatformProxy из wrangler).
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["@cloudflare/workers-types", "node"],
+    "lib": ["ES2022"],
+    "allowImportingTsExtensions": true,
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "declaration": true,
+    "outDir": "./.angular/tsbuild/worker-test"
+  },
+  "include": ["worker/**/*.test.ts"],
+  "references": [{ "path": "./tsconfig.worker.json" }, { "path": "./domain" }]
+}

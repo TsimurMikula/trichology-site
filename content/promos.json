@@ -1,0 +1,16 @@
+[
+  {
+    "code": "ANNA10",
+    "partner": "Анна, блогер (пример)",
+    "discount": { "type": "percent", "value": 10 },
+    "minTotal": 0,
+    "active": true
+  },
+  {
+    "code": "TRIHO",
+    "partner": "Трихолог (пример, без скидки)",
+    "discount": { "type": "none" },
+    "minTotal": 0,
+    "active": true
+  }
+]

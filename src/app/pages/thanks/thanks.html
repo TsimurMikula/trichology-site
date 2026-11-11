@@ -1,0 +1,18 @@
+<main class="page">
+  <div class="done" aria-hidden="true">✓</div>
+  <h1>Заказ принят</h1>
+  <p class="lead">
+    @if (number(); as n) { Номер {{ n }}. } Позвоним или напишем, чтобы подтвердить заказ, и
+    отправим Белпочтой.
+  </p>
+
+  <div class="total">
+    @if (total(); as sum) {
+    <div class="row"><span>К оплате на почте</span><span>{{ sum }}</span></div>
+    }
+    <div class="row"><span>Доставка</span><span>{{ when() }}</span></div>
+  </div>
+
+  <a class="button" [href]="consultantUrl" rel="noopener">Открыть Telegram с консультантом</a>
+  <p class="under">Там же пришлём трек-номер и напомним, когда средство будет заканчиваться.</p>
+</main>

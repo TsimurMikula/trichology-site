@@ -24,6 +24,14 @@ export const routes: Routes = [
     canMatch: [productExists],
     loadComponent: () => import('./pages/product/product').then((m) => m.Product),
   },
+  {
+    path: 'zakaz',
+    loadComponent: () => import('./pages/order/order').then((m) => m.Order),
+  },
+  {
+    path: 'spasibo',
+    loadComponent: () => import('./pages/thanks/thanks').then((m) => m.Thanks),
+  },
   { path: '404', title: notFoundTitle, loadComponent: loadNotFound },
   { path: '**', title: notFoundTitle, loadComponent: loadNotFound },
 ];

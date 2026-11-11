@@ -1,0 +1,210 @@
+<main class="page" [class.has-bar]="!empty()">
+  <h1>Ваш заказ</h1>
+
+  @if (!ready()) {
+  <p class="muted">Загружаем заказ…</p>
+  } @else if (empty()) {
+  <p class="lead">В заказе пока ничего нет.</p>
+  <p><a routerLink="/">Выбрать средство</a></p>
+  } @else { @if (dropped()) {
+  <p class="note">{{ dropped() }}</p>
+  }
+
+  <ul class="lines" id="order-lines" tabindex="-1">
+    @for (row of rows(); track row.productId) {
+    <li class="line">
+      <div>
+        {{ row.name }}, {{ row.units }} @if (row.gift) {
+        <span class="gift">🎁 {{ row.gift }}</span>
+        }
+      </div>
+      <div class="line-end">
+        <span class="nowrap">{{ row.price }}</span>
+        <button type="button" class="link" (click)="remove(row.productId)">убрать</button>
+      </div>
+    </li>
+    }
+  </ul>
+  @if (errors().lines; as error) {
+  <p class="error" role="alert">{{ error }}</p>
+  }
+
+  <div class="form">
+    <h2 class="group">Получатель</h2>
+
+    <div class="field">
+      <label for="order-name">Фамилия и имя</label>
+      <input
+        id="order-name"
+        name="name"
+        autocomplete="name"
+        [value]="name()"
+        (input)="edit('name', name, $event)"
+        [attr.aria-invalid]="errors().name ? true : null"
+        aria-describedby="order-name-hint"
+      />
+      @if (errors().name; as error) {
+      <p class="error" role="alert">{{ error }}</p>
+      }
+      <p class="hint" id="order-name-hint">Как в паспорте: на почте посылку выдают по документу</p>
+    </div>
+
+    <div class="field">
+      <label for="order-phone">Телефон</label>
+      <input
+        id="order-phone"
+        name="phone"
+        type="tel"
+        inputmode="tel"
+        autocomplete="tel"
+        placeholder="+375 29 123-45-67"
+        [value]="phone()"
+        (input)="edit('phone', phone, $event)"
+        (blur)="tidyPhone()"
+        [attr.aria-invalid]="errors().phone ? true : null"
+      />
+      @if (errors().phone; as error) {
+      <p class="error" role="alert">{{ error }}</p>
+      }
+    </div>
+
+    <h2 class="group">Куда отправить</h2>
+
+    <div class="field">
+      <label for="order-city">Город или населённый пункт</label>
+      <input
+        id="order-city"
+        name="city"
+        autocomplete="address-level2"
+        placeholder="Например, Смолевичи"
+        [value]="city()"
+        (input)="edit('city', city, $event)"
+        [attr.aria-invalid]="errors().city ? true : null"
+      />
+      @if (errors().city; as error) {
+      <p class="error" role="alert">{{ error }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="order-index">Индекс (необязательно)</label>
+      <input
+        id="order-index"
+        name="index"
+        inputmode="numeric"
+        autocomplete="postal-code"
+        maxlength="6"
+        [value]="index()"
+        (input)="edit('index', index, $event)"
+        [attr.aria-invalid]="errors().index ? true : null"
+        aria-describedby="order-index-hint"
+      />
+      @if (errors().index; as error) {
+      <p class="error" role="alert">{{ error }}</p>
+      }
+      <p class="hint" id="order-index-hint">Не знаете — уточним, когда позвоним</p>
+    </div>
+
+    @if (features.promo) {
+    <details class="promo" [open]="promo() !== ''">
+      <summary>Есть промокод?</summary>
+      <div class="field">
+        <label for="order-promo">Промокод</label>
+        <input
+          id="order-promo"
+          name="promo"
+          autocapitalize="characters"
+          autocomplete="off"
+          [value]="promo()"
+          (input)="edit('promo', promo, $event)"
+          [attr.aria-invalid]="errors().promo ? true : null"
+        />
+        @if (errors().promo; as error) {
+        <p class="error" role="alert">{{ error }}</p>
+        } @else if (promoNote()) {
+        <p class="hint" aria-live="polite">{{ promoNote() }}</p>
+        }
+      </div>
+    </details>
+    } @if (features.remindRefill) {
+    <label class="check">
+      <input
+        class="box"
+        type="checkbox"
+        [checked]="remind()"
+        (change)="remind.set(checked($event))"
+      />
+      Напомнить, когда средство будет заканчиваться
+    </label>
+    }
+
+    <!-- Ловушка для ботов: людям не видна, роботы её заполняют -->
+    <div class="trap" aria-hidden="true">
+      <label for="order-website">Сайт</label>
+      <input
+        id="order-website"
+        name="website"
+        tabindex="-1"
+        autocomplete="off"
+        [value]="website()"
+        (input)="website.set(value($event))"
+      />
+    </div>
+
+    <div class="total">
+      <div class="row"><span>Товары</span><span>{{ formatPrice(total().goods) }}</span></div>
+      @if (total().discount > 0) {
+      <div class="row">
+        <span>Скидка по промокоду</span><span>−{{ formatPrice(total().discount) }}</span>
+      </div>
+      }
+      <div class="row">
+        <span>Доставка</span>
+        <span>{{ total().delivery === 0 ? 'бесплатно' : formatPrice(total().delivery) }}</span>
+      </div>
+      <div class="row sum">
+        <span>К оплате на почте</span><span>{{ formatPrice(toPay()) }}</span>
+      </div>
+    </div>
+    <p class="small">Перед отправкой позвоним или напишем, чтобы подтвердить заказ.</p>
+
+    <div class="problem" aria-live="polite">
+      @if (problem(); as p) { @switch (p.kind) { @case ('price') {
+      <p class="note">
+        Цена обновилась: к оплате {{ p.total }}. Проверьте заказ и нажмите «Заказать» ещё раз.
+      </p>
+      } @case ('gone') {
+      <p class="note">
+        Этого сейчас нет: {{ p.names }} — убрали из заказа. Проверьте сумму и нажмите «Заказать» ещё
+        раз.
+      </p>
+      } @case ('rate') {
+      <p class="note">
+        Слишком много попыток. Напишите нам в
+        <a [href]="consultantUrl" rel="noopener">Telegram</a> — оформим заказ там.
+      </p>
+      } @case ('offline') {
+      <p class="note">
+        Не получилось отправить заказ. Отправьте его консультанту в Telegram — текст уже готов:
+      </p>
+      <p class="ready-text">{{ p.text }}</p>
+      <app-button variant="outline" (pressed)="copyAndOpenTelegram(p.text)"
+        >Отправить заказ в Telegram</app-button
+      >
+      } } } @if (errors().form; as error) {
+      <p class="error" role="alert">{{ error }}</p>
+      }
+    </div>
+
+    <div class="captcha" #captcha></div>
+    <p class="consent">
+      Нажимая «Заказать», вы соглашаетесь с
+      <a href="/politika">политикой обработки данных</a>.
+    </p>
+  </div>
+
+  <app-sticky-bar label="к оплате на почте" [value]="formatPrice(toPay())">
+    <app-button (pressed)="submit()">{{ sending() ? 'Отправляем…' : 'Заказать' }}</app-button>
+  </app-sticky-bar>
+  }
+</main>

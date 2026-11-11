@@ -51,3 +51,7 @@ node_modules/
 test-results/
 playwright-report/
 /public/img/
+
+# Локальные секреты wrangler (TELEGRAM_*, IP_HASH_SALT)
+.dev.vars
+.dev.vars.*

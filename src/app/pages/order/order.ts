@@ -1,0 +1,299 @@
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+  viewChild,
+  type WritableSignal,
+} from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import {
+  normalizePhone,
+  validateOrder,
+  type FieldErrors,
+  type OrderField,
+} from '../../../../domain/order';
+import { formatPrice, orderTotal, unitsLabel } from '../../../../domain/pricing';
+import { fill } from '../../../../domain/text';
+import { Analytics } from '../../core/analytics';
+import { BrowserStorage } from '../../core/browser-storage';
+import { Catalog } from '../../core/catalog';
+import { Content } from '../../core/content';
+import { Draft, LAST_ORDER_KEY } from '../../core/draft';
+import { features, messages, promos } from '../../core/order-data';
+import { Seo } from '../../core/seo';
+import { Button } from '../../ui/button';
+import { StickyBar } from '../../ui/sticky-bar';
+import { mountTurnstile, type TurnstileHandle } from './turnstile';
+
+/** Что видит покупатель после ответа сервера (server.md §6). */
+type Problem =
+  | { kind: 'price'; total: string }
+  | { kind: 'gone'; names: string }
+  | { kind: 'rate' }
+  | { kind: 'offline'; text: string };
+
+/** Оформление заказа /zakaz: позиции из черновика, получатель, отделение, промокод, итог. */
+@Component({
+  selector: 'app-order',
+  imports: [RouterLink, Button, StickyBar],
+  templateUrl: './order.html',
+  styleUrl: './order.css',
+})
+export class Order {
+  private readonly content = inject(Content);
+  private readonly catalog = inject(Catalog);
+  private readonly draft = inject(Draft);
+  private readonly storage = inject(BrowserStorage);
+  private readonly analytics = inject(Analytics);
+  private readonly router = inject(Router);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  protected readonly site = this.content.site;
+  protected readonly delivery = this.content.delivery;
+  protected readonly features = features;
+  protected readonly consultantUrl = `https://t.me/${this.site.consultant.telegram}`;
+
+  /** Черновик читается после показа: в HTML пререндера его нет. */
+  protected readonly ready = signal(false);
+
+  protected readonly name = signal('');
+  protected readonly phone = signal('');
+  protected readonly city = signal('');
+  protected readonly index = signal('');
+  protected readonly promo = signal('');
+  protected readonly remind = signal(true);
+  /** Ловушка для ботов: человек это поле не видит. */
+  protected readonly website = signal('');
+
+  protected readonly errors = signal<FieldErrors>({});
+  protected readonly sending = signal(false);
+  protected readonly problem = signal<Problem | null>(null);
+  protected readonly dropped = signal('');
+  /** Сумма от сервера после «цена обновилась» (409). */
+  private readonly confirmedTotal = signal<number | null>(null);
+  private captchaToken: string | null = null;
+  private captcha: TurnstileHandle | null = null;
+  private readonly captchaBox = viewChild<ElementRef<HTMLElement>>('captcha');
+
+  private readonly shop = {
+    products: this.catalog.products,
+    delivery: this.delivery,
+    promos,
+  };
+
+  /** Только позиции, которые есть в данных (черновик мог пережить смену прайса). */
+  private readonly lines = computed(() =>
+    this.draft
+      .lines()
+      .filter((l) => this.catalog.byId(l.productId)?.packs.some((p) => p.units === l.units)),
+  );
+
+  protected readonly total = computed(() =>
+    orderTotal({ lines: this.lines(), promo: this.promo() }, this.shop),
+  );
+
+  protected readonly rows = computed(() =>
+    this.total().lines.map((line) => {
+      const product = this.catalog.byId(line.productId);
+      return {
+        ...line,
+        units: product ? unitsLabel(line.units, product.unitNames) : String(line.units),
+        price: formatPrice(line.price),
+      };
+    }),
+  );
+
+  protected readonly empty = computed(() => this.ready() && this.lines().length === 0);
+  protected readonly toPay = computed(() => this.confirmedTotal() ?? this.total().total);
+
+  protected readonly promoNote = computed(() => {
+    const { promo, discount } = this.total();
+    if (!promo) return '';
+    switch (promo.status) {
+      case 'applied':
+        return discount > 0 ? `Скидка ${formatPrice(discount)}` : 'Промокод принят';
+      case 'unknown':
+        return 'Промокод не найден — заказ уйдёт без скидки';
+      case 'inactive':
+        return 'Промокод больше не действует — заказ уйдёт без скидки';
+      case 'below-min':
+        return 'Скидка по этому промокоду — от большей суммы';
+    }
+  });
+
+  protected readonly formatPrice = formatPrice;
+
+  constructor() {
+    inject(Seo).set({
+      title: `Оформление заказа — ${this.site.name}`,
+      description: 'Оплата на почте при получении.',
+      path: '/zakaz',
+      noindex: true,
+    });
+
+    afterNextRender(() => {
+      this.draft.load();
+      const gone = this.draft.keepAvailable(this.catalog.products);
+      if (gone.length > 0) {
+        this.dropped.set(
+          `Убрали из заказа то, чего сейчас нет: ${gone.map((p) => p.name).join(', ')}.`,
+        );
+      }
+      this.ready.set(true);
+      if (this.lines().length > 0) this.analytics.track('begin_checkout');
+      const box = this.captchaBox()?.nativeElement;
+      if (box) {
+        this.captcha = mountTurnstile(box, this.site.turnstileSiteKey, (token) => {
+          this.captchaToken = token;
+        });
+      }
+    });
+    inject(DestroyRef).onDestroy(() => this.captcha?.destroy());
+  }
+
+  /** Ввод в поле: значение + убрать его ошибку (покупатель уже исправляет). */
+  protected edit(field: OrderField, target: WritableSignal<string>, event: Event): void {
+    target.set(this.value(event));
+    if (this.errors()[field]) {
+      this.errors.update((errors) =>
+        Object.fromEntries(Object.entries(errors).filter(([k]) => k !== field)),
+      );
+    }
+  }
+
+  protected value(event: Event): string {
+    return (event.target as HTMLInputElement).value;
+  }
+
+  protected checked(event: Event): boolean {
+    return (event.target as HTMLInputElement).checked;
+  }
+
+  /** Телефон после ввода — в привычном виде: +375 29 123-45-67. */
+  protected tidyPhone(): void {
+    const result = normalizePhone(this.phone());
+    if (!result.ok) return;
+    const d = result.phone.slice(4);
+    this.phone.set(`+375 ${d.slice(0, 2)} ${d.slice(2, 5)}-${d.slice(5, 7)}-${d.slice(7)}`);
+  }
+
+  protected remove(productId: string): void {
+    this.draft.remove(productId);
+    this.confirmedTotal.set(null);
+  }
+
+  protected async submit(): Promise<void> {
+    if (this.sending()) return;
+    this.problem.set(null);
+    const request = {
+      clientOrderId: this.draft.clientOrderId(),
+      lines: this.lines(),
+      recipient: { name: this.name(), phone: this.phone() },
+      office: { city: this.city(), index: this.index() },
+      promo: this.promo(),
+      remindRefill: features.remindRefill && this.remind(),
+      attribution: this.draft.entry() ? { entry: this.draft.entry() } : {},
+      clientTotal: this.toPay(),
+      captchaToken: this.captchaToken,
+      website: this.website(),
+    };
+    const checked = validateOrder(request, this.catalog.products);
+    if (!checked.ok) {
+      this.showErrors(checked.fields);
+      return;
+    }
+    this.errors.set({});
+    this.sending.set(true);
+    try {
+      const response = await fetch('/api/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(request),
+      });
+      await this.handle(response);
+    } catch {
+      this.offline();
+    } finally {
+      this.sending.set(false);
+      this.captcha?.reset();
+    }
+  }
+
+  private async handle(response: Response): Promise<void> {
+    switch (response.status) {
+      case 200:
+      case 201: {
+        const { number, total } = (await response.json()) as { number: string; total: number };
+        this.storage.write('session', LAST_ORDER_KEY, { number, total });
+        this.analytics.track('order_placed', { value: total / 100 });
+        this.draft.clear();
+        await this.router.navigate(['/spasibo'], { queryParams: { n: number } });
+        return;
+      }
+      case 400: {
+        const { fields } = (await response.json()) as { fields?: FieldErrors };
+        this.showErrors(fields ?? { form: 'Проверьте поля' });
+        return;
+      }
+      case 409: {
+        const { total } = (await response.json()) as { total: number };
+        this.confirmedTotal.set(total);
+        this.problem.set({ kind: 'price', total: formatPrice(total) });
+        return;
+      }
+      case 422: {
+        const { productIds } = (await response.json()) as { productIds: string[] };
+        const names = productIds.map((id) => this.catalog.byId(id)?.name ?? id).join(', ');
+        for (const id of productIds) this.draft.remove(id);
+        this.problem.set({ kind: 'gone', names });
+        return;
+      }
+      case 429:
+        this.problem.set({ kind: 'rate' });
+        return;
+      default:
+        this.offline();
+    }
+  }
+
+  /** Сайт не принял заказ (503 или нет сети): готовый текст для консультанта в Telegram. */
+  private offline(): void {
+    const total = this.total();
+    const text = fill(messages.fallback, {
+      shop: this.site.name,
+      number: '',
+      items: total.lines
+        .map((l) => `${l.name} ×${String(l.units)}${l.gift ? ` + подарок: ${l.gift}` : ''}`)
+        .join('; '),
+      total: formatPrice(this.toPay()).replace(' BYN', ''),
+      name: this.name().trim(),
+      phone: this.phone().trim(),
+      city: this.city().trim(),
+      index: this.index().trim(),
+    }).trim();
+    this.problem.set({ kind: 'offline', text });
+  }
+
+  protected async copyAndOpenTelegram(text: string): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // нет доступа к буферу — текст виден на странице, его можно выделить
+    }
+    window.open(this.consultantUrl, '_blank', 'noopener');
+  }
+
+  private showErrors(fields: FieldErrors): void {
+    this.errors.set(fields);
+    const first = (['lines', 'name', 'phone', 'city', 'index', 'promo'] as const).find(
+      (f) => fields[f],
+    );
+    if (first === 'promo')
+      this.host.nativeElement.querySelector('details')?.setAttribute('open', '');
+    this.host.nativeElement.querySelector<HTMLElement>(`#order-${first ?? 'name'}`)?.focus();
+  }
+}

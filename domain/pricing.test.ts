@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { formatPerDay, formatPrice, packView, plural, unitsLabel } from './pricing';
-import type { Product } from './schema';
+import { formatPerDay, formatPrice, orderTotal, packView, plural, unitsLabel } from './pricing';
+import type { Product, Promo } from './schema';
 
 const product = (patch: Partial<Product> = {}): Product => ({
   id: 'lotion-x-100',
@@ -92,5 +92,201 @@ describe('форматирование', () => {
   it('цена: целое без копеек, с копейками — две цифры', () => {
     expect(formatPrice(27000)).toBe('270 BYN');
     expect(formatPrice(9550)).toBe('95,50 BYN');
+  });
+});
+
+describe('orderTotal', () => {
+  const lotion = product({
+    packs: [
+      { units: 1 },
+      { units: 3, price: 270, default: true, gift: 'Пипетка и памятка' },
+      { units: 6, price: 510 },
+    ],
+  });
+  const serum = product({
+    id: 'serum-x',
+    name: 'Сыворотка',
+    price: 130,
+    packs: [{ units: 1, default: true }],
+  });
+  const cheap = product({ id: 'cheap', price: 33.33, packs: [{ units: 1, default: true }] });
+  const shop = {
+    products: [lotion, serum, cheap],
+    delivery: { price: 5, freeFrom: 300 },
+    promos: [
+      {
+        code: 'ANNA10',
+        partner: 'Анна, блогер',
+        discount: { type: 'percent', value: 10 },
+        minTotal: 0,
+        active: true,
+      },
+      {
+        code: 'FIX15',
+        partner: 'Салон',
+        discount: { type: 'fixed', value: 15 },
+        minTotal: 0,
+        active: true,
+      },
+      {
+        code: 'BIG150',
+        partner: 'Акция',
+        discount: { type: 'fixed', value: 150 },
+        minTotal: 0,
+        active: true,
+      },
+      {
+        code: 'HUGE',
+        partner: 'Ошибка',
+        discount: { type: 'fixed', value: 1000 },
+        minTotal: 0,
+        active: true,
+      },
+      { code: 'TRIHO', partner: 'Трихолог', discount: { type: 'none' }, minTotal: 0, active: true },
+      {
+        code: 'FROM300',
+        partner: 'Блогер',
+        discount: { type: 'percent', value: 10 },
+        minTotal: 300,
+        active: true,
+      },
+      {
+        code: 'OLD',
+        partner: 'Старый',
+        discount: { type: 'percent', value: 10 },
+        minTotal: 0,
+        active: false,
+      },
+    ] satisfies Promo[],
+  };
+  const total = (lines: { productId: string; units: number }[], promo: string | null = null) =>
+    orderTotal({ lines, promo }, shop);
+
+  it('цена фасовки, подарок, доставка', () => {
+    expect(total([{ productId: 'lotion-x-100', units: 3 }])).toEqual({
+      lines: [
+        {
+          productId: 'lotion-x-100',
+          name: 'Лосьон',
+          units: 3,
+          price: 27000,
+          gift: 'Пипетка и памятка',
+        },
+      ],
+      goods: 27000,
+      discount: 0,
+      delivery: 500,
+      total: 27500,
+      promo: null,
+    });
+  });
+
+  it('фасовка без цены — штуки × цена; подарка нет — null', () => {
+    const result = total([{ productId: 'lotion-x-100', units: 1 }]);
+    expect(result.lines[0]).toMatchObject({ price: 9500, gift: null });
+    expect(result.total).toBe(10000);
+  });
+
+  it('несколько позиций складываются; от 300 BYN доставка бесплатно', () => {
+    const result = total([
+      { productId: 'lotion-x-100', units: 3 },
+      { productId: 'serum-x', units: 1 },
+    ]);
+    expect(result).toMatchObject({ goods: 40000, delivery: 0, total: 40000 });
+  });
+
+  it('промокод-процент — от суммы товаров, не от доставки', () => {
+    expect(total([{ productId: 'lotion-x-100', units: 3 }], 'ANNA10')).toMatchObject({
+      goods: 27000,
+      discount: 2700,
+      delivery: 500,
+      total: 24800,
+      promo: { code: 'ANNA10', partner: 'Анна, блогер', status: 'applied' },
+    });
+  });
+
+  it('код вводят как угодно: пробелы и строчные', () => {
+    expect(total([{ productId: 'lotion-x-100', units: 3 }], ' anna10 ').promo).toMatchObject({
+      code: 'ANNA10',
+      status: 'applied',
+    });
+  });
+
+  it('промокод-фикс', () => {
+    expect(total([{ productId: 'lotion-x-100', units: 3 }], 'FIX15')).toMatchObject({
+      discount: 1500,
+      total: 26000,
+    });
+  });
+
+  it('фикс больше суммы товаров — товары бесплатно, но не в минус', () => {
+    expect(total([{ productId: 'lotion-x-100', units: 1 }], 'HUGE')).toMatchObject({
+      discount: 9500,
+      delivery: 500,
+      total: 500,
+    });
+  });
+
+  it('бесплатная доставка — от суммы после скидки', () => {
+    const result = total(
+      [
+        { productId: 'lotion-x-100', units: 3 },
+        { productId: 'serum-x', units: 1 },
+      ],
+      'BIG150',
+    );
+    expect(result).toMatchObject({ goods: 40000, discount: 15000, delivery: 500, total: 25500 });
+  });
+
+  it('промокод без скидки (none) — только пометка партнёра', () => {
+    expect(total([{ productId: 'lotion-x-100', units: 3 }], 'TRIHO')).toMatchObject({
+      discount: 0,
+      total: 27500,
+      promo: { code: 'TRIHO', partner: 'Трихолог', status: 'applied' },
+    });
+  });
+
+  it('сумма товаров меньше minTotal — без скидки', () => {
+    expect(total([{ productId: 'lotion-x-100', units: 3 }], 'FROM300')).toMatchObject({
+      discount: 0,
+      promo: { code: 'FROM300', status: 'below-min' },
+    });
+    expect(
+      total(
+        [
+          { productId: 'lotion-x-100', units: 3 },
+          { productId: 'serum-x', units: 1 },
+        ],
+        'FROM300',
+      ),
+    ).toMatchObject({ discount: 4000, promo: { status: 'applied' } });
+  });
+
+  it('неактивный — без скидки, код виден другу', () => {
+    expect(total([{ productId: 'lotion-x-100', units: 3 }], 'OLD')).toMatchObject({
+      discount: 0,
+      promo: { code: 'OLD', partner: 'Старый', status: 'inactive' },
+    });
+  });
+
+  it('неизвестный — без скидки, код сохраняется', () => {
+    expect(total([{ productId: 'lotion-x-100', units: 3 }], 'nety')).toMatchObject({
+      discount: 0,
+      total: 27500,
+      promo: { code: 'NETY', partner: null, status: 'unknown' },
+    });
+  });
+
+  it('копейки: скидка округляется до копейки', () => {
+    // 33,33 × 10 % = 3,333 → 3,33
+    expect(total([{ productId: 'cheap', units: 1 }], 'ANNA10')).toMatchObject({
+      goods: 3333,
+      discount: 333,
+      total: 3500,
+    });
+  });
+
+  it('пустой код — как без кода', () => {
+    expect(total([{ productId: 'lotion-x-100', units: 3 }], '  ').promo).toBeNull();
   });
 });

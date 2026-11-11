@@ -10,7 +10,8 @@ export default defineConfig({
   use: { baseURL: 'http://localhost:8787' },
   projects: [{ name: 'mobile', use: { ...devices['Pixel 7'] } }],
   webServer: {
-    command: 'npm run build && npx wrangler dev --env test --port 8787',
+    // Своя пустая база на каждый запуск: лимит «5 заказов с адреса» не копится между прогонами
+    command: 'npm run build && npm run e2e:api',
     url: 'http://localhost:8787/api/health',
     reuseExistingServer: !process.env['CI'],
     timeout: 180_000,

@@ -1,10 +1,70 @@
+import deliveryJson from '../../content/delivery.json';
+import messagesJson from '../../content/messages.json';
+import productsJson from '../../content/products.json';
+import promosJson from '../../content/promos.json';
+import siteJson from '../../content/site.json';
+import type { Product, Promo } from '../../domain/schema';
+import { D1Storage } from './adapters/d1';
+import { MemoryCaptcha } from './adapters/memory';
+import { TelegramNotifier } from './adapters/telegram';
+import { TurnstileCaptcha } from './adapters/turnstile';
 import { SECURITY_HEADERS } from './headers';
+import { handleOrder, type OrderDeps } from './order';
+import type { Notifier } from './ports';
 
 export interface Env {
   ASSETS: Fetcher;
+  DB: D1Database;
   /** "1" — тестовое окружение: всем ответам добавляем noindex. */
   NOINDEX?: string;
+  TELEGRAM_BOT_TOKEN?: string;
+  TELEGRAM_CHAT_ID?: string;
+  TURNSTILE_SECRET?: string;
+  /** Соль для хеша адреса покупателя (лимит заказов). */
+  IP_HASH_SALT?: string;
+  /** Через запятую: адреса сайта, кроме своего (локальная разработка). */
+  ALLOWED_ORIGINS?: string;
 }
+
+// Данные вшиваются при сборке — цены у сайта и сервера одной версии (ADR 0001).
+// Форму проверяет validateContent в CI; здесь только тип.
+const shop = {
+  products: productsJson as unknown as readonly Product[],
+  delivery: deliveryJson,
+  promos: promosJson as Promo[],
+};
+
+/** Секретов Telegram нет (локальный запуск) — уведомление «не ушло»; заказ держится на базе. */
+const notConfigured: Notifier = {
+  orderPlaced: () => Promise.reject(new Error('telegram not configured')),
+  alert: () => Promise.reject(new Error('telegram not configured')),
+};
+
+const log = (entry: Record<string, string | number | boolean>): void => {
+  console.log(JSON.stringify(entry));
+};
+
+const orderDeps = (env: Env): OrderDeps => ({
+  storage: new D1Storage(env.DB),
+  notifier:
+    env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID
+      ? new TelegramNotifier(env.TELEGRAM_BOT_TOKEN, env.TELEGRAM_CHAT_ID, {
+          shop: siteJson.name,
+          messages: messagesJson,
+        })
+      : notConfigured,
+  captcha: env.TURNSTILE_SECRET
+    ? new TurnstileCaptcha(env.TURNSTILE_SECRET)
+    : new MemoryCaptcha(false),
+  shop,
+  allowedOrigins: (env.ALLOWED_ORIGINS ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
+  ipSalt: env.IP_HASH_SALT ?? 'local',
+  now: () => new Date(),
+  log,
+});
 
 function withHeaders(response: Response, env: Env): Response {
   const result = new Response(response.body, response);
@@ -18,6 +78,7 @@ async function route(request: Request, env: Env): Promise<Response> {
   if (pathname === '/api/health') {
     return Response.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
   }
+  if (pathname === '/api/order') return handleOrder(request, orderDeps(env));
   if (pathname === '/api' || pathname.startsWith('/api/')) {
     return Response.json({ error: 'not_found' }, { status: 404 });
   }

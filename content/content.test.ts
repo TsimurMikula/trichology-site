@@ -10,6 +10,9 @@ describe('настоящий content/', () => {
       products: read('products'),
       site: read('site'),
       delivery: read('delivery'),
+      promos: read('promos'),
+      messages: read('messages'),
+      features: read('features'),
     } as ContentInput;
     expect(validateContent(content)).toEqual([]);
   });

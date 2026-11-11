@@ -8,7 +8,7 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { breadcrumbJsonLd, productJsonLd } from '../../../../domain/jsonld';
 import { deliveryTotal, deliveryWindow, formatDeliveryWindow } from '../../../../domain/delivery';
 import { IMAGE_SIZE, imageSrcset, imageUrl } from '../../../../domain/images';
@@ -23,6 +23,7 @@ import {
 import { Analytics } from '../../core/analytics';
 import { Catalog } from '../../core/catalog';
 import { Content } from '../../core/content';
+import { Draft } from '../../core/draft';
 import { Seo } from '../../core/seo';
 import { Button } from '../../ui/button';
 import { PackSwitch, type PackOption } from '../../ui/pack-switch';
@@ -43,6 +44,8 @@ export class Product {
   private readonly catalog = inject(Catalog);
   private readonly seo = inject(Seo);
   private readonly analytics = inject(Analytics);
+  private readonly draft = inject(Draft);
+  private readonly router = inject(Router);
 
   protected readonly site = this.content.site;
   protected readonly delivery = this.content.delivery;
@@ -149,10 +152,10 @@ export class Product {
   }
 
   protected order(): void {
-    this.analytics.track('add_to_order', {
-      productId: this.product().id,
-      units: this.view().units,
-    });
+    const line = { productId: this.product().id, units: this.view().units };
+    this.analytics.track('add_to_order', line);
+    this.draft.put(line, this.path());
+    void this.router.navigate(['/zakaz']);
   }
 
   protected contactConsultant(): void {

@@ -8,6 +8,7 @@ const valid = (): ContentInput => ({
     consultant: { name: 'Консультант', telegram: 'consultant_example' },
     sections: [{ id: 'vypadenie', title: 'Против выпадения', path: '/protiv-vypadeniya' }],
     payLine: 'Оплата на почте при получении. Доставка {delivery.price} BYN.',
+    turnstileSiteKey: '1x00000000000000000000AA',
   },
   delivery: {
     carrier: 'Белпочта',
@@ -18,6 +19,20 @@ const valid = (): ContentInput => ({
     daysMax: 4,
     returns: { days: 14 },
   },
+  promos: [
+    {
+      code: 'ANNA10',
+      partner: 'Анна',
+      discount: { type: 'percent', value: 10 },
+      minTotal: 0,
+      active: true,
+    },
+  ],
+  messages: {
+    confirmation: 'Заказ {number} на {total} BYN, доставка {delivery.price} BYN.',
+    fallback: '{items}. {name}, {phone}.',
+  },
+  features: { promo: true, remindRefill: true },
   products: [
     {
       id: 'lotion-x-100',
@@ -230,5 +245,28 @@ describe('validateContent', () => {
         c.delivery.daysMin = 5;
       }),
     ).toContain('daysMin');
+  });
+});
+
+describe('validateContent — заказ (задача 03)', () => {
+  it('дубль промокода', () => {
+    const c = valid();
+    c.promos.push({ ...c.promos[0]!, partner: 'Другой' });
+    expect(validateContent(c)).toContain('Дубль промокода: ANNA10');
+  });
+
+  it('промокод строчными — ошибка схемы (в данных — заглавные)', () => {
+    const c = valid();
+    c.promos[0]!.code = 'anna10';
+    expect(validateContent(c).some((e) => e.startsWith('promos.0.code'))).toBe(true);
+  });
+
+  it('подстановки заказа — только в messages.json', () => {
+    const c = valid();
+    c.messages.confirmation = 'Заказ {nomer}';
+    c.site.payLine = 'Заказ {number}';
+    const errors = validateContent(c);
+    expect(errors).toContain('content.messages.confirmation: неизвестная подстановка {nomer}');
+    expect(errors).toContain('content.site.payLine: неизвестная подстановка {number}');
   });
 });
