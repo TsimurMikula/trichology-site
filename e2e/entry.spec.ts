@@ -156,6 +156,7 @@ test.describe('посадочные из блоков', () => {
 test.describe('несколько позиций в заказе', () => {
   test('«В заказ» кладёт 1 шт.; фасовка меняется в строке; «убрать» работает', async ({ page }) => {
     await page.goto('/minoksidil');
+    await page.waitForLoadState('networkidle'); // «В заказ» работает с JS: ждём гидратацию (иначе это обычная ссылка)
     const lotion = page.locator('app-product-row', { hasText: 'Лосьон против выпадения' });
     const serum = page.locator('app-product-row', { hasText: 'Сыворотка' });
     await lotion.getByRole('link', { name: 'В заказ', exact: true }).click();
@@ -192,6 +193,7 @@ test.describe('несколько позиций в заказе', () => {
     page,
   }) => {
     await page.goto('/minoksidil');
+    await page.waitForLoadState('networkidle');
     await page
       .locator('app-product-row', { hasText: 'Сыворотка' })
       .getByRole('link', { name: 'В заказ', exact: true })
