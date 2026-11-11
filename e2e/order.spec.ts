@@ -35,6 +35,20 @@ test.describe('сквозной заказ', () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   });
 
+  test('после «цена обновилась» смена промокода возвращает расчёт сайта', async ({ page }) => {
+    await page.route('**/api/order', (route) =>
+      route.fulfill({ status: 409, json: { total: 30000 } }),
+    );
+    await startOrder(page);
+    await fillRecipient(page);
+    await page.getByRole('button', { name: 'Заказать' }).click();
+    await expect(page.getByText('Цена обновилась: к оплате 300 BYN.')).toBeVisible();
+    await expect(page.locator('.row.sum')).toContainText('300 BYN');
+    await page.getByText('Есть промокод?').click();
+    await page.getByLabel('Промокод').fill('ANNA10');
+    await expect(page.locator('.row.sum')).toContainText('248 BYN');
+  });
+
   test('после заказа черновик пуст', async ({ page }) => {
     await startOrder(page);
     await fillRecipient(page);
@@ -96,8 +110,13 @@ test.describe('сквозной заказ', () => {
     page.on('console', (m) => {
       if (m.text().includes('Content Security Policy')) violations.push(m.text());
     });
+    const captchaScript = page.waitForRequest(/challenges\.cloudflare\.com\/turnstile/);
     await startOrder(page);
-    await page.waitForLoadState('networkidle');
+    await captchaScript; // капча на /zakaz действительно загружается
+    // Turnstile держит сеть открытой (networkidle не наступит) — ждём выданный токен
+    await expect(page.locator('input[name="cf-turnstile-response"]')).toHaveValue(/.+/, {
+      timeout: 15_000,
+    });
     expect(violations).toEqual([]);
   });
 });

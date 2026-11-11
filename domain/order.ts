@@ -22,6 +22,12 @@ export const normalizePhone = (input: string): PhoneResult => {
     : { ok: false, error: PHONE_ERROR };
 };
 
+/** «+375291234567» → «+375 29 123-45-67». */
+export const formatPhone = (e164: string): string => {
+  const d = e164.slice(4);
+  return `+375 ${d.slice(0, 2)} ${d.slice(2, 5)}-${d.slice(5, 7)}-${d.slice(7)}`;
+};
+
 const field = (max: number, empty: string, long: string) =>
   v.pipe(
     v.string(),
@@ -62,10 +68,7 @@ export const orderRequestSchema = v.object({
     v.maxLength(10, 'Слишком много позиций'),
   ),
   recipient: v.object({
-    name: v.pipe(
-      field(80, 'Напишите фамилию и имя', 'Не длиннее 80 знаков'),
-      v.check((s) => s.split(' ').length >= 2, 'Напишите фамилию и имя, как в паспорте'),
-    ),
+    name: field(80, 'Напишите фамилию и имя', 'Не длиннее 80 знаков'),
     phone: v.pipe(
       v.string(),
       v.nonEmpty('Напишите телефон'),
@@ -118,7 +121,7 @@ const fieldOf = (issue: v.BaseIssue<unknown>): OrderField => {
 
 const lineErrors = (lines: OrderRequest['lines'], products: readonly Product[]): string | null => {
   const ids = lines.map((l) => l.productId);
-  if (new Set(ids).size !== ids.length) return 'Один товар — одна позиция';
+  if (new Set(ids).size !== ids.length) return 'Этот товар уже в заказе — обновите страницу';
   const missing = lines.some(
     (line) =>
       !products.some(

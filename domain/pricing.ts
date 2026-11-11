@@ -42,6 +42,9 @@ const decimal = (value: number, digits: number): string =>
 /** «270 BYN», «95,50 BYN». */
 export const formatPrice = (kopecks: number): string => `${decimal(kopecks / 100, 2)} BYN`;
 
+/** Сумма без валюты — для шаблонов, где «BYN» уже в тексте: «274,50». */
+export const formatAmount = (kopecks: number): string => formatPrice(kopecks).replace(' BYN', '');
+
 /** «≈ 3,2 BYN в день» — до десятых, запятая. */
 export const formatPerDay = (kopecksPerDay: number): string =>
   `≈ ${decimal(Math.round(kopecksPerDay / 10) / 10, 1)} BYN в день`;
@@ -54,6 +57,21 @@ export interface OrderLine {
   productId: string;
   units: number;
 }
+
+/**
+ * Позицию можно заказать: товар есть, виден, в наличии, такая фасовка есть.
+ * Одно правило для черновика, страницы заказа и сервера (422). Здесь, а не в order.ts:
+ * карточке товара не нужна библиотека проверки заказа.
+ */
+export const orderable = (line: OrderLine, products: readonly Product[]): boolean => {
+  const product = products.find((p) => p.id === line.productId);
+  return (
+    product !== undefined &&
+    product.visible &&
+    product.inStock &&
+    product.packs.some((pack) => pack.units === line.units)
+  );
+};
 
 export interface PricedLine extends OrderLine {
   name: string;
@@ -147,3 +165,9 @@ export const orderTotal = (
   const delivery = deliveryTotal(goods - discount, shop.delivery);
   return { lines, goods, discount, delivery, total: goods - discount + delivery, promo };
 };
+
+/** Позиции одной строкой для текстов покупателю: «Лосьон ×3 + подарок: пипетка; Шампунь ×1». */
+export const itemsText = (lines: readonly PricedLine[]): string =>
+  lines
+    .map((l) => `${l.name} ×${String(l.units)}${l.gift ? ` + подарок: ${l.gift}` : ''}`)
+    .join('; ');

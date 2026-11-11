@@ -207,7 +207,7 @@ describe('handleOrder', () => {
   });
 
   it('ошибки полей → 400 { fields }', async () => {
-    const response = await post(body({ recipient: { name: 'Анна', phone: '123' } }));
+    const response = await post(body({ recipient: { name: ' ', phone: '123' } }));
     expect(response.status).toBe(400);
     const { fields } = await response.json<{ fields: Record<string, string> }>();
     expect(Object.keys(fields).sort()).toEqual(['name', 'phone']);

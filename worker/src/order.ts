@@ -2,7 +2,7 @@
 // Порядок: метод и Origin → размер → JSON → ловушка → лимит по адресу → поля → капча → наличие →
 // сумма → сохранить → уведомить. В журнал — номер и событие, без телефона, имени и адреса.
 import { validateOrder } from '../../domain/order';
-import { orderTotal, type Shop } from '../../domain/pricing';
+import { orderable, orderTotal, type Shop } from '../../domain/pricing';
 import type { Captcha, NewOrder, Notifier, OrderStorage, PlacedOrder } from './ports';
 
 export interface OrderDeps {
@@ -148,9 +148,8 @@ export async function handleOrder(request: Request, deps: OrderDeps): Promise<Re
   );
 
   const unavailable = order.lines
-    .map((line) => deps.shop.products.find((p) => p.id === line.productId))
-    .filter((p) => p !== undefined && !(p.visible && p.inStock))
-    .map((p) => p?.id ?? '');
+    .filter((line) => !orderable(line, deps.shop.products))
+    .map((line) => line.productId);
   if (unavailable.length > 0) {
     log({ event: 'order_rejected', reason: 'unavailable' });
     return reply(422, { productIds: unavailable });

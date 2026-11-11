@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import type { OrderLine } from '../../../domain/pricing';
+import { orderable, type OrderLine } from '../../../domain/pricing';
 import type { Product } from '../../../domain/schema';
 import { BrowserStorage } from './browser-storage';
 
@@ -75,12 +75,8 @@ export class Draft {
   keepAvailable(products: readonly Product[]): Product[] {
     const dropped: Product[] = [];
     const kept = this.lines().filter((line) => {
+      const ok = orderable(line, products);
       const product = products.find((p) => p.id === line.productId);
-      const ok =
-        product !== undefined &&
-        product.visible &&
-        product.inStock &&
-        product.packs.some((pack) => pack.units === line.units);
       if (!ok && product) dropped.push(product);
       return ok;
     });

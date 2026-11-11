@@ -1,5 +1,11 @@
 // Сообщение другу о заказе (server.md §6): разметка HTML Telegram, весь ввод покупателя экранирован.
-import { formatPrice, type AppliedPromo, type PricedLine } from '../../domain/pricing';
+import {
+  formatAmount,
+  formatPrice,
+  itemsText,
+  type AppliedPromo,
+  type PricedLine,
+} from '../../domain/pricing';
 import type { Messages } from '../../domain/schema';
 import { fill } from '../../domain/text';
 import type { PlacedOrder } from './ports';
@@ -10,11 +16,8 @@ export interface UrlButton {
 }
 
 /** Telegram HTML: экранировать нужно только &, <, >. */
-const esc = (text: string): string =>
+export const esc = (text: string): string =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-
-/** Без «BYN» — для шаблонов, где валюта уже в тексте. */
-const amount = (kopecks: number): string => formatPrice(kopecks).replace(' BYN', '');
 
 const lineText = (line: PricedLine): string => `${line.name} ×${String(line.units)}`;
 
@@ -39,10 +42,6 @@ const sourceText = (a: PlacedOrder['attribution']): string => {
   return parts.length > 0 ? parts.join(' · ') : 'прямой заход';
 };
 
-/** Позиции для текста покупателю: «Лосьон ×3 + подарок: пипетка; Шампунь ×1». */
-export const itemsText = (lines: readonly PricedLine[]): string =>
-  lines.map((l) => (l.gift ? `${lineText(l)} + подарок: ${l.gift}` : lineText(l))).join('; ');
-
 export const orderMessage = (
   order: PlacedOrder,
   ctx: { shop: string; messages: Messages },
@@ -62,7 +61,7 @@ export const orderMessage = (
     shop: ctx.shop,
     number: order.number,
     items: itemsText(order.lines),
-    total: amount(order.total),
+    total: formatAmount(order.total),
     name: order.recipient.name,
     phone: order.recipient.phone,
     city: order.office.city,

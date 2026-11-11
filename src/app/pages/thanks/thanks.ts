@@ -1,6 +1,6 @@
 import { Component, afterNextRender, computed, inject, input, signal } from '@angular/core';
 import { deliveryWindow, formatDeliveryWindow } from '../../../../domain/delivery';
-import { formatPrice } from '../../../../domain/pricing';
+import { formatPrice, plural } from '../../../../domain/pricing';
 import { BrowserStorage } from '../../core/browser-storage';
 import { Content } from '../../core/content';
 import { Seo } from '../../core/seo';
@@ -33,7 +33,7 @@ export class Thanks {
 
   private readonly delivery = this.content.delivery;
   protected readonly when = signal(
-    `${String(this.delivery.daysMin)}–${String(this.delivery.daysMax)} дня после отправки`,
+    `${String(this.delivery.daysMin)}–${String(this.delivery.daysMax)} ${plural(this.delivery.daysMax, ['день', 'дня', 'дней'])}`,
   );
 
   constructor() {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizePhone, validateOrder } from './order';
+import { formatPhone, normalizePhone, validateOrder } from './order';
 import type { Product } from './schema';
 
 describe('normalizePhone', () => {
@@ -30,6 +30,10 @@ describe('normalizePhone', () => {
 
   it('неизвестный код оператора → ошибка', () => {
     expect(normalizePhone('+375 99 123-45-67').ok).toBe(false);
+  });
+
+  it('formatPhone: привычный вид для поля', () => {
+    expect(formatPhone('+375291234567')).toBe('+375 29 123-45-67');
   });
 });
 
@@ -107,10 +111,10 @@ describe('validateOrder', () => {
     expect(Object.keys(fields).sort()).toEqual(['city', 'name', 'phone']);
   });
 
-  it('только имя без фамилии — подсказка «как в паспорте»', () => {
-    expect(fieldsOf(request({ recipient: { name: 'Анна', phone: '291234567' } })).name).toMatch(
-      /фамилию и имя/,
-    );
+  it('одно слово в имени принимается: фамилию друг уточнит при звонке (потерянный заказ дороже)', () => {
+    expect(
+      validateOrder(request({ recipient: { name: 'Анна', phone: '291234567' } }), products).ok,
+    ).toBe(true);
   });
 
   it('длины полей ограничены', () => {

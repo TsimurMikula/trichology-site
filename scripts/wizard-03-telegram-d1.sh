@@ -300,6 +300,13 @@ else
   exit 1
 fi
 write_env D1_TEST_ID "$D1_TEST_ID"
+# Вписываем id базы в site/wrangler.jsonc вместо заглушки (id не секрет: без него выкладка не найдёт базу)
+node -e '
+  const fs = require("fs"); const [file, id] = process.argv.slice(1);
+  const text = fs.readFileSync(file, "utf8");
+  fs.writeFileSync(file, text.replace("00000000-0000-0000-0000-000000000000", id));
+' "$SITE/wrangler.jsonc" "$D1_TEST_ID"
+if grep -q "$D1_TEST_ID" "$SITE/wrangler.jsonc"; then say "id базы вписан в site/wrangler.jsonc."; else warn "Впишите id $D1_TEST_ID в site/wrangler.jsonc (database_id) вручную."; fi
 note "Таблицы создаст выкладка (миграции применяются в CI)."
 pause "Enter — дальше"
 

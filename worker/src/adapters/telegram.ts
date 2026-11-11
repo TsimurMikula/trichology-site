@@ -1,9 +1,9 @@
 // Уведомления в чат Telegram через Bot API.
 import type { Messages } from '../../../domain/schema';
-import { orderMessage } from '../message';
+import { esc, orderMessage } from '../message';
 import type { Notifier, PlacedOrder } from '../ports';
 
-const TIMEOUT_MS = 5000;
+const TIMEOUT_MS = 4000;
 
 export class TelegramNotifier implements Notifier {
   constructor(
@@ -18,9 +18,7 @@ export class TelegramNotifier implements Notifier {
   }
 
   async alert(text: string): Promise<void> {
-    await this.send({
-      text: text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'),
-    });
+    await this.send({ text: esc(text) });
   }
 
   private async send(message: Record<string, unknown>): Promise<void> {
@@ -30,21 +28,25 @@ export class TelegramNotifier implements Notifier {
       link_preview_options: { is_disabled: true },
       ...message,
     });
-    // Одна повторная попытка: сеть до Telegram иногда моргает, а заказ дороже лишней секунды.
+    // Одна повторная попытка — только когда сообщение точно не ушло (сеть, 429, 5xx).
+    // После таймаута не повторяем: Telegram мог уже доставить, другу пришёл бы дубль.
     for (let attempt = 1; ; attempt++) {
+      let response: Response;
       try {
-        const response = await fetch(`https://api.telegram.org/bot${this.token}/sendMessage`, {
+        response = await fetch(`https://api.telegram.org/bot${this.token}/sendMessage`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body,
           signal: AbortSignal.timeout(TIMEOUT_MS),
         });
-        if (response.ok) return;
-        // Ответ Telegram без токена: в журнал попадёт только код
-        throw new Error(`telegram ${String(response.status)}`);
       } catch (error) {
-        if (attempt >= 2) throw error;
+        if (attempt >= 2 || (error instanceof Error && error.name === 'TimeoutError')) throw error;
+        continue;
       }
+      if (response.ok) return;
+      // В ошибке — только код ответа, без токена и текста заказа
+      const retryable = response.status === 429 || response.status >= 500;
+      if (attempt >= 2 || !retryable) throw new Error(`telegram ${String(response.status)}`);
     }
   }
 }

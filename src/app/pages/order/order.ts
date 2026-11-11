@@ -4,6 +4,7 @@ import {
   ElementRef,
   afterNextRender,
   computed,
+  effect,
   inject,
   signal,
   viewChild,
@@ -11,12 +12,20 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
+  formatPhone,
   normalizePhone,
   validateOrder,
   type FieldErrors,
   type OrderField,
 } from '../../../../domain/order';
-import { formatPrice, orderTotal, unitsLabel } from '../../../../domain/pricing';
+import {
+  formatAmount,
+  formatPrice,
+  itemsText,
+  orderable,
+  orderTotal,
+  unitsLabel,
+} from '../../../../domain/pricing';
 import { fill } from '../../../../domain/text';
 import { Analytics } from '../../core/analytics';
 import { BrowserStorage } from '../../core/browser-storage';
@@ -73,8 +82,8 @@ export class Order {
   protected readonly sending = signal(false);
   protected readonly problem = signal<Problem | null>(null);
   protected readonly dropped = signal('');
-  /** Сумма от сервера после «цена обновилась» (409). */
-  private readonly confirmedTotal = signal<number | null>(null);
+  /** Сумма от сервера после «цена обновилась» (409) — для тех же позиций и промокода. */
+  private readonly confirmedTotal = signal<{ total: number; for: string } | null>(null);
   private captchaToken: string | null = null;
   private captcha: TurnstileHandle | null = null;
   private readonly captchaBox = viewChild<ElementRef<HTMLElement>>('captcha');
@@ -85,12 +94,13 @@ export class Order {
     promos,
   };
 
-  /** Только позиции, которые есть в данных (черновик мог пережить смену прайса). */
+  /** Только позиции, которые можно заказать (черновик мог пережить смену прайса). */
   private readonly lines = computed(() =>
-    this.draft
-      .lines()
-      .filter((l) => this.catalog.byId(l.productId)?.packs.some((p) => p.units === l.units)),
+    this.draft.lines().filter((line) => orderable(line, this.catalog.products)),
   );
+
+  /** Что именно подтвердил сервер: сменились позиции или промокод — его сумма уже не годится. */
+  private readonly orderKey = computed(() => JSON.stringify([this.lines(), this.promo().trim()]));
 
   protected readonly total = computed(() =>
     orderTotal({ lines: this.lines(), promo: this.promo() }, this.shop),
@@ -108,7 +118,10 @@ export class Order {
   );
 
   protected readonly empty = computed(() => this.ready() && this.lines().length === 0);
-  protected readonly toPay = computed(() => this.confirmedTotal() ?? this.total().total);
+  protected readonly toPay = computed(() => {
+    const confirmed = this.confirmedTotal();
+    return confirmed?.for === this.orderKey() ? confirmed.total : this.total().total;
+  });
 
   protected readonly promoNote = computed(() => {
     const { promo, discount } = this.total();
@@ -145,12 +158,14 @@ export class Order {
       }
       this.ready.set(true);
       if (this.lines().length > 0) this.analytics.track('begin_checkout');
+    });
+    // Блок капчи появляется, только когда в заказе есть позиции (после чтения черновика).
+    effect(() => {
       const box = this.captchaBox()?.nativeElement;
-      if (box) {
-        this.captcha = mountTurnstile(box, this.site.turnstileSiteKey, (token) => {
-          this.captchaToken = token;
-        });
-      }
+      if (!box || this.captcha) return;
+      this.captcha = mountTurnstile(box, this.site.turnstileSiteKey, (token) => {
+        this.captchaToken = token;
+      });
     });
     inject(DestroyRef).onDestroy(() => this.captcha?.destroy());
   }
@@ -176,14 +191,11 @@ export class Order {
   /** Телефон после ввода — в привычном виде: +375 29 123-45-67. */
   protected tidyPhone(): void {
     const result = normalizePhone(this.phone());
-    if (!result.ok) return;
-    const d = result.phone.slice(4);
-    this.phone.set(`+375 ${d.slice(0, 2)} ${d.slice(2, 5)}-${d.slice(5, 7)}-${d.slice(7)}`);
+    if (result.ok) this.phone.set(formatPhone(result.phone));
   }
 
   protected remove(productId: string): void {
     this.draft.remove(productId);
-    this.confirmedTotal.set(null);
   }
 
   protected async submit(): Promise<void> {
@@ -236,12 +248,12 @@ export class Order {
       }
       case 400: {
         const { fields } = (await response.json()) as { fields?: FieldErrors };
-        this.showErrors(fields ?? { form: 'Проверьте поля' });
+        this.showErrors(fields ?? { form: 'Проверьте поля выше и нажмите «Заказать» ещё раз' });
         return;
       }
       case 409: {
         const { total } = (await response.json()) as { total: number };
-        this.confirmedTotal.set(total);
+        this.confirmedTotal.set({ total, for: this.orderKey() });
         this.problem.set({ kind: 'price', total: formatPrice(total) });
         return;
       }
@@ -266,10 +278,8 @@ export class Order {
     const text = fill(messages.fallback, {
       shop: this.site.name,
       number: '',
-      items: total.lines
-        .map((l) => `${l.name} ×${String(l.units)}${l.gift ? ` + подарок: ${l.gift}` : ''}`)
-        .join('; '),
-      total: formatPrice(this.toPay()).replace(' BYN', ''),
+      items: itemsText(total.lines),
+      total: formatAmount(this.toPay()),
       name: this.name().trim(),
       phone: this.phone().trim(),
       city: this.city().trim(),
