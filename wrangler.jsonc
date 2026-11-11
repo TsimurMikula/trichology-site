@@ -32,7 +32,7 @@
         {
           "binding": "DB",
           "database_name": "gustota-test",
-          "database_id": "00000000-0000-0000-0000-000000000000",
+          "database_id": "343568cd-b069-438c-a8f8-715296733641",
           "migrations_dir": "worker/migrations",
         },
       ],
