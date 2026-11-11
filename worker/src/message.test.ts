@@ -81,6 +81,30 @@ describe('orderMessage — сообщение другу в Telegram', () => {
     expect(text).toContain('Источник: прямой заход');
   });
 
+  it('utm целиком и названия меток клика; значения меток и куки в сообщение не идут', () => {
+    const { text } = orderMessage(
+      order({
+        attribution: {
+          source: 'tiktok',
+          medium: 'cpc',
+          campaign: 'osen',
+          term: 'lotion',
+          content: 'video2',
+          fbclid: 'long-secret-click-value',
+          ttclid: 'another',
+          fbp: 'fb.1.1.2',
+          entry: '/boroda',
+        },
+      }),
+      { shop: 'Густота', messages },
+    );
+    expect(text).toContain(
+      'Источник: tiktok / cpc / osen / lotion / video2 · метки клика: fbclid, ttclid · вход /boroda',
+    );
+    expect(text).not.toContain('long-secret-click-value');
+    expect(text).not.toContain('fb.1.1.2');
+  });
+
   it('промокод не найден или не действует — видно другу', () => {
     const unknown = orderMessage(
       order({ promo: { code: 'NETY', partner: null, status: 'unknown' }, discount: 0 }),

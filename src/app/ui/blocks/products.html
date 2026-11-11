@@ -1,0 +1,7 @@
+@if (block().title; as title) {
+<h2 class="block-title">{{ title }}</h2>
+} @for (product of shown(); track product.id) {
+<app-product-row [product]="product" [entry]="entry()" />
+} @empty {
+<p class="out">Сейчас нет в продаже</p>
+}

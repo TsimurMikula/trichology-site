@@ -21,12 +21,6 @@
   background: var(--soft);
 }
 
-.photo img {
-  width: 100%;
-  aspect-ratio: 3 / 2;
-  object-fit: cover;
-}
-
 .lead {
   margin: var(--space-2) 0 var(--space-4);
   color: var(--muted);

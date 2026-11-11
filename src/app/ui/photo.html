@@ -1,0 +1,22 @@
+<picture>
+  <source
+    type="image/avif"
+    [attr.srcset]="imageSrcset(src(), 'avif')"
+    sizes="(min-width: 640px) 640px, 100vw"
+  />
+  <source
+    type="image/webp"
+    [attr.srcset]="imageSrcset(src(), 'webp')"
+    sizes="(min-width: 640px) 640px, 100vw"
+  />
+  <img
+    [attr.srcset]="imageSrcset(src(), 'jpg')"
+    sizes="(min-width: 640px) 640px, 100vw"
+    [src]="imageUrl(src(), 800, 'jpg')"
+    [alt]="alt()"
+    [width]="size.width"
+    [height]="size.height"
+    fetchpriority="high"
+    decoding="async"
+  />
+</picture>

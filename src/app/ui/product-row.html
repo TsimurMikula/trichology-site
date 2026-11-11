@@ -1,0 +1,12 @@
+<div class="info">
+  <a class="name" [routerLink]="['/tovar', product().slug]">{{ product().name }}</a>
+  <span class="purpose">{{ product().purpose }}</span>
+  <span class="price">{{ price() }} за {{ unit() }}</span>
+</div>
+@if (!canOrder()) {
+<span class="out">Сейчас нет в наличии</span>
+} @else if (inOrder()) {
+<a class="button outline" routerLink="/zakaz">В заказе — оформить</a>
+} @else {
+<a class="button" [href]="href()" (click)="add($event)">В заказ</a>
+}

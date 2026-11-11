@@ -11,28 +11,7 @@
   <h1>Сейчас нет</h1>
   <p class="lead">Этого товара сейчас нет в продаже: {{ product().name }}.</p>
   } @else { @if (product().images[0]; as photo) {
-  <picture class="photo">
-    <source
-      type="image/avif"
-      [attr.srcset]="imageSrcset(photo.src, 'avif')"
-      sizes="(min-width: 640px) 640px, 100vw"
-    />
-    <source
-      type="image/webp"
-      [attr.srcset]="imageSrcset(photo.src, 'webp')"
-      sizes="(min-width: 640px) 640px, 100vw"
-    />
-    <img
-      [attr.srcset]="imageSrcset(photo.src, 'jpg')"
-      sizes="(min-width: 640px) 640px, 100vw"
-      [src]="imageUrl(photo.src, 800, 'jpg')"
-      [alt]="photo.alt"
-      [width]="image.width"
-      [height]="image.height"
-      fetchpriority="high"
-      decoding="async"
-    />
-  </picture>
+  <app-photo class="photo" [src]="photo.src" [alt]="photo.alt" />
   }
 
   <h1>{{ product().name }}</h1>

@@ -24,10 +24,14 @@ import {
   itemsText,
   orderable,
   orderTotal,
+  packView,
+  pickPack,
   unitsLabel,
 } from '../../../../domain/pricing';
+import { parseEntryParams } from '../../../../domain/entry';
 import { fill } from '../../../../domain/text';
 import { Analytics } from '../../core/analytics';
+import { Attribution } from '../../core/attribution';
 import { BrowserStorage } from '../../core/browser-storage';
 import { Catalog } from '../../core/catalog';
 import { Content } from '../../core/content';
@@ -58,6 +62,7 @@ export class Order {
   private readonly draft = inject(Draft);
   private readonly storage = inject(BrowserStorage);
   private readonly analytics = inject(Analytics);
+  private readonly attribution = inject(Attribution);
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -111,8 +116,12 @@ export class Order {
       const product = this.catalog.byId(line.productId);
       return {
         ...line,
-        units: product ? unitsLabel(line.units, product.unitNames) : String(line.units),
+        unitsText: product ? unitsLabel(line.units, product.unitNames) : String(line.units),
         price: formatPrice(line.price),
+        packs: (product?.packs ?? []).map((pack) => ({
+          units: pack.units,
+          label: `${unitsLabel(pack.units, product?.unitNames ?? ['шт.', 'шт.', 'шт.'])} — ${formatPrice(product ? packView(product, pack).price : 0)}`,
+        })),
       };
     }),
   );
@@ -139,6 +148,8 @@ export class Order {
   });
 
   protected readonly formatPrice = formatPrice;
+  /** Откуда добавить ещё товар: страница, с которой пришёл покупатель. */
+  protected readonly addMoreHref = computed(() => this.draft.entry() ?? '/');
 
   constructor() {
     inject(Seo).set({
@@ -151,6 +162,7 @@ export class Order {
     afterNextRender(() => {
       this.draft.load();
       this.orderFromUrl();
+      this.promoFromLink();
       const gone = this.draft.keepAvailable(this.catalog.products);
       if (gone.length > 0) {
         this.dropped.set(
@@ -176,12 +188,18 @@ export class Order {
     const params = new URLSearchParams(window.location.search);
     const product = this.catalog.byId(params.get('tovar') ?? '');
     if (!product) return;
-    const units = Number(params.get('kol'));
-    const pack =
-      product.packs.find((p) => p.units === units) ?? product.packs.find((p) => p.default);
-    if (pack)
-      this.draft.put({ productId: product.id, units: pack.units }, `/tovar/${product.slug}`);
+    const { kol } = parseEntryParams(window.location.search);
+    this.draft.put(
+      { productId: product.id, units: pickPack(product, kol).units },
+      `/tovar/${product.slug}`,
+    );
     void this.router.navigate(['/zakaz'], { replaceUrl: true });
+  }
+
+  /** Код из ссылки рекламы (`?promo=`) — в поле промокода, если покупатель его ещё не вводил. */
+  private promoFromLink(): void {
+    const code = this.attribution.promo();
+    if (features.promo && code && this.promo() === '') this.promo.set(code);
   }
 
   /** Ввод в поле: значение + убрать его ошибку (покупатель уже исправляет). */
@@ -212,6 +230,10 @@ export class Order {
     this.draft.remove(productId);
   }
 
+  protected setUnits(productId: string, event: Event): void {
+    this.draft.setUnits(productId, Number(this.value(event)));
+  }
+
   protected async submit(): Promise<void> {
     if (this.sending()) return;
     this.problem.set(null);
@@ -222,7 +244,7 @@ export class Order {
       office: { city: this.city(), index: this.index() },
       promo: this.promo(),
       remindRefill: features.remindRefill && this.remind(),
-      attribution: this.draft.entry() ? { entry: this.draft.entry() } : {},
+      attribution: this.attribution.forOrder(this.draft.entry()),
       clientTotal: this.toPay(),
       captchaToken: this.captchaToken,
       website: this.website(),

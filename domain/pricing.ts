@@ -36,6 +36,20 @@ export const packView = (product: Product, pack: Pack): PackView => {
   };
 };
 
+/** Ссылка «Заказать»: работает и до загрузки скриптов — страница заказа сама положит товар в черновик. */
+export const orderHref = (productId: string, units: number): string =>
+  `/zakaz?tovar=${productId}&kol=${String(units)}`;
+
+/** Фасовка для заказа по ссылке: `?kol=` если такая есть, иначе по умолчанию (validateContent: она одна). */
+export const pickPack = (product: Product, kol: number | null): Pack => {
+  const pack =
+    product.packs.find((p) => p.units === kol) ??
+    product.packs.find((p) => p.default === true) ??
+    product.packs[0];
+  if (!pack) throw new Error(`У товара ${product.id} нет фасовок`);
+  return pack;
+};
+
 const decimal = (value: number, digits: number): string =>
   Number.isInteger(value) ? String(value) : value.toFixed(digits).replace('.', ',');
 

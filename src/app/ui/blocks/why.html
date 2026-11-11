@@ -1,0 +1,11 @@
+@if (block().title; as title) {
+<h2 class="block-title">{{ title }}</h2>
+}
+<ul class="list">
+  @for (item of block().items; track item.title) {
+  <li class="item">
+    <span class="item-title">{{ item.title }}</span>
+    <span class="muted">{{ text(item.text) }}</span>
+  </li>
+  }
+</ul>

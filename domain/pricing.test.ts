@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { formatPerDay, formatPrice, orderTotal, packView, plural, unitsLabel } from './pricing';
+import {
+  formatPerDay,
+  formatPrice,
+  orderHref,
+  orderTotal,
+  packView,
+  pickPack,
+  plural,
+  unitsLabel,
+} from './pricing';
 import type { Product, Promo } from './schema';
 
 const product = (patch: Partial<Product> = {}): Product => ({
@@ -288,5 +297,30 @@ describe('orderTotal', () => {
 
   it('пустой код — как без кода', () => {
     expect(total([{ productId: 'lotion-x-100', units: 3 }], '  ').promo).toBeNull();
+  });
+});
+
+describe('pickPack — фасовка по ?kol=', () => {
+  const p = product();
+
+  it('есть такая фасовка — она', () => {
+    expect(pickPack(p, 6).units).toBe(6);
+    expect(pickPack(p, 1).units).toBe(1);
+  });
+
+  it('нет такой, не задано или неверно — фасовка по умолчанию', () => {
+    expect(pickPack(p, 4).units).toBe(3);
+    expect(pickPack(p, null).units).toBe(3);
+  });
+
+  it('без фасовки по умолчанию — первая', () => {
+    const q = product({ packs: [{ units: 2 }, { units: 4 }] });
+    expect(pickPack(q, null).units).toBe(2);
+  });
+});
+
+describe('orderHref — ссылка «Заказать»', () => {
+  it('товар и фасовка в адресе заказа', () => {
+    expect(orderHref('lotion-x-100', 3)).toBe('/zakaz?tovar=lotion-x-100&kol=3');
   });
 });

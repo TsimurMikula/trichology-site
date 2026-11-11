@@ -1,4 +1,9 @@
-import { type ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import {
+  type ApplicationConfig,
+  inject,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import {
   provideClientHydration,
@@ -6,11 +11,16 @@ import {
   withNoIncrementalHydration,
 } from '@angular/platform-browser';
 import { routes } from './app.routes';
+import { Attribution } from './core/attribution';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withComponentInputBinding()),
+    // Источник заказа (utm, метки, промокод) читаем до первого показа: страница заказа очищает адрес
+    provideAppInitializer(() => {
+      inject(Attribution).capture();
+    }),
     // Без частичной гидратации и кэша HttpClient: они добавляют встроенные скрипты (хеши в CSP) и ~19 КБ.
     // Частичную гидратацию (@defer … hydrate) включаем вместе с первым таким блоком.
     provideClientHydration(withNoIncrementalHydration(), withNoHttpTransferCache()),

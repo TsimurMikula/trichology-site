@@ -3,7 +3,9 @@
 
   @if (!ready()) {
   <p class="muted">Загружаем заказ…</p>
-  } @else if (empty()) {
+  } @else if (empty()) { @if (dropped()) {
+  <p class="note">{{ dropped() }}</p>
+  }
   <p class="lead">В заказе пока ничего нет.</p>
   <p><a routerLink="/">Выбрать средство</a></p>
   } @else { @if (dropped()) {
@@ -13,8 +15,20 @@
   <ul class="lines" id="order-lines" tabindex="-1">
     @for (row of rows(); track row.productId) {
     <li class="line">
-      <div>
-        {{ row.name }}, {{ row.units }} @if (row.gift) {
+      <div class="line-main">
+        {{ row.name }}
+        <select
+          class="pack"
+          [attr.aria-label]="'Количество: ' + row.name"
+          (change)="setUnits(row.productId, $event)"
+        >
+          @for (pack of row.packs; track pack.units) {
+          <option [value]="pack.units" [selected]="pack.units === row.units">
+            {{ pack.label }}
+          </option>
+          }
+        </select>
+        @if (row.gift) {
         <span class="gift">🎁 {{ row.gift }}</span>
         }
       </div>
@@ -28,6 +42,7 @@
   @if (errors().lines; as error) {
   <p class="error" role="alert">{{ error }}</p>
   }
+  <p class="more"><a [href]="addMoreHref()">Добавить ещё товар</a></p>
 
   <div class="form">
     <h2 class="group">Получатель</h2>

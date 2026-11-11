@@ -1,0 +1,18 @@
+@if (product().images[0]; as photo) {
+<app-photo [src]="photo.src" [alt]="photo.alt" />
+}
+<h1>{{ block().headline }}</h1>
+@if (block().text; as text) {
+<p class="hero-lead">{{ text }}</p>
+} @if (product().visible) {
+<p class="hero-price">{{ price() }}</p>
+@if (gift(); as text) {
+<p class="hero-gift">🎁 {{ text }}</p>
+} @if (canOrder()) {
+<a class="button" [href]="href()">Заказать</a>
+} @else {
+<p class="out">Сейчас нет в наличии</p>
+} } @else {
+<p class="out">Сейчас нет в продаже</p>
+<a class="button outline" [routerLink]="['/tovar', product().slug]">Похожие товары</a>
+}

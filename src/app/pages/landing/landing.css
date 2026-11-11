@@ -1,0 +1,10 @@
+/* Верстка блоков — в самих блоках; здесь — поля страницы и отступ под первый блок */
+.page {
+  display: block;
+  padding-bottom: var(--space-8);
+}
+
+app-hero-block {
+  display: block;
+  margin-top: 0;
+}

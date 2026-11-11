@@ -13,6 +13,7 @@ describe('настоящий content/', () => {
       promos: read('promos'),
       messages: read('messages'),
       features: read('features'),
+      landings: read('landings'),
     } as ContentInput;
     expect(validateContent(content)).toEqual([]);
   });

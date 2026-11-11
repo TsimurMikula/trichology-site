@@ -9,13 +9,15 @@ import {
   signal,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { parseEntryParams } from '../../../../domain/entry';
 import { breadcrumbJsonLd, productJsonLd } from '../../../../domain/jsonld';
 import { deliveryTotal, deliveryWindow, formatDeliveryWindow } from '../../../../domain/delivery';
-import { IMAGE_SIZE, imageSrcset, imageUrl } from '../../../../domain/images';
+import { imageUrl } from '../../../../domain/images';
 import {
   courseMonths,
   formatPerDay,
   formatPrice,
+  orderHref,
   packView,
   plural,
   unitsLabel,
@@ -26,13 +28,14 @@ import { Content } from '../../core/content';
 import { Draft } from '../../core/draft';
 import { Seo } from '../../core/seo';
 import { PackSwitch, type PackOption } from '../../ui/pack-switch';
+import { Photo } from '../../ui/photo';
 import { PriceLine } from '../../ui/price-line';
 import { StickyBar } from '../../ui/sticky-bar';
 
 /** Карточка товара /tovar/<slug>. Сборка знает все товары; скрытый показывает «Сейчас нет». */
 @Component({
   selector: 'app-product',
-  imports: [RouterLink, PackSwitch, PriceLine, StickyBar],
+  imports: [RouterLink, PackSwitch, Photo, PriceLine, StickyBar],
   templateUrl: './product.html',
   styleUrl: './product.css',
 })
@@ -48,9 +51,6 @@ export class Product {
 
   protected readonly site = this.content.site;
   protected readonly delivery = this.content.delivery;
-  protected readonly image = IMAGE_SIZE;
-  protected readonly imageSrcset = imageSrcset;
-  protected readonly imageUrl = imageUrl;
 
   protected readonly product = computed(() => {
     const found = this.catalog.bySlug(this.slug());
@@ -142,18 +142,23 @@ export class Product {
 
     afterNextRender(() => {
       this.deliveryWhen.set(formatDeliveryWindow(deliveryWindow(new Date(), this.delivery)));
+      this.selectPackFromUrl();
       this.analytics.track('view_item', { productId: this.product().id });
     });
+  }
+
+  /** `?kol=6` из рекламы: выбрать эту фасовку (после показа — пререндер не знает адреса). */
+  private selectPackFromUrl(): void {
+    const { kol } = parseEntryParams(window.location.search);
+    const index = this.product().packs.findIndex((pack) => pack.units === kol);
+    if (index >= 0) this.selected.set(index);
   }
 
   protected text(template: string): string {
     return this.content.text(template);
   }
 
-  /** Работает и без скриптов: страница заказа сама положит товар в черновик (`orderFromUrl`). */
-  protected readonly orderHref = computed(
-    () => `/zakaz?tovar=${this.product().id}&kol=${String(this.view().units)}`,
-  );
+  protected readonly orderHref = computed(() => orderHref(this.product().id, this.view().units));
 
   protected order(event: MouseEvent): void {
     event.preventDefault();

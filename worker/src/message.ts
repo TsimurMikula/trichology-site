@@ -34,8 +34,10 @@ const promoText = (promo: AppliedPromo | null): string => {
 };
 
 const sourceText = (a: PlacedOrder['attribution']): string => {
+  const clicks = (['fbclid', 'ttclid', 'yclid'] as const).filter((key) => a[key]);
   const parts = [
-    [a.source, a.medium, a.campaign].filter(Boolean).join(' / '),
+    [a.source, a.medium, a.campaign, a.term, a.content].filter(Boolean).join(' / '),
+    clicks.length > 0 ? `метки клика: ${clicks.join(', ')}` : '',
     a.entry ? `вход ${a.entry}` : '',
     a.quiz ? `подбор ${a.quiz}` : '',
   ].filter(Boolean);

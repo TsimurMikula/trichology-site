@@ -43,11 +43,22 @@ const optionalText = (max: number, long: string) =>
     v.nullable(v.pipe(v.string(), v.maxLength(max, long))),
   );
 
-/** Источник заказа (последний переход). Задача 04 заполняет метки; неизвестные ключи отбрасываются. */
+const mark = (max: number) => v.optional(v.pipe(v.string(), v.maxLength(max)));
+
+/** Источник заказа (последний переход); неизвестные ключи отбрасываются. */
 export const attributionSchema = v.object({
-  source: v.optional(v.pipe(v.string(), v.maxLength(100))),
-  medium: v.optional(v.pipe(v.string(), v.maxLength(100))),
-  campaign: v.optional(v.pipe(v.string(), v.maxLength(200))),
+  source: mark(100),
+  medium: mark(100),
+  campaign: mark(200),
+  term: mark(200),
+  content: mark(200),
+  /** Метки кликов и куки рекламных систем: нужны, чтобы позже передавать заказы в рекламу с сервера. */
+  fbclid: mark(200),
+  ttclid: mark(200),
+  yclid: mark(200),
+  fbc: mark(200),
+  fbp: mark(200),
+  ttp: mark(200),
   /** Страница входа: «/tovar/…». */
   entry: v.optional(v.pipe(v.string(), v.maxLength(200))),
   /** Правило подбора, если пришёл из подбора. */

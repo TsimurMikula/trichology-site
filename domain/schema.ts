@@ -123,10 +123,65 @@ export const featuresSchema = v.strictObject({
   remindRefill: v.boolean(),
 });
 
+const items = <T extends v.GenericSchema>(item: T) => v.pipe(v.array(item), v.minLength(1));
+const blockTitle = v.optional(text);
+
+/**
+ * Блоки витрин (landings.json, позже home.json). Строгие: лишнее поле или неизвестный вид роняют сборку.
+ * Новый вид блока — компонент в ui/blocks/ и схема здесь.
+ */
+export const blockSchema = v.variant('type', [
+  v.strictObject({
+    type: v.literal('hero'),
+    headline: text,
+    text: v.optional(text),
+    productId: id,
+  }),
+  v.strictObject({ type: v.literal('products'), title: blockTitle, productIds: items(id) }),
+  v.strictObject({
+    type: v.literal('steps'),
+    title: blockTitle,
+    items: items(v.strictObject({ title: text, text })),
+  }),
+  v.strictObject({
+    type: v.literal('timeline'),
+    title: blockTitle,
+    items: items(v.strictObject({ when: text, text })),
+  }),
+  v.strictObject({
+    type: v.literal('why'),
+    title: blockTitle,
+    items: items(v.strictObject({ title: text, text })),
+  }),
+  v.strictObject({ type: v.literal('consultant'), text: v.optional(text) }),
+  v.strictObject({
+    type: v.literal('faq'),
+    title: blockTitle,
+    items: items(v.strictObject({ q: text, a: text })),
+  }),
+  v.strictObject({ type: v.literal('text'), title: blockTitle, text }),
+]);
+
+/** Посадочная под рекламу: адрес из одного слова, страница собирается из блоков. */
+export const landingSchema = v.strictObject({
+  path: v.pipe(
+    text,
+    v.regex(/^\/[a-z0-9]+(?:-[a-z0-9]+)*$/, 'адрес вида /boroda: латиница, один уровень'),
+  ),
+  seo: v.strictObject({ title: text, description: text }),
+  blocks: v.pipe(v.array(blockSchema), v.minLength(1)),
+});
+
+export const landingsSchema = v.array(landingSchema);
+
 export type Pack = v.InferOutput<typeof packSchema>;
 export type Promo = v.InferOutput<typeof promoSchema>;
 export type Messages = v.InferOutput<typeof messagesSchema>;
 export type Features = v.InferOutput<typeof featuresSchema>;
+export type Block = v.InferOutput<typeof blockSchema>;
+export type Landing = v.InferOutput<typeof landingSchema>;
+/** Блок одного вида: `BlockOf<'faq'>`. */
+export type BlockOf<T extends Block['type']> = Extract<Block, { type: T }>;
 export type Product = v.InferOutput<typeof productSchema>;
 export type Site = v.InferOutput<typeof siteSchema>;
 export type Delivery = v.InferOutput<typeof deliverySchema>;

@@ -33,6 +33,25 @@ const valid = (): ContentInput => ({
     fallback: '{items}. {name}, {phone}.',
   },
   features: { promo: true, remindRefill: true },
+  landings: [
+    {
+      path: '/boroda',
+      seo: { title: 'Для бороды', description: 'Описание страницы' },
+      blocks: [
+        { type: 'hero', headline: 'Густая борода', text: 'Коротко', productId: 'lotion-x-100' },
+        { type: 'products', title: 'Что выбрать', productIds: ['lotion-x-100', 'serum-x-12'] },
+        { type: 'steps', items: [{ title: 'Шаг', text: 'Наносите утром.' }] },
+        { type: 'timeline', items: [{ when: 'Месяц 1', text: 'Привыкаем.' }] },
+        {
+          type: 'why',
+          items: [{ title: 'Просто', text: 'Оплата на почте. Доставка {delivery.price} BYN.' }],
+        },
+        { type: 'consultant' },
+        { type: 'faq', items: [{ q: 'Вопрос?', a: 'Ответ.' }] },
+        { type: 'text', title: 'О средстве', text: 'Текст.' },
+      ],
+    },
+  ],
   products: [
     {
       id: 'lotion-x-100',
@@ -268,5 +287,93 @@ describe('validateContent — заказ (задача 03)', () => {
     const errors = validateContent(c);
     expect(errors).toContain('content.messages.confirmation: неизвестная подстановка {nomer}');
     expect(errors).toContain('content.site.payLine: неизвестная подстановка {number}');
+  });
+});
+
+describe('validateContent — витрины (задача 04)', () => {
+  const landing = (c: ContentInput) => c.landings[0]!;
+  const block = (c: ContentInput, i: number) =>
+    landing(c).blocks[i] as unknown as Record<string, unknown>;
+
+  it('неизвестный вид блока роняет сборку', () => {
+    const errors = errorsOf((c) => {
+      landing(c).blocks.push({ type: 'carousel' } as never);
+    });
+    expect(errors).toContain('landings.0.blocks.8');
+  });
+
+  it('лишнее поле в блоке — ошибка (опечатка не пройдёт молча)', () => {
+    expect(
+      errorsOf((c) => {
+        block(c, 0)['headlline'] = 'x';
+      }),
+    ).toContain('landings.0.blocks.0');
+  });
+
+  it('пустая витрина и пустой список — ошибки', () => {
+    expect(
+      errorsOf((c) => {
+        landing(c).blocks = [];
+      }),
+    ).toContain('landings.0.blocks');
+    expect(
+      errorsOf((c) => {
+        block(c, 1)['productIds'] = [];
+      }),
+    ).toContain('landings.0.blocks.1.productIds');
+  });
+
+  it('hero и products ссылаются на существующий товар', () => {
+    expect(
+      errorsOf((c) => {
+        block(c, 0)['productId'] = 'net-takogo';
+      }),
+    ).toContain('net-takogo');
+    expect(
+      errorsOf((c) => {
+        block(c, 1)['productIds'] = ['serum-x-12', 'net-drugogo'];
+      }),
+    ).toContain('net-drugogo');
+  });
+
+  it('скрытый товар в блоке — не ошибка: страница покажет «Сейчас нет»', () => {
+    const c = valid();
+    c.products[0]!.visible = false;
+    expect(validateContent(c)).toEqual([]);
+  });
+
+  it('дубль адреса витрины', () => {
+    const c = valid();
+    c.landings.push({ ...landing(c) });
+    expect(validateContent(c)).toContain('Дубль адреса витрины: /boroda');
+  });
+
+  it('адрес витрины не должен совпадать с разделом, служебной страницей и товарами', () => {
+    for (const path of ['/protiv-vypadeniya', '/zakaz', '/spasibo', '/tovar']) {
+      const c = valid();
+      landing(c).path = path;
+      expect(validateContent(c).join(' | '), path).toContain(path);
+    }
+  });
+
+  it('адрес витрины: латиница, один уровень, без «/» на конце', () => {
+    for (const path of ['boroda', '/Boroda', '/boroda/', '/a/b', '/']) {
+      const c = valid();
+      landing(c).path = path;
+      expect(validateContent(c).length, path).toBeGreaterThan(0);
+    }
+  });
+
+  it('стоп-слова D53 и неизвестные подстановки проверяются и в витринах', () => {
+    expect(
+      errorsOf((c) => {
+        block(c, 7)['text'] = 'Мы гарантируем результат.';
+      }),
+    ).toContain('content.landings.0.blocks.7.text');
+    expect(
+      errorsOf((c) => {
+        block(c, 7)['text'] = 'Доставка {delivery.cost}';
+      }),
+    ).toContain('delivery.cost');
   });
 });

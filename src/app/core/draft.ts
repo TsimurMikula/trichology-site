@@ -67,6 +67,11 @@ export class Draft {
     this.save({ lines, clientOrderId: newId(), entry });
   }
 
+  /** Сменить фасовку позиции (1 / 3 / 6): новая сумма — новый `clientOrderId`. */
+  setUnits(productId: string, units: number): void {
+    this.update(this.lines().map((l) => (l.productId === productId ? { ...l, units } : l)));
+  }
+
   remove(productId: string): void {
     this.update(this.lines().filter((l) => l.productId !== productId));
   }

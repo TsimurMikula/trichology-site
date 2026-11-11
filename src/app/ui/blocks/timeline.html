@@ -1,0 +1,11 @@
+@if (block().title; as title) {
+<h2 class="block-title">{{ title }}</h2>
+}
+<ol class="list">
+  @for (item of block().items; track item.when) {
+  <li class="item">
+    <span class="when">{{ item.when }}</span>
+    <span class="muted">{{ item.text }}</span>
+  </li>
+  }
+</ol>

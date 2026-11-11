@@ -6,7 +6,8 @@ const startOrder = async (page: Page) => {
   await page.goto(LOTION);
   await page.getByRole('link', { name: 'Заказать' }).click();
   await expect(page).toHaveURL(/\/zakaz$/);
-  await expect(page.getByText('Лосьон против выпадения, 100 мл, 3 флакона')).toBeVisible();
+  await expect(page.locator('.line')).toContainText('Лосьон против выпадения, 100 мл');
+  await expect(page.locator('.line select')).toHaveValue('3');
 };
 
 const fillRecipient = async (page: Page) => {
@@ -135,7 +136,8 @@ test.describe('заказ до загрузки скриптов', () => {
 
   test('ссылка ?tovar=…&kol=6 кладёт товар в заказ и очищает адрес', async ({ page }) => {
     await page.goto('/zakaz?tovar=lotion-x-100&kol=6');
-    await expect(page.getByText('Лосьон против выпадения, 100 мл, 6 флаконов')).toBeVisible();
+    await expect(page.locator('.line')).toContainText('Лосьон против выпадения, 100 мл');
+    await expect(page.locator('.line select')).toHaveValue('6');
     await expect(page).toHaveURL(/\/zakaz$/);
   });
 });
