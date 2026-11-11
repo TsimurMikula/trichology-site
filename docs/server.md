@@ -19,8 +19,8 @@
 
 **Швы (сервер):**
 ```ts
-interface OrderStorage { save(o: PlacedOrder): Promise<{ number: string; created: boolean }>; setStatus(n: string, s: OrderStatus, at: Date): Promise<PlacedOrder | null>; recentCountByIp(ipHash: string, minutes: number): Promise<number> }
-interface Notifier     { orderPlaced(o: PlacedOrder): Promise<void>; statusChanged(o: PlacedOrder): Promise<void>; alert(text: string): Promise<void> }
+interface OrderStorage { save(o: NewOrder): Promise<{ number: string; created: boolean }>; recentCountByIp(ipHash: string, since: Date): Promise<number>; refusalsByPhone(phone: string): Promise<number> }   // setStatus — задача 07
+interface Notifier     { orderPlaced(o: PlacedOrder): Promise<void>; alert(text: string): Promise<void> }   // statusChanged — задача 07
 interface Captcha      { verify(token: string, ip: string | null): Promise<boolean> }
 ```
 Адаптеры: D1 / память; Telegram / память; Turnstile (в тестовом окружении — тестовые ключи). После запуска интерфейсы расширяются методами сводки, напоминаний и отзывов.
@@ -30,7 +30,7 @@ interface Captcha      { verify(token: string, ip: string | null): Promise<boole
 🟢 Заказ 1042 — 310 BYN при получении
 Лосьон против выпадения ×3 — 270  🎁 мерная пипетка и памятка
 Шампунь для жирной кожи ×1 — 35 · Доставка — 5
-Иванова Анна, +375291234567 · [позвонить] [Telegram] [Viber]
+Иванова Анна, +375291234567   (номер в тексте нажимается — позвонить; кнопка [Написать в Telegram]; Viber кнопкой Telegram не принимает)
 Смолевичи, 222201
 Промокод ANNA10 (Анна, блогер) · напомнить о докупке: да
 Источник: instagram / campaign · вход /tovar/… · подбор rost-muzh
