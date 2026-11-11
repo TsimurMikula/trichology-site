@@ -1,0 +1,11 @@
+{
+  "name": "Густота",
+  "domain": "https://gustota.by",
+  "consultant": { "name": "Консультант", "telegram": "gustota_by" },
+  "sections": [
+    { "id": "vypadenie", "title": "Против выпадения", "path": "/protiv-vypadeniya" },
+    { "id": "rost", "title": "Для роста волос", "path": "/dlya-rosta" },
+    { "id": "uhod", "title": "Уход", "path": "/uhod" }
+  ],
+  "payLine": "Оплата на почте при получении. Доставка {delivery.price} BYN."
+}

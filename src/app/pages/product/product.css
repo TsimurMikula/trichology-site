@@ -1,0 +1,110 @@
+.page {
+  display: block;
+  padding-top: 0;
+}
+
+.has-bar {
+  padding-bottom: 7rem; /* место под липкую панель */
+}
+
+.crumbs {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+.photo {
+  display: block;
+  margin: 0 calc(-1 * var(--space-5)) var(--space-4);
+  background: var(--soft);
+}
+
+.photo img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.lead {
+  margin: var(--space-2) 0 var(--space-4);
+  color: var(--muted);
+}
+
+.course {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.gift {
+  min-height: 2.25rem;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: calc(var(--radius-control) - 2px);
+  background: var(--tint);
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+
+.gift.empty {
+  visibility: hidden;
+}
+
+.stock {
+  margin-top: var(--space-2);
+  color: var(--primary);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+
+.stock.out {
+  color: var(--muted);
+}
+
+.pay {
+  margin-top: var(--space-4);
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--primary);
+  font-size: 0.875rem;
+}
+
+.block {
+  margin-top: var(--space-5);
+}
+
+.block-title {
+  margin: var(--space-6) 0 var(--space-2);
+  font-size: var(--fs-body);
+}
+
+.block .block-title {
+  margin-top: 0;
+}
+
+.faq details {
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+
+.faq summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.faq details p {
+  margin-top: var(--space-2);
+  color: var(--muted);
+}
+
+.consultant {
+  display: block;
+  margin-top: var(--space-5);
+  font-weight: 700;
+  text-align: center;
+}
+
+.similar {
+  padding-left: var(--space-5);
+}

@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
+import site from '../content/site.json' with { type: 'json' };
 
 test('главная открывается', async ({ page }) => {
   const response = await page.goto('/');
   expect(response?.status()).toBe(200);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Густота');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(site.name);
 });
 
 test('несуществующий адрес — страница 404 с кодом 404', async ({ page }) => {

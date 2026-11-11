@@ -1,0 +1,90 @@
+// Схемы данных content/*.json (Valibot). Типы — из схем. Каждая задача добавляет схему своего файла.
+// Выполняемый код схем нужен только проверке (validateContent, тесты); сайт берёт отсюда типы.
+import * as v from 'valibot';
+
+const text = v.pipe(v.string(), v.trim(), v.nonEmpty('пустая строка'));
+const id = v.pipe(text, v.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'латиница, цифры и дефисы'));
+const key = v.pipe(text, v.regex(/^[a-zA-Z][a-zA-Z0-9]*$/, 'латиница и цифры'));
+const money = v.pipe(v.number(), v.minValue(0.01, 'цена должна быть больше нуля'));
+const count = v.pipe(v.number(), v.integer(), v.minValue(1));
+const days = v.pipe(v.number(), v.integer(), v.minValue(0));
+
+export const PRODUCT_TYPES = [
+  'lotion',
+  'serum',
+  'ampoules',
+  'shampoo',
+  'minoxidil',
+  'roller',
+] as const;
+
+export const packSchema = v.strictObject({
+  units: count,
+  price: v.optional(money), // нет — штуки × цена
+  default: v.optional(v.boolean()),
+  gift: v.optional(text),
+  badge: v.optional(text),
+});
+
+export const productSchema = v.strictObject({
+  id,
+  slug: id,
+  kind: v.picklist(['single', 'bundle']),
+  section: id,
+  type: v.picklist(PRODUCT_TYPES),
+  name: text,
+  brand: text,
+  purpose: text,
+  visible: v.boolean(),
+  inStock: v.boolean(),
+  price: money,
+  unitNames: v.tuple([text, text, text]), // 1 флакон, 2 флакона, 5 флаконов
+  daysPerUnit: v.nullable(v.pipe(v.number(), v.integer(), v.minValue(1))),
+  packs: v.pipe(v.array(packSchema), v.minLength(1)),
+  components: v.array(v.strictObject({ productId: id, units: count })),
+  similar: v.array(id),
+  excludeIf: v.record(v.string(), v.array(v.string())),
+  sections: v.array(v.strictObject({ id: key, title: text, text })),
+  faq: v.array(v.strictObject({ q: text, a: text })),
+  images: v.pipe(v.array(v.strictObject({ src: id, alt: text })), v.minLength(1)),
+  seo: v.strictObject({ title: text, description: text }),
+});
+
+export const productsSchema = v.array(productSchema);
+
+export const siteSchema = v.strictObject({
+  name: text,
+  domain: v.pipe(
+    text,
+    v.url(),
+    v.regex(/^https:\/\/[^/]+$/, 'домен с https:// и без «/» на конце'),
+  ),
+  consultant: v.strictObject({ name: text, telegram: text }),
+  sections: v.array(v.strictObject({ id, title: text, path: v.pipe(text, v.startsWith('/')) })),
+  payLine: text,
+});
+
+export const deliverySchema = v.pipe(
+  v.strictObject({
+    carrier: text,
+    price: v.pipe(v.number(), v.minValue(0)),
+    freeFrom: v.pipe(v.number(), v.minValue(0)),
+    handlingDays: days,
+    daysMin: days,
+    daysMax: days,
+    returns: v.strictObject({ days: count }),
+  }),
+  v.forward(
+    v.partialCheck(
+      [['daysMin'], ['daysMax']],
+      (d) => d.daysMin <= d.daysMax,
+      'daysMin не может быть больше daysMax',
+    ),
+    ['daysMin'],
+  ),
+);
+
+export type Pack = v.InferOutput<typeof packSchema>;
+export type Product = v.InferOutput<typeof productSchema>;
+export type Site = v.InferOutput<typeof siteSchema>;
+export type Delivery = v.InferOutput<typeof deliverySchema>;

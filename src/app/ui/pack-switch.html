@@ -1,0 +1,16 @@
+<fieldset class="switch">
+  <legend class="visually-hidden">Количество</legend>
+  @for (option of options(); track option.label; let i = $index) {
+  <label class="option">
+    <input
+      class="visually-hidden"
+      type="radio"
+      [name]="name"
+      [checked]="selected() === i"
+      (change)="selected.set(i)"
+    />
+    <span class="label">{{ option.label }}</span>
+    <small class="caption">{{ option.caption }}</small>
+  </label>
+  }
+</fieldset>

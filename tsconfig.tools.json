@@ -5,7 +5,13 @@
     "composite": true,
     "emitDeclarationOnly": true,
     "declaration": true,
-    "outDir": "./.angular/tsbuild/tools"
+    "outDir": "./.angular/tsbuild/tools",
+    "allowImportingTsExtensions": true
   },
-  "include": ["*.config.ts", "e2e/**/*.ts"]
+  "include": ["*.config.ts", "e2e/**/*.ts", "scripts/**/*.ts", "content/**/*.ts", "content/*.json"],
+  "references": [
+    {
+      "path": "./domain"
+    }
+  ]
 }

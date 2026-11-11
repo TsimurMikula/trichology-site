@@ -1,0 +1,16 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { validateContent, type ContentInput } from '../domain/content.ts';
+
+const read = (name: string): unknown => JSON.parse(readFileSync(`content/${name}.json`, 'utf8'));
+
+describe('настоящий content/', () => {
+  it('проходит validateContent (ошибка в данных роняет сборку)', () => {
+    const content = {
+      products: read('products'),
+      site: read('site'),
+      delivery: read('delivery'),
+    } as ContentInput;
+    expect(validateContent(content)).toEqual([]);
+  });
+});

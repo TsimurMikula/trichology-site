@@ -1,0 +1,93 @@
+<main class="page" [class.has-bar]="available()">
+  <nav class="crumbs" aria-label="Навигация">
+    <a routerLink="/">{{ site.name }}</a>
+    @if (section(); as s) {
+    <span aria-hidden="true">/</span>
+    <a [href]="s.path">{{ s.title }}</a>
+    }
+  </nav>
+
+  @if (!shown()) {
+  <h1>Сейчас нет</h1>
+  <p class="lead">Этого товара сейчас нет в продаже: {{ product().name }}.</p>
+  } @else { @if (product().images[0]; as photo) {
+  <picture class="photo">
+    <source
+      type="image/avif"
+      [attr.srcset]="imageSrcset(photo.src, 'avif')"
+      sizes="(min-width: 640px) 640px, 100vw"
+    />
+    <source
+      type="image/webp"
+      [attr.srcset]="imageSrcset(photo.src, 'webp')"
+      sizes="(min-width: 640px) 640px, 100vw"
+    />
+    <img
+      [attr.srcset]="imageSrcset(photo.src, 'jpg')"
+      sizes="(min-width: 640px) 640px, 100vw"
+      [src]="imageUrl(photo.src, 800, 'jpg')"
+      [alt]="photo.alt"
+      [width]="image.width"
+      [height]="image.height"
+      fetchpriority="high"
+      decoding="async"
+    />
+  </picture>
+  }
+
+  <h1>{{ product().name }}</h1>
+  <p class="lead">{{ product().brand }}. {{ product().purpose }}</p>
+
+  <div class="course">
+    <app-pack-switch [options]="options()" [(selected)]="selected" />
+    <app-price-line [price]="price()" [perDay]="perDay()" />
+    <p class="gift" [class.empty]="!gift()">{{ gift() }}</p>
+  </div>
+
+  @if (available()) {
+  <p class="stock">В наличии, доставим {{ deliveryWhen() }}</p>
+  } @else {
+  <p class="stock out">Сейчас нет в наличии</p>
+  }
+  <p class="pay">{{ text(site.payLine) }}</p>
+
+  @for (part of product().sections; track part.id) {
+  <section class="block">
+    <h2 class="block-title">{{ part.title }}</h2>
+    <p>{{ text(part.text) }}</p>
+  </section>
+  } @if (product().faq.length > 0) {
+  <section class="block faq">
+    <h2 class="block-title">Вопросы</h2>
+    @for (item of product().faq; track item.q) {
+    <details>
+      <summary>{{ item.q }}</summary>
+      <p>{{ text(item.a) }}</p>
+    </details>
+    }
+  </section>
+  }
+
+  <a
+    class="consultant"
+    [href]="'https://t.me/' + site.consultant.telegram"
+    rel="noopener"
+    (click)="contactConsultant()"
+    >Задать вопрос консультанту в Telegram</a
+  >
+
+  @if (available()) {
+  <app-sticky-bar label="с доставкой" [value]="total()">
+    <app-button (pressed)="order()">Заказать</app-button>
+  </app-sticky-bar>
+  } } @if (!available() && similar().length > 0) {
+  <h2 class="block-title">Похожие товары</h2>
+  <ul class="similar">
+    @for (item of similar(); track item.id) {
+    <li>
+      <a [routerLink]="['/tovar', item.slug]">{{ item.name }}</a>
+    </li>
+    }
+  </ul>
+  }
+</main>

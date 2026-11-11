@@ -132,6 +132,11 @@ export default tseslint.config(
     },
   },
   {
+    // В тестах после проверки длины допустим `!`
+    files: ['**/*.test.ts'],
+    rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
+  },
+  {
     files: ['scripts/**/*.mjs', '*.config.js'],
     languageOptions: { globals: globals.node },
   },
