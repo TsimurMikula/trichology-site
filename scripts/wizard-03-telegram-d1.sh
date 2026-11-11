@@ -203,8 +203,13 @@ run_wizard() {
 
 TOTAL_STAGES=6
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ENV_FILE="${ENV_FILE:-$ROOT/private/wizard-03.env}"   # private/ не в git
+# Библиотека выше уже поставила ENV_FILE=.env — поэтому задаём явно (private/ не в git).
+ENV_FILE="$ROOT/private/wizard-03.env"
 mkdir -p "$(dirname "$ENV_FILE")"
+# Прошлый запуск писал в .env в корне: переносим уже введённые значения, чтобы не вводить заново.
+if [[ ! -f "$ENV_FILE" && -f "$ROOT/.env" ]]; then
+  (umask 077 && grep -E '^(TELEGRAM_BOT_TOKEN|TELEGRAM_CHAT_ID|D1_TEST_ID|IP_HASH_SALT)=' "$ROOT/.env" > "$ENV_FILE" || true)
+fi
 SITE="$ROOT/site"
 D1_NAME="gustota-test"
 
@@ -244,29 +249,53 @@ step "Добавьте участника @${BOT_USERNAME}. Больше ник�
 step "Настройки группы не меняйте (смена типа группы меняет её номер — тогда запустите wizard снова)."
 step "В группе отправьте сообщение: /start@${BOT_USERNAME}"
 pause "Группа создана, бот добавлен, сообщение отправлено? Enter — найду номер чата"
-CHATS=$(curl -fsS "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getUpdates" | node -e '
+# Группы из последних событий бота: самая свежая — последней. Переименованные и старые группы тоже
+# попадают в список, поэтому выбираем по названию.
+CHATS=$(curl -sS "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getUpdates" | node -e '
   let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
     const seen=new Map();
     for (const u of JSON.parse(s).result ?? []) {
-      const c=(u.message ?? u.my_chat_member ?? u.edited_message ?? {}).chat;
-      if (c && (c.type==="group" || c.type==="supergroup")) seen.set(c.id, c.title);
+      const m=u.message ?? u.my_chat_member ?? u.edited_message ?? {};
+      const c=m.chat;
+      if (!c || (c.type!=="group" && c.type!=="supergroup")) continue;
+      seen.delete(c.id);
+      seen.set(c.id, c.title);
+      if (u.message?.migrate_to_chat_id) seen.delete(c.id); // группа стала супергруппой — старый номер мёртв
     }
     for (const [id,title] of seen) console.log(id+"\t"+title);
   })') || CHATS=""
-if [[ $(printf '%s' "$CHATS" | grep -c . || true) -eq 1 ]]; then
-  TELEGRAM_CHAT_ID=$(printf '%s' "$CHATS" | cut -f1)
-  say "Нашёл чат: $(printf '%s' "$CHATS" | cut -f2) ($TELEGRAM_CHAT_ID)"
+if [[ -z "$CHATS" ]]; then
+  warn "Группу не нашёл. Отправьте в группе /start@${BOT_USERNAME} ещё раз."
+  ask TELEGRAM_CHAT_ID "Номер чата (число с минусом), если знаете:"
 else
-  if [[ -n "$CHATS" ]]; then say "Нашёл несколько групп:"; printf '%s\n' "$CHATS" | sed 's/^/    /'; else warn "Группу не нашёл. Отправьте в группе /start@${BOT_USERNAME} ещё раз."; fi
-  ask TELEGRAM_CHAT_ID "Номер чата (число с минусом, из списка выше):"
+  say "Группы, где бот получал сообщения (последняя — самая свежая):"
+  printf '%s\n' "$CHATS" | awk -F'\t' '{printf "    %s  %s\n", $1, $2}'
+  LATEST=$(printf '%s\n' "$CHATS" | tail -n1 | cut -f1)
+  read -r -p "  Номер нужной группы [Enter — ${LATEST}]: " PICKED || true
+  TELEGRAM_CHAT_ID="${PICKED:-$LATEST}"
 fi
-write_env TELEGRAM_CHAT_ID "$TELEGRAM_CHAT_ID"
-if curl -fsS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-     --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
-     --data-urlencode "text=✅ Густота: тестовый чат подключён. Сюда будут приходить тестовые заказы." | grep -q '"ok":true'; then
+
+send_test() {
+  curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+    --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+    --data-urlencode "text=✅ Густота: тестовый чат подключён. Сюда будут приходить тестовые заказы."
+}
+REPLY=$(send_test || true)
+# Группа стала супергруппой: Telegram отвечает новым номером — берём его и пробуем ещё раз.
+NEW_ID=$(printf '%s' "$REPLY" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const r=JSON.parse(s);if(r.parameters?.migrate_to_chat_id)console.log(r.parameters.migrate_to_chat_id)}catch{}})')
+if [[ -n "$NEW_ID" ]]; then
+  say "Группа сменила номер на $NEW_ID (стала супергруппой) — беру новый."
+  TELEGRAM_CHAT_ID="$NEW_ID"
+  REPLY=$(send_test || true)
+fi
+if printf '%s' "$REPLY" | grep -q '"ok":true'; then
+  write_env TELEGRAM_CHAT_ID "$TELEGRAM_CHAT_ID"
   say "Отправил проверочное сообщение в группу."
 else
-  warn "Сообщение не ушло. Проверьте, что бот в группе, и запустите wizard снова."
+  REASON=$(printf '%s' "$REPLY" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).description)}catch{console.log(s.slice(0,200))}})')
+  warn "Сообщение не ушло. Telegram ответил: ${REASON}"
+  note "chat not found / bot was kicked — бота нет в этой группе: добавьте @${BOT_USERNAME} и отправьте /start@${BOT_USERNAME}."
+  note "Не та группа — запустите wizard снова и введите номер нужной из списка."
   exit 1
 fi
 pause "Сообщение пришло в группу? Enter — дальше"

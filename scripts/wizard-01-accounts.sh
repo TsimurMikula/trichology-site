@@ -201,7 +201,7 @@ finish() {
 run_wizard() {
 
 TOTAL_STAGES=5
-ENV_FILE="${ENV_FILE:-private/wizard-01.env}"   # private/ не в git
+ENV_FILE="private/wizard-01.env"   # private/ не в git (библиотека выше уже ставит .env — задаём явно)
 mkdir -p "$(dirname "$ENV_FILE")"
 
 banner "Задача 01: Cloudflare + GitHub (аккаунты, 2FA, токен для CI)"
