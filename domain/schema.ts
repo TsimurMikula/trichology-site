@@ -62,6 +62,12 @@ export const siteSchema = v.strictObject({
   consultant: v.strictObject({ name: text, telegram: text }),
   sections: v.array(v.strictObject({ id, title: text, path: v.pipe(text, v.startsWith('/')) })),
   payLine: text,
+  /** Страница /tovary: все товары и цены. */
+  catalog: v.strictObject({
+    h1: text,
+    intro: text,
+    seo: v.strictObject({ title: text, description: text }),
+  }),
   /** Публичный ключ Turnstile (сайт). Секрет — только в секретах Worker. */
   turnstileSiteKey: text,
 });
@@ -174,11 +180,42 @@ export const landingSchema = v.strictObject({
 
 export const landingsSchema = v.array(landingSchema);
 
+const slugPart = '[a-z0-9]+(?:-[a-z0-9]+)*';
+
+/** Подборка — страница под группу поисковых фраз; шаблон один для всех. Товары берутся по условию. */
+export const collectionSchema = v.strictObject({
+  path: v.pipe(
+    text,
+    v.regex(
+      new RegExp(`^/${slugPart}(?:/${slugPart})?$`),
+      'адрес вида /dlya-rosta или /protiv-vypadeniya/syvorotki',
+    ),
+  ),
+  /** Страница уровнем выше: хлебные крошки и «соседние подборки». */
+  parent: v.optional(v.pipe(text, v.regex(new RegExp(`^/${slugPart}$`), 'адрес вида /dlya-rosta'))),
+  filter: v.pipe(
+    v.strictObject({
+      section: v.optional(v.pipe(v.array(id), v.minLength(1))),
+      type: v.optional(v.pipe(v.array(v.picklist(PRODUCT_TYPES)), v.minLength(1))),
+    }),
+    v.check((f) => f.section !== undefined || f.type !== undefined, 'условие подборки пустое'),
+  ),
+  h1: text,
+  intro: text,
+  /** Без текста подборка не попадает в индекс. */
+  text: v.optional(text),
+  faq: v.array(v.strictObject({ q: text, a: text })),
+  seo: v.strictObject({ title: text, description: text }),
+});
+
+export const collectionsSchema = v.array(collectionSchema);
+
 export type Pack = v.InferOutput<typeof packSchema>;
 export type Promo = v.InferOutput<typeof promoSchema>;
 export type Messages = v.InferOutput<typeof messagesSchema>;
 export type Features = v.InferOutput<typeof featuresSchema>;
 export type Block = v.InferOutput<typeof blockSchema>;
+export type Collection = v.InferOutput<typeof collectionSchema>;
 export type Landing = v.InferOutput<typeof landingSchema>;
 /** Блок одного вида: `BlockOf<'faq'>`. */
 export type BlockOf<T extends Block['type']> = Extract<Block, { type: T }>;

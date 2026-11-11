@@ -27,6 +27,7 @@ import { Catalog } from '../../core/catalog';
 import { Content } from '../../core/content';
 import { Draft } from '../../core/draft';
 import { Seo } from '../../core/seo';
+import { Crumbs } from '../../ui/crumbs';
 import { PackSwitch, type PackOption } from '../../ui/pack-switch';
 import { Photo } from '../../ui/photo';
 import { PriceLine } from '../../ui/price-line';
@@ -35,7 +36,7 @@ import { StickyBar } from '../../ui/sticky-bar';
 /** Карточка товара /tovar/<slug>. Сборка знает все товары; скрытый показывает «Сейчас нет». */
 @Component({
   selector: 'app-product',
-  imports: [RouterLink, PackSwitch, Photo, PriceLine, StickyBar],
+  imports: [RouterLink, Crumbs, PackSwitch, Photo, PriceLine, StickyBar],
   templateUrl: './product.html',
   styleUrl: './product.css',
 })

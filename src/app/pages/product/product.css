@@ -7,14 +7,6 @@
   padding-bottom: 7rem; /* место под липкую панель */
 }
 
-.crumbs {
-  display: flex;
-  gap: var(--space-2);
-  padding: var(--space-3) 0;
-  color: var(--muted);
-  font-size: var(--fs-small);
-}
-
 .photo {
   display: block;
   margin: 0 calc(-1 * var(--space-5)) var(--space-4);

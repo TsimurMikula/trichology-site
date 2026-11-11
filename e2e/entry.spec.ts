@@ -64,7 +64,9 @@ test.describe('входы из рекламы: параметры ссылки',
     await page.goto(`${LOTION}?kol=77&promo=%3Cscript%3E`);
     await expect(page.getByRole('radio', { name: /3 флакона/ })).toBeChecked();
     await page.getByRole('link', { name: 'Заказать' }).click();
-    await expect(page.getByText('Лосьон против выпадения, 100 мл')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Лосьон против выпадения, 100 мл' }),
+    ).toBeVisible();
     await expect(page.getByLabel('Промокод')).toBeHidden();
   });
 

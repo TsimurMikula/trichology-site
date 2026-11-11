@@ -7,6 +7,7 @@ import { Content } from './core/content';
   imports: [RouterOutlet, RouterLink],
   template: `<header class="top">
       <a class="logo" routerLink="/">{{ name }}</a>
+      <a class="catalog" routerLink="/tovary">Товары</a>
     </header>
     <router-outlet />`,
   styleUrl: './app.css',

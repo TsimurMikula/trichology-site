@@ -1,8 +1,10 @@
 import { Component, afterNextRender, computed, effect, inject, input, signal } from '@angular/core';
 import { parseEntryParams } from '../../../../domain/entry';
+import { productJsonLd } from '../../../../domain/jsonld';
 import { imageUrl } from '../../../../domain/images';
 import type { Product } from '../../../../domain/schema';
 import { Catalog } from '../../core/catalog';
+import { Content } from '../../core/content';
 import { landings } from '../../core/landings-data';
 import { Seo } from '../../core/seo';
 import { ConsultantBlock } from '../../ui/blocks/consultant';
@@ -48,15 +50,18 @@ export class Landing {
 
   constructor() {
     const seo = inject(Seo);
+    const site = inject(Content).site;
     effect(() => {
       const { blocks, seo: meta } = this.landing();
       const hero = blocks.find((block) => block.type === 'hero');
-      const photo = hero ? this.product(hero.productId).images[0] : undefined;
+      const heroProduct = hero ? this.product(hero.productId) : undefined;
+      const photo = heroProduct?.images[0];
       seo.set({
         title: meta.title,
         description: meta.description,
         path: this.path(),
         image: photo ? imageUrl(photo.src, 1200, 'jpg') : undefined,
+        jsonLd: heroProduct ? [productJsonLd(heroProduct, site, this.path())] : [],
       });
     });
     afterNextRender(() => {

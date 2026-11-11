@@ -148,8 +148,8 @@ export class Order {
   });
 
   protected readonly formatPrice = formatPrice;
-  /** Откуда добавить ещё товар: страница, с которой пришёл покупатель. */
-  protected readonly addMoreHref = computed(() => this.draft.entry() ?? '/');
+  /** Откуда добавить ещё товар: страница, с которой пришёл покупатель; нет её — каталог. */
+  protected readonly addMoreHref = computed(() => this.draft.entry() ?? '/tovary');
 
   constructor() {
     inject(Seo).set({

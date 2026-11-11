@@ -1,11 +1,5 @@
 <main class="page" [class.has-bar]="available()">
-  <nav class="crumbs" aria-label="Навигация">
-    <a routerLink="/">{{ site.name }}</a>
-    @if (section(); as s) {
-    <span aria-hidden="true">/</span>
-    <a [href]="s.path">{{ s.title }}</a>
-    }
-  </nav>
+  <app-crumbs [items]="breadcrumbs()" />
 
   @if (!shown()) {
   <h1>Сейчас нет</h1>

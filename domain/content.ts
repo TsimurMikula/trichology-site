@@ -3,6 +3,7 @@
 import * as v from 'valibot';
 import { toKopecks } from './pricing';
 import {
+  collectionsSchema,
   deliverySchema,
   featuresSchema,
   landingsSchema,
@@ -12,6 +13,7 @@ import {
   siteSchema,
   type Delivery,
   type Block,
+  type Collection,
   type Features,
   type Landing,
   type Messages,
@@ -29,6 +31,7 @@ export interface ContentInput {
   messages: Messages;
   features: Features;
   landings: Landing[];
+  collections: Collection[];
 }
 
 /** Стоп-слова D53: обещания результата и «врач рекомендует». */
@@ -156,6 +159,35 @@ const checkLandings = (landings: Landing[], products: Product[], site: Site): st
   return errors;
 };
 
+/** Подборки: адреса уникальны и не заняты витриной или служебной страницей (раздел занять можно — это его страница). */
+const checkCollections = ({ collections, landings, site }: ContentInput): string[] => {
+  const errors: string[] = [];
+  const paths = new Set(collections.map((c) => c.path));
+  const taken = new Set([...RESERVED_PATHS, ...landings.map((l) => l.path)]);
+  const sections = new Set(site.sections.map((s) => s.id));
+  for (const path of duplicates(collections.map((c) => c.path))) {
+    errors.push(`Дубль адреса подборки: ${path}`);
+  }
+  collections.forEach((c, i) => {
+    const at = `collections.${String(i)} (${c.path})`;
+    if (taken.has(c.path)) errors.push(`${at}: адрес занят витриной или служебной страницей`);
+    const nested = c.path.slice(1).includes('/');
+    if (!nested && c.parent !== undefined) {
+      errors.push(`${at}: у верхней подборки не бывает parent`);
+    } else if (nested && (c.parent === undefined || !c.path.startsWith(`${c.parent}/`))) {
+      errors.push(
+        `${at}: у вложенной подборки parent — верхняя часть её адреса, сейчас «${c.parent ?? 'нет'}»`,
+      );
+    } else if (c.parent !== undefined && !paths.has(c.parent)) {
+      errors.push(`${at}: parent — нет подборки «${c.parent}»`);
+    }
+    for (const section of c.filter.section ?? []) {
+      if (!sections.has(section)) errors.push(`${at}: раздел «${section}» не описан в site.json`);
+    }
+  });
+  return errors;
+};
+
 export const validateContent = (content: ContentInput): string[] => {
   const schemaErrors = [
     ...issuesOf('products', v.safeParse(productsSchema, content.products)),
@@ -165,6 +197,7 @@ export const validateContent = (content: ContentInput): string[] => {
     ...issuesOf('messages', v.safeParse(messagesSchema, content.messages)),
     ...issuesOf('features', v.safeParse(featuresSchema, content.features)),
     ...issuesOf('landings', v.safeParse(landingsSchema, content.landings)),
+    ...issuesOf('collections', v.safeParse(collectionsSchema, content.collections)),
   ];
   if (schemaErrors.length > 0) return schemaErrors;
 
@@ -179,7 +212,7 @@ export const validateContent = (content: ContentInput): string[] => {
     errors.push(`Дубль id раздела в site.json: ${id}`);
   }
   products.forEach((p, i) => errors.push(...checkProduct(p, i, products, site)));
-  errors.push(...checkLandings(content.landings, products, site));
+  errors.push(...checkLandings(content.landings, products, site), ...checkCollections(content));
   for (const code of duplicates(promos.map((p) => p.code))) errors.push(`Дубль промокода: ${code}`);
 
   const known = new Set(Object.keys(textVars(delivery)));

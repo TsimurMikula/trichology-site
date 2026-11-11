@@ -42,6 +42,15 @@ const MARK_PARAMS: Readonly<Record<keyof Marks, { param: string; max: number }>>
 };
 const MARK_KEYS = Object.keys(MARK_PARAMS) as (keyof Marks)[];
 
+/** Все параметры адреса, которые не меняют страницу (для `Clean-param` в robots.txt): `cel` и `o` — подбор (задача 06). */
+export const LINK_PARAMS: readonly string[] = [
+  'kol',
+  'promo',
+  'cel',
+  'o',
+  ...MARK_KEYS.map((key) => MARK_PARAMS[key].param),
+];
+
 const PROMO = /^[A-Z0-9]{2,20}$/;
 const MAX_KOL = 99;
 const COOKIE_VALUE = /^[\w.-]{1,200}$/;

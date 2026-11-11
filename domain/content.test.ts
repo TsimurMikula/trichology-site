@@ -8,6 +8,11 @@ const valid = (): ContentInput => ({
     consultant: { name: 'Консультант', telegram: 'consultant_example' },
     sections: [{ id: 'vypadenie', title: 'Против выпадения', path: '/protiv-vypadeniya' }],
     payLine: 'Оплата на почте при получении. Доставка {delivery.price} BYN.',
+    catalog: {
+      h1: 'Все товары и цены',
+      intro: 'Цены в BYN.',
+      seo: { title: 'Товары и цены', description: 'Все товары магазина.' },
+    },
     turnstileSiteKey: '1x00000000000000000000AA',
   },
   delivery: {
@@ -50,6 +55,26 @@ const valid = (): ContentInput => ({
         { type: 'faq', items: [{ q: 'Вопрос?', a: 'Ответ.' }] },
         { type: 'text', title: 'О средстве', text: 'Текст.' },
       ],
+    },
+  ],
+  collections: [
+    {
+      path: '/protiv-vypadeniya',
+      filter: { section: ['vypadenie'] },
+      h1: 'Средства против выпадения',
+      intro: 'Вступление.',
+      text: 'Текст. Доставка {delivery.price} BYN.',
+      faq: [{ q: 'Вопрос?', a: 'Ответ.' }],
+      seo: { title: 'Против выпадения', description: 'Описание подборки' },
+    },
+    {
+      path: '/protiv-vypadeniya/syvorotki',
+      parent: '/protiv-vypadeniya',
+      filter: { type: ['serum', 'ampoules'] },
+      h1: 'Сыворотки',
+      intro: 'Вступление.',
+      faq: [],
+      seo: { title: 'Сыворотки', description: 'Описание подборки' },
     },
   ],
   products: [
@@ -373,6 +398,73 @@ describe('validateContent — витрины (задача 04)', () => {
     expect(
       errorsOf((c) => {
         block(c, 7)['text'] = 'Доставка {delivery.cost}';
+      }),
+    ).toContain('delivery.cost');
+  });
+});
+
+describe('validateContent — подборки (задача 05)', () => {
+  const collection = (c: ContentInput, i = 0) => c.collections[i]!;
+
+  it('дубль адреса подборки', () => {
+    const c = valid();
+    c.collections.push({ ...collection(c) });
+    expect(validateContent(c)).toContain('Дубль адреса подборки: /protiv-vypadeniya');
+  });
+
+  it('подборка может занять адрес раздела, но не витрины и не служебной страницы', () => {
+    for (const path of ['/zakaz', '/tovary', '/boroda']) {
+      const c = valid();
+      collection(c).path = path;
+      expect(validateContent(c).join(' | '), path).toContain(path);
+    }
+  });
+
+  it('родитель существует, стоит на один уровень выше и совпадает с началом адреса', () => {
+    expect(
+      errorsOf((c) => {
+        collection(c, 1).parent = '/net-takoj';
+      }),
+    ).toContain('/net-takoj');
+    expect(
+      errorsOf((c) => {
+        collection(c, 1).path = '/drugoe/syvorotki';
+      }),
+    ).toContain('/drugoe/syvorotki');
+    expect(
+      errorsOf((c) => {
+        delete collection(c, 1).parent;
+      }),
+    ).toContain('/protiv-vypadeniya/syvorotki');
+  });
+
+  it('раздел в условии описан в site.json; пустое условие и неверный тип — ошибки', () => {
+    expect(
+      errorsOf((c) => {
+        collection(c).filter = { section: ['net-takogo'] };
+      }),
+    ).toContain('net-takogo');
+    expect(
+      errorsOf((c) => {
+        collection(c).filter = {};
+      }),
+    ).toContain('collections.0.filter');
+    expect(
+      errorsOf((c) => {
+        collection(c).filter = { type: ['krem' as never] };
+      }),
+    ).toContain('collections.0.filter');
+  });
+
+  it('стоп-слова D53 и подстановки проверяются и в подборках', () => {
+    expect(
+      errorsOf((c) => {
+        collection(c).intro = 'Вылечит облысение.';
+      }),
+    ).toContain('content.collections.0.intro');
+    expect(
+      errorsOf((c) => {
+        collection(c).text = 'Доставка {delivery.cost}';
       }),
     ).toContain('delivery.cost');
   });

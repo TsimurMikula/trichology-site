@@ -2,6 +2,9 @@
   max-width: var(--content-width);
   margin: 0 auto;
   padding: var(--space-4) var(--space-5) var(--space-2);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
 }
 
 .logo {
@@ -11,4 +14,8 @@
   letter-spacing: -0.8px;
   text-decoration: none;
   text-transform: lowercase;
+}
+
+.catalog {
+  font-weight: 700;
 }

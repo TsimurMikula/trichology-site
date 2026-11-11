@@ -43,3 +43,14 @@ export const productJsonLd = (product: Product, site: Pick<Site, 'domain'>, path
     itemCondition: 'https://schema.org/NewCondition',
   },
 });
+
+export const itemListJsonLd = (site: Pick<Site, 'domain'>, items: readonly Crumb[]) => ({
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: items.map((item, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: item.name,
+    url: absoluteUrl(site, item.path),
+  })),
+});

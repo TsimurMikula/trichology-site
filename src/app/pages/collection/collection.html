@@ -1,0 +1,26 @@
+<main class="page">
+  <app-crumbs [items]="crumbs()" />
+
+  <h1>{{ collection().h1 }}</h1>
+  <p class="lead">{{ text(collection().intro) }}</p>
+
+  @for (product of view().products; track product.id) {
+  <app-product-row [product]="product" [entry]="path()" />
+  } @empty {
+  <p class="out">Сейчас нет в продаже</p>
+  } @if (textBlock(); as block) {
+  <app-text-block [block]="block" />
+  } @if (faqBlock(); as block) {
+  <app-faq-block [block]="block" />
+  } @if (view().related.length > 0) {
+  <h2 class="block-title">{{ view().empty ? 'Посмотрите другое' : 'Другие подборки' }}</h2>
+  <ul class="related">
+    @for (item of view().related; track item.path) {
+    <li>
+      <a [routerLink]="item.path">{{ item.h1 }}</a>
+    </li>
+    }
+  </ul>
+  }
+  <p><a routerLink="/tovary">Все товары и цены</a></p>
+</main>

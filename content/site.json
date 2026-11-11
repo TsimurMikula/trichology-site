@@ -1,12 +1,35 @@
 {
   "name": "Густота",
   "domain": "https://gustota.by",
-  "consultant": { "name": "Консультант", "telegram": "gustota_by" },
+  "consultant": {
+    "name": "Консультант",
+    "telegram": "gustota_by"
+  },
   "sections": [
-    { "id": "vypadenie", "title": "Против выпадения", "path": "/protiv-vypadeniya" },
-    { "id": "rost", "title": "Для роста волос", "path": "/dlya-rosta" },
-    { "id": "uhod", "title": "Уход", "path": "/uhod" }
+    {
+      "id": "vypadenie",
+      "title": "Против выпадения",
+      "path": "/protiv-vypadeniya"
+    },
+    {
+      "id": "rost",
+      "title": "Для роста волос",
+      "path": "/dlya-rosta"
+    },
+    {
+      "id": "uhod",
+      "title": "Уход",
+      "path": "/uhod"
+    }
   ],
   "payLine": "Оплата на почте при получении. Доставка {delivery.price} BYN.",
+  "catalog": {
+    "h1": "Все товары и цены",
+    "intro": "Профессиональная косметика против выпадения волос. Цены в BYN, оплата на почте при получении.",
+    "seo": {
+      "title": "Все товары и цены — Густота",
+      "description": "Лосьоны, сыворотки, ампулы и другие средства для волос с ценами в BYN. Доставка Белпочтой по Беларуси, оплата при получении."
+    }
+  },
   "turnstileSiteKey": "1x00000000000000000000AA"
 }

@@ -13,11 +13,23 @@ const productExists: CanMatchFn = async (_route, segments) => {
   return slug !== undefined && products.some((p) => p.slug === slug);
 };
 
+/** Данные адресов-страниц грузим вместе: витрина проверяется после подборки, второй запрос не нужен. */
+const loadPageData = () =>
+  Promise.all([import('./core/landings-data'), import('./core/collections-data')]);
+
 /** Адрес /<slug> — витрина, только если она есть в `landings.json`; иначе — 404. */
 const landingExists: CanMatchFn = async (_route, segments) => {
-  const { landings } = await import('./core/landings-data');
+  const [{ landings }] = await loadPageData();
   return landings.some((l) => l.path === `/${segments[0]?.path ?? ''}`);
 };
+
+/** Адрес /<часть> или /<часть>/<часть> — подборка, только если она есть в `collections.json`; иначе — дальше по маршрутам. */
+const collectionExists: CanMatchFn = async (_route, segments) => {
+  const [, { collections }] = await loadPageData();
+  const path = `/${segments.map((s) => s.path).join('/')}`;
+  return collections.some((c) => c.path === path);
+};
+const loadCollection = () => import('./pages/collection/collection').then((m) => m.CollectionPage);
 
 export const routes: Routes = [
   {
@@ -38,8 +50,14 @@ export const routes: Routes = [
     path: 'spasibo',
     loadComponent: () => import('./pages/thanks/thanks').then((m) => m.Thanks),
   },
+  {
+    path: 'tovary',
+    loadComponent: () => import('./pages/catalog/catalog').then((m) => m.CatalogPage),
+  },
   { path: '404', title: notFoundTitle, loadComponent: loadNotFound },
-  // Новые страницы — выше этой строки. Витрины из landings.json — без правки кода.
+  // Новые страницы — выше этой строки. Подборки и витрины (collections.json, landings.json) — без правки кода.
+  { path: ':slug/:sub', canMatch: [collectionExists], loadComponent: loadCollection },
+  { path: ':slug', canMatch: [collectionExists], loadComponent: loadCollection },
   {
     path: ':slug',
     canMatch: [landingExists],

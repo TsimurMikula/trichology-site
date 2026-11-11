@@ -1,0 +1,22 @@
+<main class="page">
+  <app-crumbs [items]="crumbs" />
+
+  <h1>{{ page.h1 }}</h1>
+  <p class="lead">{{ page.intro }}</p>
+
+  @if (filters.length > 0) {
+  <ul class="filters">
+    @for (item of filters; track item.path) {
+    <li>
+      <a [routerLink]="item.path">{{ item.h1 }}</a>
+    </li>
+    }
+  </ul>
+  } @for (group of groups(); track group.section.id) {
+  <h2 class="block-title">{{ group.section.title }}</h2>
+  @for (product of group.items; track product.id) {
+  <app-product-row [product]="product" [entry]="path" />
+  } } @empty {
+  <p class="out">Сейчас нет в продаже</p>
+  }
+</main>
