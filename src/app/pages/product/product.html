@@ -78,7 +78,8 @@
 
   @if (available()) {
   <app-sticky-bar label="с доставкой" [value]="total()">
-    <app-button (pressed)="order()">Заказать</app-button>
+    <!-- Ссылка, а не кнопка: нажатие до загрузки скриптов тоже ведёт в заказ -->
+    <a class="button" [href]="orderHref()" (click)="order($event)">Заказать</a>
   </app-sticky-bar>
   } } @if (!available() && similar().length > 0) {
   <h2 class="block-title">Похожие товары</h2>

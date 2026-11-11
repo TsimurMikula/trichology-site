@@ -25,7 +25,6 @@ import { Catalog } from '../../core/catalog';
 import { Content } from '../../core/content';
 import { Draft } from '../../core/draft';
 import { Seo } from '../../core/seo';
-import { Button } from '../../ui/button';
 import { PackSwitch, type PackOption } from '../../ui/pack-switch';
 import { PriceLine } from '../../ui/price-line';
 import { StickyBar } from '../../ui/sticky-bar';
@@ -33,7 +32,7 @@ import { StickyBar } from '../../ui/sticky-bar';
 /** Карточка товара /tovar/<slug>. Сборка знает все товары; скрытый показывает «Сейчас нет». */
 @Component({
   selector: 'app-product',
-  imports: [RouterLink, Button, PackSwitch, PriceLine, StickyBar],
+  imports: [RouterLink, PackSwitch, PriceLine, StickyBar],
   templateUrl: './product.html',
   styleUrl: './product.css',
 })
@@ -151,7 +150,13 @@ export class Product {
     return this.content.text(template);
   }
 
-  protected order(): void {
+  /** Работает и без скриптов: страница заказа сама положит товар в черновик (`orderFromUrl`). */
+  protected readonly orderHref = computed(
+    () => `/zakaz?tovar=${this.product().id}&kol=${String(this.view().units)}`,
+  );
+
+  protected order(event: MouseEvent): void {
+    event.preventDefault();
     const line = { productId: this.product().id, units: this.view().units };
     this.analytics.track('add_to_order', line);
     this.draft.put(line, this.path());

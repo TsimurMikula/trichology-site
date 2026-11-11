@@ -4,7 +4,7 @@ const LOTION = '/tovar/losyon-protiv-vypadeniya-x';
 
 const startOrder = async (page: Page) => {
   await page.goto(LOTION);
-  await page.getByRole('button', { name: 'Заказать' }).click();
+  await page.getByRole('link', { name: 'Заказать' }).click();
   await expect(page).toHaveURL(/\/zakaz$/);
   await expect(page.getByText('Лосьон против выпадения, 100 мл, 3 флакона')).toBeVisible();
 };
@@ -28,7 +28,8 @@ test.describe('сквозной заказ', () => {
     await expect(page.locator('.row.sum')).toContainText('248 BYN');
 
     await page.getByRole('button', { name: 'Заказать' }).click();
-    await expect(page).toHaveURL(/\/spasibo\?n=\d{4,}$/);
+    // сервер проверяет капчу у Cloudflare по сети — до 3 с
+    await expect(page).toHaveURL(/\/spasibo\?n=\d{4,}$/, { timeout: 15_000 });
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Заказ принят');
     await expect(page.getByText(/Номер \d{4,}\./)).toBeVisible();
     await expect(page.getByText('248 BYN')).toBeVisible();
@@ -53,7 +54,7 @@ test.describe('сквозной заказ', () => {
     await startOrder(page);
     await fillRecipient(page);
     await page.getByRole('button', { name: 'Заказать' }).click();
-    await expect(page).toHaveURL(/\/spasibo/);
+    await expect(page).toHaveURL(/\/spasibo/, { timeout: 15_000 });
     await page.goto('/zakaz');
     await expect(page.getByText('В заказе пока ничего нет.')).toBeVisible();
   });
@@ -66,7 +67,7 @@ test.describe('сквозной заказ', () => {
       if (r.url().endsWith('/api/order') && r.method() === 'POST') posts++;
     });
     await page.getByRole('button', { name: 'Заказать' }).dblclick();
-    await expect(page).toHaveURL(/\/spasibo/);
+    await expect(page).toHaveURL(/\/spasibo/, { timeout: 15_000 });
     expect(posts).toBe(1);
   });
 
@@ -118,6 +119,24 @@ test.describe('сквозной заказ', () => {
       timeout: 15_000,
     });
     expect(violations).toEqual([]);
+  });
+});
+
+test.describe('заказ до загрузки скриптов', () => {
+  test('без JavaScript «Заказать» — ссылка с товаром и фасовкой', async ({ browser }) => {
+    const page = await browser.newPage({ javaScriptEnabled: false });
+    await page.goto(LOTION);
+    await expect(page.getByRole('link', { name: 'Заказать' })).toHaveAttribute(
+      'href',
+      '/zakaz?tovar=lotion-x-100&kol=3',
+    );
+    await page.close();
+  });
+
+  test('ссылка ?tovar=…&kol=6 кладёт товар в заказ и очищает адрес', async ({ page }) => {
+    await page.goto('/zakaz?tovar=lotion-x-100&kol=6');
+    await expect(page.getByText('Лосьон против выпадения, 100 мл, 6 флаконов')).toBeVisible();
+    await expect(page).toHaveURL(/\/zakaz$/);
   });
 });
 

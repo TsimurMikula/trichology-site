@@ -51,7 +51,7 @@ test.describe('карточка товара', () => {
     expect(response?.status()).toBe(200);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Сейчас нет');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
-    await expect(page.getByRole('button', { name: 'Заказать' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Заказать' })).toHaveCount(0);
   });
 
   test('несуществующий товар — 404', async ({ page }) => {

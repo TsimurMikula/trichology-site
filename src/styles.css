@@ -134,6 +134,32 @@ main {
   padding: 0 var(--space-5) var(--space-8);
 }
 
+/* Главная кнопка: <app-button> и ссылки-кнопки (работают и до загрузки скриптов) */
+.button {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: var(--control-height);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--primary);
+  color: var(--on-primary);
+  font: 700 var(--fs-button) / 1.2 var(--font);
+  text-align: center;
+  cursor: pointer;
+}
+
+.outline {
+  background: transparent;
+  color: var(--primary);
+  box-shadow: inset 0 0 0 1.5px var(--primary);
+}
+
+a.button {
+  text-decoration: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

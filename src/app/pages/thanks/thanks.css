@@ -32,18 +32,8 @@
   font-size: 0.875rem;
 }
 
-.button {
-  display: block;
-  min-height: var(--control-height);
+.cta {
   margin-top: var(--space-6);
-  padding: var(--space-4);
-  border-radius: var(--radius-control);
-  background: var(--primary);
-  color: var(--on-primary);
-  font-size: var(--fs-button);
-  font-weight: 700;
-  text-align: center;
-  text-decoration: none;
 }
 
 .under {

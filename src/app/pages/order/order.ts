@@ -150,6 +150,7 @@ export class Order {
 
     afterNextRender(() => {
       this.draft.load();
+      this.orderFromUrl();
       const gone = this.draft.keepAvailable(this.catalog.products);
       if (gone.length > 0) {
         this.dropped.set(
@@ -168,6 +169,19 @@ export class Order {
       });
     });
     inject(DestroyRef).onDestroy(() => this.captcha?.destroy());
+  }
+
+  /** Пришли ссылкой «Заказать» до загрузки скриптов (или из рекламы): ?tovar=<id>&kol=<штук>. */
+  private orderFromUrl(): void {
+    const params = new URLSearchParams(window.location.search);
+    const product = this.catalog.byId(params.get('tovar') ?? '');
+    if (!product) return;
+    const units = Number(params.get('kol'));
+    const pack =
+      product.packs.find((p) => p.units === units) ?? product.packs.find((p) => p.default);
+    if (pack)
+      this.draft.put({ productId: product.id, units: pack.units }, `/tovar/${product.slug}`);
+    void this.router.navigate(['/zakaz'], { replaceUrl: true });
   }
 
   /** Ввод в поле: значение + убрать его ошибку (покупатель уже исправляет). */
