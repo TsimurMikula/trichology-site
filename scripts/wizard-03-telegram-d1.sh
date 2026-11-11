@@ -275,11 +275,23 @@ else
   TELEGRAM_CHAT_ID="${PICKED:-$LATEST}"
 fi
 
+# Отправка через Node: Git Bash на Windows портит кириллицу в аргументах curl («must be encoded in UTF-8»).
+# Текст — escape-последовательностями, чтобы в командной строке были только латинские символы.
 send_test() {
-  curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-    --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
-    --data-urlencode "text=✅ Густота: тестовый чат подключён. Сюда будут приходить тестовые заказы."
+  node -e '
+    const [token, chat] = process.argv.slice(1);
+    const text = "\u2705 \u0413\u0443\u0441\u0442\u043e\u0442\u0430: \u0442\u0435\u0441\u0442\u043e\u0432\u044b\u0439 \u0447\u0430\u0442 \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0451\u043d. \u0421\u044e\u0434\u0430 \u0431\u0443\u0434\u0443\u0442 \u043f\u0440\u0438\u0445\u043e\u0434\u0438\u0442\u044c \u0442\u0435\u0441\u0442\u043e\u0432\u044b\u0435 \u0437\u0430\u043a\u0430\u0437\u044b.";
+    fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chat, text }),
+    })
+      .then((r) => r.text())
+      .then((t) => process.stdout.write(t))
+      .catch((e) => process.stdout.write(JSON.stringify({ ok: false, description: String(e) })));
+  ' "$TELEGRAM_BOT_TOKEN" "$TELEGRAM_CHAT_ID"
 }
+
 REPLY=$(send_test || true)
 # Группа стала супергруппой: Telegram отвечает новым номером — берём его и пробуем ещё раз.
 NEW_ID=$(printf '%s' "$REPLY" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const r=JSON.parse(s);if(r.parameters?.migrate_to_chat_id)console.log(r.parameters.migrate_to_chat_id)}catch{}})')
@@ -294,8 +306,11 @@ if printf '%s' "$REPLY" | grep -q '"ok":true'; then
 else
   REASON=$(printf '%s' "$REPLY" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).description)}catch{console.log(s.slice(0,200))}})')
   warn "Сообщение не ушло. Telegram ответил: ${REASON}"
-  note "chat not found / bot was kicked — бота нет в этой группе: добавьте @${BOT_USERNAME} и отправьте /start@${BOT_USERNAME}."
-  note "Не та группа — запустите wizard снова и введите номер нужной из списка."
+  case "$REASON" in
+    *"chat not found"*|*"kicked"*|*"not a member"*)
+      note "Бота нет в этой группе: добавьте @${BOT_USERNAME}, отправьте /start@${BOT_USERNAME} и запустите wizard снова." ;;
+    *) note "Пришлите эту строку в чат с Claude." ;;
+  esac
   exit 1
 fi
 pause "Сообщение пришло в группу? Enter — дальше"
