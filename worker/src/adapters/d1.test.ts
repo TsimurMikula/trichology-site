@@ -76,4 +76,24 @@ describe('D1Storage', () => {
     ).run();
     expect(await storage.refusalsByPhone('+375331112233')).toBe(1);
   });
+
+  it('статус: find видит заказ, setStatus пишет статус, время и напоминание', async () => {
+    const { number } = await storage.save(order({ clientOrderId: 'status-1' }));
+    expect(await storage.find(number)).toEqual({
+      status: 'new',
+      remindRefill: true,
+      lines: [{ productId: 'lotion', units: 3 }],
+    });
+    await storage.setStatus(number, 'redeemed', new Date('2026-11-14T10:00:00Z'), '2027-01-30');
+    expect(await storage.find(number)).toMatchObject({ status: 'redeemed' });
+    const row = await proxy.env.DB.prepare('SELECT redeemed_at, remind_at FROM orders WHERE id = ?')
+      .bind(Number(number) - 1000)
+      .first();
+    expect(row).toEqual({ redeemed_at: '2026-11-14T10:00:00.000Z', remind_at: '2027-01-30' });
+  });
+
+  it('find: неизвестный и небазовый номер → null', async () => {
+    expect(await storage.find('999999')).toBeNull();
+    expect(await storage.find('T143205')).toBeNull();
+  });
 });

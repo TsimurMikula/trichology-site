@@ -1,7 +1,22 @@
 // Хранилище заказов в D1 (миграции — worker/migrations).
-import type { NewOrder, OrderStorage } from '../ports';
+import type { NewOrder, OrderStatus, OrderStorage, StoredOrder } from '../ports';
 
 const NUMBER_OFFSET = 1000; // номер заказа = id + 1000: первый — 1001
+
+// Колонка времени статуса; список закрытый — в запрос подставляются только эти имена.
+const STATUS_TIME: Record<Exclude<OrderStatus, 'new'>, string> = {
+  confirmed: 'confirmed_at',
+  sent: 'sent_at',
+  redeemed: 'redeemed_at',
+  refused: 'refused_at',
+  cancelled: 'cancelled_at',
+};
+
+/** «1001» → id 1; всё остальное («T143205») в базе не искать. */
+const idOf = (number: string): number | null =>
+  /^\d{1,12}$/.test(number) && Number(number) > NUMBER_OFFSET
+    ? Number(number) - NUMBER_OFFSET
+    : null;
 
 const count = (row: { n: number } | null): number => row?.n ?? 0;
 
@@ -64,5 +79,36 @@ export class D1Storage implements OrderStorage {
         .bind(phone)
         .first<{ n: number }>(),
     );
+  }
+
+  async find(number: string): Promise<StoredOrder | null> {
+    const id = idOf(number);
+    if (id === null) return null;
+    const row = await this.db
+      .prepare('SELECT status, remind_refill, lines FROM orders WHERE id = ?')
+      .bind(id)
+      .first<{ status: OrderStatus; remind_refill: number; lines: string }>();
+    if (!row) return null;
+    const lines = (JSON.parse(row.lines) as { productId: string; units: number }[]).map(
+      ({ productId, units }) => ({ productId, units }),
+    );
+    return { status: row.status, remindRefill: row.remind_refill === 1, lines };
+  }
+
+  async setStatus(
+    number: string,
+    status: OrderStatus,
+    at: Date,
+    remindAt: string | null,
+  ): Promise<void> {
+    const id = idOf(number);
+    if (id === null) throw new Error('order number is not stored');
+    const column = status === 'new' ? null : STATUS_TIME[status];
+    await this.db
+      .prepare(
+        `UPDATE orders SET status = ?, remind_at = ?${column ? `, ${column} = ?` : ''} WHERE id = ?`,
+      )
+      .bind(...[status, remindAt, ...(column ? [at.toISOString()] : []), id])
+      .run();
   }
 }

@@ -11,6 +11,7 @@ import { TurnstileCaptcha } from './adapters/turnstile';
 import { SECURITY_HEADERS } from './headers';
 import { handleOrder, type OrderDeps } from './order';
 import type { Notifier } from './ports';
+import { handleTelegramUpdate, type TelegramDeps } from './telegram';
 
 export interface Env {
   ASSETS: Fetcher;
@@ -19,6 +20,10 @@ export interface Env {
   NOINDEX?: string;
   TELEGRAM_BOT_TOKEN?: string;
   TELEGRAM_CHAT_ID?: string;
+  /** Секрет вебхука: Telegram шлёт его в заголовке; без него кнопки не работают. */
+  TELEGRAM_WEBHOOK_SECRET?: string;
+  /** Через запятую: id пользователей Telegram, которым можно менять статусы. */
+  TELEGRAM_ALLOWED_USER_IDS?: string;
   TURNSTILE_SECRET?: string;
   /** Соль для хеша адреса покупателя (лимит заказов). */
   IP_HASH_SALT?: string;
@@ -38,29 +43,47 @@ const shop = {
 const notConfigured: Notifier = {
   orderPlaced: () => Promise.reject(new Error('telegram not configured')),
   alert: () => Promise.reject(new Error('telegram not configured')),
+  statusChanged: () => Promise.reject(new Error('telegram not configured')),
+  answerCallback: () => Promise.reject(new Error('telegram not configured')),
 };
 
 const log = (entry: Record<string, string | number | boolean>): void => {
   console.log(JSON.stringify(entry));
 };
 
+const notifierOf = (env: Env): Notifier =>
+  env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID
+    ? new TelegramNotifier(env.TELEGRAM_BOT_TOKEN, env.TELEGRAM_CHAT_ID, {
+        shop: siteJson.name,
+        messages: messagesJson,
+      })
+    : notConfigured;
+
+const list = (value: string | undefined): string[] =>
+  (value ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+const telegramDeps = (env: Env): TelegramDeps => ({
+  storage: new D1Storage(env.DB),
+  notifier: notifierOf(env),
+  products: shop.products,
+  webhookSecret: env.TELEGRAM_WEBHOOK_SECRET ?? '',
+  chatId: env.TELEGRAM_CHAT_ID ?? '',
+  allowedUserIds: list(env.TELEGRAM_ALLOWED_USER_IDS),
+  now: () => new Date(),
+  log,
+});
+
 const orderDeps = (env: Env): OrderDeps => ({
   storage: new D1Storage(env.DB),
-  notifier:
-    env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID
-      ? new TelegramNotifier(env.TELEGRAM_BOT_TOKEN, env.TELEGRAM_CHAT_ID, {
-          shop: siteJson.name,
-          messages: messagesJson,
-        })
-      : notConfigured,
+  notifier: notifierOf(env),
   captcha: env.TURNSTILE_SECRET
     ? new TurnstileCaptcha(env.TURNSTILE_SECRET)
     : new MemoryCaptcha(false),
   shop,
-  allowedOrigins: (env.ALLOWED_ORIGINS ?? '')
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean),
+  allowedOrigins: list(env.ALLOWED_ORIGINS),
   ipSalt: env.IP_HASH_SALT ?? 'local',
   now: () => new Date(),
   log,
@@ -79,6 +102,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     return Response.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
   }
   if (pathname === '/api/order') return handleOrder(request, orderDeps(env));
+  if (pathname === '/api/telegram') return handleTelegramUpdate(request, telegramDeps(env));
   if (pathname === '/api' || pathname.startsWith('/api/')) {
     return Response.json({ error: 'not_found' }, { status: 404 });
   }

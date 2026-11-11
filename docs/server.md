@@ -19,8 +19,8 @@
 
 **Швы (сервер):**
 ```ts
-interface OrderStorage { save(o: NewOrder): Promise<{ number: string; created: boolean }>; recentCountByIp(ipHash: string, since: Date): Promise<number>; refusalsByPhone(phone: string): Promise<number> }   // setStatus — задача 07
-interface Notifier     { orderPlaced(o: PlacedOrder): Promise<void>; alert(text: string): Promise<void> }   // statusChanged — задача 07
+interface OrderStorage { save(o: NewOrder): Promise<{ number: string; created: boolean }>; recentCountByIp(ipHash: string, since: Date): Promise<number>; refusalsByPhone(phone: string): Promise<number>; find(number: string): Promise<StoredOrder | null>; setStatus(number, status, at, remindAt: string | null): Promise<void> }
+interface Notifier     { orderPlaced(o: PlacedOrder): Promise<void>; alert(text: string): Promise<void>; statusChanged(edit: StatusEdit): Promise<void>; answerCallback(id: string, text: string): Promise<void> }
 interface Captcha      { verify(token: string, ip: string | null): Promise<boolean> }
 ```
 Адаптеры: D1 / память; Telegram / память; Turnstile (в тестовом окружении — тестовые ключи). После запуска интерфейсы расширяются методами сводки, напоминаний и отзывов.
@@ -37,7 +37,7 @@ interface Captcha      { verify(token: string, ip: string | null): Promise<boole
 Подтверждение для покупателя (скопировать): …
 [Подтверждён] [Отправлен] [Выкуплен] [Отказ] [Отменён]
 ```
-**Кнопки (`POST /api/telegram`, задача 07):** проверка секрета вебхука и чата → `setStatus` → сообщение правится («✅ Выкуплен 14.11»); при «Выкуплен» и галочке «напомнить» считается `remindAt` (без `daysPerUnit` — «напомнить вручную»).
+**Кнопки (`POST /api/telegram`, задача 07):** проверка секрета вебхука и чата → `setStatus` → сообщение правится («✅ Выкуплен 14.11»); при «Выкуплен» и галочке «напомнить» считается `remindAt` (без `daysPerUnit` — «напомнить вручную»). Кнопка: `callback_data` = `s:<номер>:<статус>`; секрет — заголовок `X-Telegram-Bot-Api-Secret-Token` (неверный → 403, чужой чат или пользователь → 200 и игнор); окружение — `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_ALLOWED_USER_IDS` (id через запятую); напоминание = день выкупа + дни курса (самой короткой позиции) − 7, `domain/remind.ts`; подключение вебхука — `scripts/telegram-webhook.sh`.
 **После запуска (задача 12):** ежедневное сообщение по расписанию «кому сегодня напомнить»; `/svodka` — заказы, выкуп, отказы, % невыкупа за 30 дней по источнику и промокоду; `/vygruzka` — CSV за месяц.
 **D1 (миграции с первого дня):** `orders` — номер (с 1001), `client_order_id` UNIQUE, время, `status` (`new | confirmed | sent | redeemed | refused | cancelled`) и время статусов, `payment` (`cod`; карта и ЕРИП — v3), получатель, телефон (E.164), город, индекс, позиции и подарки (JSON), суммы, промокод, `remind_refill`, `remind_at`, источник, хеш адреса, флаг «без капчи». Резерв — D1 Time Travel (30 дней) + копия каждого заказа в Telegram.
 

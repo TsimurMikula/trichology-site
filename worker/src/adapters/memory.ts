@@ -1,10 +1,24 @@
 // Адаптеры «в памяти»: тесты и локальный запуск без базы и Telegram.
-import type { Captcha, NewOrder, Notifier, OrderStatus, OrderStorage, PlacedOrder } from '../ports';
+import type {
+  Captcha,
+  NewOrder,
+  Notifier,
+  OrderStatus,
+  OrderStorage,
+  PlacedOrder,
+  StatusEdit,
+  StoredOrder,
+} from '../ports';
 
 const FIRST_NUMBER = 1001;
 
 export class MemoryStorage implements OrderStorage {
-  readonly orders: (NewOrder & { number: string; status: OrderStatus })[] = [];
+  readonly orders: (NewOrder & {
+    number: string;
+    status: OrderStatus;
+    statusAt?: Date;
+    remindAt?: string | null;
+  })[] = [];
   /** true — каждый вызов падает, как недоступная база. */
   failing = false;
 
@@ -34,11 +48,34 @@ export class MemoryStorage implements OrderStorage {
       this.orders.filter((o) => o.recipient.phone === phone && o.status === 'refused').length,
     );
   }
+
+  find(number: string): Promise<StoredOrder | null> {
+    this.check();
+    const order = this.orders.find((o) => o.number === number);
+    return Promise.resolve(
+      order
+        ? {
+            status: order.status,
+            remindRefill: order.remindRefill,
+            lines: order.lines.map(({ productId, units }) => ({ productId, units })),
+          }
+        : null,
+    );
+  }
+
+  setStatus(number: string, status: OrderStatus, at: Date, remindAt: string | null): Promise<void> {
+    this.check();
+    const order = this.orders.find((o) => o.number === number);
+    if (order) Object.assign(order, { status, statusAt: at, remindAt });
+    return Promise.resolve();
+  }
 }
 
 export class MemoryNotifier implements Notifier {
   readonly placed: PlacedOrder[] = [];
   readonly alerts: string[] = [];
+  readonly edits: StatusEdit[] = [];
+  readonly answers: string[] = [];
   failing = false;
 
   orderPlaced(order: PlacedOrder): Promise<void> {
@@ -50,6 +87,18 @@ export class MemoryNotifier implements Notifier {
   alert(text: string): Promise<void> {
     if (this.failing) return Promise.reject(new Error('notifier unavailable'));
     this.alerts.push(text);
+    return Promise.resolve();
+  }
+
+  statusChanged(edit: StatusEdit): Promise<void> {
+    if (this.failing) return Promise.reject(new Error('notifier unavailable'));
+    this.edits.push(edit);
+    return Promise.resolve();
+  }
+
+  answerCallback(_callbackId: string, text: string): Promise<void> {
+    if (this.failing) return Promise.reject(new Error('notifier unavailable'));
+    this.answers.push(text);
     return Promise.resolve();
   }
 }

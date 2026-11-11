@@ -38,11 +38,45 @@ export interface OrderStorage {
   save(order: NewOrder): Promise<{ number: string; created: boolean }>;
   recentCountByIp(ipHash: string, since: Date): Promise<number>;
   refusalsByPhone(phone: string): Promise<number>;
+  /** Заказ по номеру из сообщения; null — в базе его нет (например, «T143205»). */
+  find(number: string): Promise<StoredOrder | null>;
+  /** Меняет статус, ставит время статуса и дату напоминания (null — снять). */
+  setStatus(number: string, status: OrderStatus, at: Date, remindAt: string | null): Promise<void>;
+}
+
+/** Что нужно знать о сохранённом заказе, чтобы сменить статус. */
+export interface StoredOrder {
+  status: OrderStatus;
+  remindRefill: boolean;
+  lines: { productId: string; units: number }[];
+}
+
+export interface MessageEntity {
+  type: string;
+  offset: number;
+  length: number;
+  [key: string]: unknown;
+}
+
+/** Правка сообщения о заказе после нажатия кнопки. */
+export interface StatusEdit {
+  chatId: string;
+  messageId: number;
+  /** Текст сообщения как вернул Telegram (без разметки) и его разметка. */
+  text: string;
+  entities: readonly MessageEntity[];
+  /** Кнопки сообщения возвращаем как были, иначе Telegram их уберёт. */
+  replyMarkup: unknown;
+  /** Новая строка статуса, например «✅ Выкуплен 14.11». */
+  statusLine: string;
 }
 
 export interface Notifier {
   orderPlaced(order: PlacedOrder): Promise<void>;
   alert(text: string): Promise<void>;
+  statusChanged(edit: StatusEdit): Promise<void>;
+  /** Ответ на нажатие кнопки: всплывающая подсказка у нажавшего. */
+  answerCallback(callbackId: string, text: string): Promise<void>;
 }
 
 export interface Captcha {
