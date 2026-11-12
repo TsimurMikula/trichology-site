@@ -1,12 +1,14 @@
 // Проверка content/*.json: схемы + связи между файлами, которые схема не видит.
 // Возвращает список ошибок (пустой — данные верны). Ошибка в данных роняет сборку.
 import * as v from 'valibot';
+import { splitLink } from './links';
 import { toKopecks } from './pricing';
 import {
   analyticsSchema,
   collectionsSchema,
   deliverySchema,
   featuresSchema,
+  H1_BLOCKS,
   homeSchema,
   INFO_PATHS,
   landingsSchema,
@@ -19,11 +21,11 @@ import {
   type AnalyticsConfig,
   type Delivery,
   type Home,
-  type InfoPage,
   type Block,
   type Collection,
   type Features,
-  type Landing,
+  type NavLink,
+  type Page,
   type Messages,
   type Product,
   type Promo,
@@ -39,10 +41,11 @@ export interface ContentInput {
   promos: Promo[];
   messages: Messages;
   features: Features;
-  landings: Landing[];
+  /** Витрины под рекламу и служебные страницы — одна схема, два файла. */
+  landings: Page[];
   collections: Collection[];
   home: Home;
-  pages: InfoPage[];
+  pages: Page[];
   analytics: AnalyticsConfig;
   quiz: Quiz;
 }
@@ -123,17 +126,13 @@ const checkProduct = (p: Product, i: number, products: Product[], site: Site): s
   return errors;
 };
 
-/** Служебные адреса сайта: витрина не может их занять. Новая страница в routes — сюда же. */
+/** Адреса страниц-кода: страница из блоков и подборка не могут их занять. Новая страница в routes — сюда же. */
 const RESERVED_PATHS = [
   '/zakaz',
   '/spasibo',
   '/tovar',
   '/tovary',
   '/podbor',
-  '/dostavka-oplata',
-  '/vozvrat',
-  '/politika',
-  '/kontakty',
   '/otzyv',
   '/brend',
   '/stati',
@@ -152,80 +151,153 @@ const blockProductIds = (block: Block): string[] => {
   }
 };
 
-/** Блок ссылается на существующие товары и страницы сайта. Скрытый товар не ошибка: страница покажет «Сейчас нет». */
+/** Страницы из блоков с местом в данных («landings.0», «pages.2») — для сообщений об ошибках. */
+const blockPages = ({ landings, pages }: ContentInput): { page: Page; at: string }[] => [
+  ...landings.map((page, i) => ({ page, at: `landings.${String(i)}` })),
+  ...pages.map((page, i) => ({ page, at: `pages.${String(i)}` })),
+];
+
+/** Куда можно сослаться из блока, меню и подвала: адреса страниц и якоря на них. */
+interface Links {
+  paths: ReadonlySet<string>;
+  anchors: ReadonlyMap<string, ReadonlySet<string>>;
+}
+
+const anchorsOf = (blocks: readonly Block[]): string[] =>
+  blocks.flatMap((block) => (block.anchor === undefined ? [] : [block.anchor]));
+
+const linksOf = (content: ContentInput): Links => {
+  const all = [...content.landings, ...content.pages];
+  return {
+    paths: new Set([
+      '/',
+      '/tovary',
+      '/podbor',
+      ...content.collections.map((c) => c.path),
+      ...all.map((p) => p.path),
+      ...content.products.filter((p) => p.visible).map((p) => `/tovar/${p.slug}`),
+    ]),
+    anchors: new Map([
+      ['/', new Set(anchorsOf(content.home.blocks))],
+      ...all.map((p): [string, Set<string>] => [p.path, new Set(anchorsOf(p.blocks))]),
+    ]),
+  };
+};
+
+/** Что не так со ссылкой «/путь» или «/путь#якорь»; null — ссылка верна. */
+const linkProblem = (href: string, links: Links): string | null => {
+  const { path, fragment: anchor } = splitLink(href);
+  if (!links.paths.has(path)) return `нет страницы «${path}»`;
+  if (anchor !== undefined && links.anchors.get(path)?.has(anchor) !== true) {
+    return `на странице «${path}» нет якоря «${anchor}»`;
+  }
+  return null;
+};
+
+/**
+ * Блоки страницы: товары и ссылки существуют, якоря не повторяются,
+ * h1 ровно один — поле h1 страницы или первый блок из H1_BLOCKS.
+ */
 const checkBlocks = (
   blocks: readonly Block[],
   at: string,
   productIds: ReadonlySet<string>,
-  pagePaths: ReadonlySet<string>,
+  links: Links,
+  hasH1Field: boolean,
 ): string[] => {
   const errors: string[] = [];
   blocks.forEach((block, j) => {
+    const where = `${at}.blocks.${String(j)}`;
     for (const productId of blockProductIds(block)) {
-      if (!productIds.has(productId)) {
-        errors.push(`${at}.blocks.${String(j)}: нет товара «${productId}»`);
-      }
+      if (!productIds.has(productId)) errors.push(`${where}: нет товара «${productId}»`);
     }
     if (block.type === 'links') {
       for (const { path } of block.items) {
-        if (!pagePaths.has(path)) errors.push(`${at}.blocks.${String(j)}: нет страницы «${path}»`);
+        const problem = linkProblem(path, links);
+        if (problem) errors.push(`${where}: ${problem}`);
       }
     }
+    if (j > 0 && H1_BLOCKS.includes(block.type)) {
+      errors.push(`${where}: ${block.type} — только первым блоком (он даёт странице h1)`);
+    }
   });
+  const first = blocks[0];
+  const firstGivesH1 = first !== undefined && H1_BLOCKS.includes(first.type);
+  if (hasH1Field && firstGivesH1) {
+    errors.push(`${at}: два источника h1 — поле h1 и блок ${first.type}; оставьте одно`);
+  } else if (!hasH1Field && !firstGivesH1) {
+    errors.push(`${at}: нет h1 — нужно поле h1 или первым блок ${H1_BLOCKS.join(' / ')}`);
+  }
+  errors.push(...duplicates(anchorsOf(blocks), (anchor) => `${at}: якорь «${anchor}» повторяется`));
   return errors;
 };
 
-/** Страницы, на которые можно ссылаться из блоков (подборки, витрины, каталог, подбор, служебные). */
-const linkablePaths = ({ collections, landings }: ContentInput): Set<string> =>
-  new Set([
-    '/',
-    '/tovary',
-    '/podbor',
-    ...INFO_PATHS,
-    ...collections.map((c) => c.path),
-    ...landings.map((l) => l.path),
-  ]);
-
-const checkLandings = (content: ContentInput): string[] => {
-  const { landings, products, site } = content;
+/** Страницы из блоков (landings.json + pages.json): адреса, блоки, «/_» только закрытые, служебные на месте. */
+const checkPages = (content: ContentInput): string[] => {
+  const { site, products } = content;
   const errors: string[] = [];
   const ids = new Set(products.map((p) => p.id));
-  const paths = linkablePaths(content);
+  const links = linksOf(content);
   const taken = new Set([...RESERVED_PATHS, ...site.sections.map((s) => s.path)]);
+  const all = blockPages(content);
   errors.push(
     ...duplicates(
-      landings.map((l) => l.path),
-      (path) => `Дубль адреса витрины: ${path}`,
+      all.map(({ page }) => page.path),
+      (path) => `Дубль адреса страницы: ${path}`,
     ),
   );
-  landings.forEach((landing, i) => {
-    if (taken.has(landing.path)) {
-      errors.push(
-        `landings.${String(i)}: адрес ${landing.path} занят разделом или служебной страницей`,
-      );
+  for (const { page, at } of all) {
+    if (taken.has(page.path)) {
+      errors.push(`${at}: адрес ${page.path} занят разделом или страницей-кодом`);
     }
-    errors.push(...checkBlocks(landing.blocks, `landings.${String(i)}`, ids, paths));
-  });
-  return errors;
-};
-
-/** Главная, служебные страницы, аналитика: товары и ссылки существуют, все четыре служебные страницы на месте. */
-const checkSitePages = (content: ContentInput): string[] => {
-  const ids = new Set(content.products.map((p) => p.id));
-  const paths = linkablePaths(content);
-  const errors = checkBlocks(content.home.blocks, 'home', ids, paths);
-  content.pages.forEach((page, i) => {
-    errors.push(...checkBlocks(page.blocks, `pages.${String(i)}`, ids, paths));
-  });
-  errors.push(
-    ...duplicates(
-      content.pages.map((p) => p.path),
-      (path) => `Дубль адреса служебной страницы: ${path}`,
-    ),
-  );
+    if (page.path.startsWith('/_') && page.noindex !== true) {
+      errors.push(`${at}: адрес на «/_» — только с noindex: true`);
+    }
+    errors.push(...checkBlocks(page.blocks, at, ids, links, page.h1 !== undefined));
+  }
   for (const path of INFO_PATHS) {
     if (!content.pages.some((p) => p.path === path)) errors.push(`pages: нет страницы «${path}»`);
   }
+  return errors;
+};
+
+/** Меню и подвал (site.json → nav): ссылки и якоря существуют, закрытых страниц нет, служебные — в подвале. */
+const checkNav = (content: ContentInput): string[] => {
+  const { header, footer } = content.site.nav;
+  const links = linksOf(content);
+  const closed = new Set(
+    [...content.landings, ...content.pages].filter((p) => p.noindex === true).map((p) => p.path),
+  );
+  const errors: string[] = [];
+  const check = (link: NavLink, at: string) => {
+    const { path } = splitLink(link.path);
+    const problem = linkProblem(link.path, links);
+    if (problem) errors.push(`${at}: ${problem}`);
+    else if (closed.has(path)) {
+      errors.push(`${at}: «${path}» закрыта от поиска — в меню и подвале её быть не должно`);
+    }
+  };
+  header.forEach((link, i) => {
+    check(link, `site.nav.header.${String(i)}`);
+  });
+  footer.forEach((group, i) => {
+    group.links.forEach((link, j) => {
+      check(link, `site.nav.footer.${String(i)}.links.${String(j)}`);
+    });
+  });
+  const inFooter = new Set(footer.flatMap((g) => g.links.map((l) => l.path)));
+  for (const path of INFO_PATHS) {
+    if (!inFooter.has(path)) {
+      errors.push(`site.nav.footer: нет ссылки на «${path}» — служебные страницы обязательны`);
+    }
+  }
+  return errors;
+};
+
+/** Главная и аналитика: товары и ссылки главной существуют, номера счётчиков заполнены. */
+const checkHomeAndAnalytics = (content: ContentInput): string[] => {
+  const ids = new Set(content.products.map((p) => p.id));
+  const errors = checkBlocks(content.home.blocks, 'home', ids, linksOf(content), false);
   const { enabled, counterId } = content.analytics.metrika;
   if (enabled && counterId === 0)
     errors.push('analytics.metrika: включена, но нет номера счётчика');
@@ -239,11 +311,11 @@ const checkSitePages = (content: ContentInput): string[] => {
   return errors;
 };
 
-/** Подборки: адреса уникальны и не заняты витриной или служебной страницей (раздел занять можно — это его страница). */
-const checkCollections = ({ collections, landings, site }: ContentInput): string[] => {
+/** Подборки: адреса уникальны и не заняты страницей из блоков или страницей-кодом (раздел занять можно — это его страница). */
+const checkCollections = ({ collections, landings, pages, site }: ContentInput): string[] => {
   const errors: string[] = [];
   const paths = new Set(collections.map((c) => c.path));
-  const taken = new Set([...RESERVED_PATHS, ...landings.map((l) => l.path)]);
+  const taken = new Set([...RESERVED_PATHS, ...[...landings, ...pages].map((p) => p.path)]);
   const sections = new Set(site.sections.map((s) => s.id));
   errors.push(
     ...duplicates(
@@ -253,7 +325,8 @@ const checkCollections = ({ collections, landings, site }: ContentInput): string
   );
   collections.forEach((c, i) => {
     const at = `collections.${String(i)} (${c.path})`;
-    if (taken.has(c.path)) errors.push(`${at}: адрес занят витриной или служебной страницей`);
+    if (taken.has(c.path))
+      errors.push(`${at}: адрес занят страницей из блоков или страницей-кодом`);
     const nested = c.path.slice(1).includes('/');
     if (!nested && c.parent !== undefined) {
       errors.push(`${at}: у верхней подборки не бывает parent`);
@@ -385,9 +458,10 @@ export const validateContent = (content: ContentInput): string[] => {
   );
   products.forEach((p, i) => errors.push(...checkProduct(p, i, products, site)));
   errors.push(
-    ...checkLandings(content),
+    ...checkPages(content),
+    ...checkNav(content),
     ...checkCollections(content),
-    ...checkSitePages(content),
+    ...checkHomeAndAnalytics(content),
     ...checkQuiz(content),
   );
   errors.push(

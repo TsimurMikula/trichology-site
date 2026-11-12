@@ -16,6 +16,10 @@
   list-style: none;
 }
 
+.list.tiles {
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+}
+
 .item {
   padding: var(--space-4);
   border-radius: var(--radius-card);
@@ -77,4 +81,10 @@
   color: var(--honey);
   font-size: var(--fs-small);
   font-weight: 700;
+}
+
+.requisites {
+  color: var(--muted);
+  font-size: var(--fs-small);
+  white-space: pre-line;
 }

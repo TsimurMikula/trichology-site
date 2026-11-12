@@ -57,6 +57,9 @@ const productSchema = v.strictObject({
 
 export const productsSchema = v.array(productSchema);
 
+/** Ссылка на страницу сайта: адрес от корня, можно с якорем — «/#kak-zakazat». */
+const linkSchema = v.strictObject({ title: text, path: slashPath });
+
 export const siteSchema = v.strictObject({
   name: text,
   domain: v.pipe(
@@ -86,6 +89,16 @@ export const siteSchema = v.strictObject({
     phone: v.string(),
     hours: v.string(),
     requisites: v.string(),
+  }),
+  /**
+   * Меню в шапке и подвал: ссылки на страницы сайта («/tovary», «/#kak-zakazat»).
+   * validateContent проверяет, что страница и якорь есть; служебные страницы обязаны быть в подвале.
+   */
+  nav: v.strictObject({
+    header: v.array(linkSchema),
+    footer: v.array(
+      v.strictObject({ title: text, links: v.pipe(v.array(linkSchema), v.minLength(1)) }),
+    ),
   }),
 });
 
@@ -153,76 +166,103 @@ export const featuresSchema = v.strictObject({
 const items = <T extends v.GenericSchema>(item: T) => v.pipe(v.array(item), v.minLength(1));
 const blockTitle = v.optional(text);
 
+/** Тон блока: фон и цвета текста переопределяет обёртка в block-list (`data-tone`); блок о тонах не знает. */
+export const TONES = ['soft', 'dark'] as const;
+
+/** Поля любого блока: тон и якорь (`id` для ссылок «/#kak-zakazat», уникален на странице). */
+const blockBase = {
+  tone: v.optional(v.picklist(TONES)),
+  anchor: v.optional(id),
+};
+
 /**
- * Блоки витрин (landings.json, позже home.json). Строгие: лишнее поле или неизвестный вид роняют сборку.
+ * Блоки страниц (главная, landings.json, pages.json). Строгие: лишнее поле или неизвестный вид роняют сборку.
  * Новый вид блока — компонент в ui/blocks/ и схема здесь.
  */
 const blockSchema = v.variant('type', [
+  /** Первый экран с товаром; даёт странице h1 — только первым блоком. */
   v.strictObject({
     type: v.literal('hero'),
+    ...blockBase,
     headline: text,
     text: v.optional(text),
     productId: id,
   }),
-  v.strictObject({ type: v.literal('products'), title: blockTitle, productIds: items(id) }),
+  v.strictObject({
+    type: v.literal('products'),
+    ...blockBase,
+    title: blockTitle,
+    productIds: items(id),
+  }),
   v.strictObject({
     type: v.literal('steps'),
+    ...blockBase,
     title: blockTitle,
     items: items(titledText),
   }),
   v.strictObject({
     type: v.literal('timeline'),
+    ...blockBase,
     title: blockTitle,
     items: items(v.strictObject({ when: text, text })),
   }),
   v.strictObject({
     type: v.literal('why'),
+    ...blockBase,
     title: blockTitle,
     items: items(titledText),
   }),
   v.strictObject({
     type: v.literal('faq'),
+    ...blockBase,
     title: blockTitle,
     items: items(qa),
   }),
-  v.strictObject({ type: v.literal('text'), title: blockTitle, text }),
-  /** Ссылки на другие страницы сайта: так на подборки и витрины ведёт главная. */
+  v.strictObject({ type: v.literal('text'), ...blockBase, title: blockTitle, text }),
+  /** Ссылки на другие страницы сайта: списком или плитками. */
   v.strictObject({
     type: v.literal('links'),
+    ...blockBase,
     title: blockTitle,
-    items: items(v.strictObject({ title: text, path: slashPath })),
+    layout: v.optional(v.picklist(['list', 'tiles'])),
+    items: items(linkSchema),
   }),
+  /** Контакты магазина из site.json → contacts: Telegram, Viber, телефон, часы, реквизиты. */
+  v.strictObject({ type: v.literal('contacts'), ...blockBase, title: blockTitle }),
 ]);
 
-/** Посадочная под рекламу: адрес из одного слова, страница собирается из блоков. */
-const landingSchema = v.strictObject({
+/** Блоки, которые дают странице h1: только первым и только если у страницы нет поля h1. */
+export const H1_BLOCKS: readonly Block['type'][] = ['hero'];
+
+/**
+ * Страница из блоков — витрина под рекламу (landings.json) или служебная (pages.json): схема одна.
+ * Адрес — один уровень; «/_…» — только закрытые от поиска (/_bloki). h1 — поле или первый блок hero.
+ */
+const pageSchema = v.strictObject({
   path: v.pipe(
     text,
-    v.regex(/^\/[a-z0-9]+(?:-[a-z0-9]+)*$/, 'адрес вида /boroda: латиница, один уровень'),
+    v.regex(/^\/_?[a-z0-9]+(?:-[a-z0-9]+)*$/, 'адрес вида /boroda: латиница, один уровень'),
   ),
+  /** Заголовок страницы с крошками; нет — h1 даёт первый блок hero. */
+  h1: v.optional(text),
   seo,
+  /** Закрыта от поиска: не в sitemap, в HTML — noindex. */
+  noindex: v.optional(v.boolean()),
   blocks: v.pipe(v.array(blockSchema), v.minLength(1)),
 });
 
-export const landingsSchema = v.array(landingSchema);
+export const pagesSchema = v.array(pageSchema);
+/** Витрины под рекламу — те же страницы; файл отдельный, чтобы другу было проще. */
+export const landingsSchema = pagesSchema;
 
-/** Главная: блоки те же, что у витрины. */
+/** Главная: блоки те же, что у страниц; своя схема — JSON-LD Organization и `kol`. */
 export const homeSchema = v.strictObject({
   seo,
   blocks: v.pipe(v.array(blockSchema), v.minLength(1)),
 });
 
-/** Адреса служебных страниц — все четыре обязательны (на них ведёт подвал и строка согласия). */
+/** Служебные страницы — обязательны в pages.json и в подвале (на них ведёт строка согласия). */
 export const INFO_PATHS = ['/dostavka-oplata', '/vozvrat', '/politika', '/kontakty'] as const;
-
-const infoPageSchema = v.strictObject({
-  path: v.picklist(INFO_PATHS),
-  h1: text,
-  seo,
-  blocks: v.pipe(v.array(blockSchema), v.minLength(1)),
-});
-
-export const pagesSchema = v.array(infoPageSchema);
 
 /** Сервисы аналитики: вкл / выкл без кода. Номер счётчика — из кабинета Метрики. */
 export const analyticsSchema = v.strictObject({
@@ -329,9 +369,9 @@ export type Messages = v.InferOutput<typeof messagesSchema>;
 export type Features = v.InferOutput<typeof featuresSchema>;
 export type Block = v.InferOutput<typeof blockSchema>;
 export type Collection = v.InferOutput<typeof collectionSchema>;
-export type Landing = v.InferOutput<typeof landingSchema>;
+export type Page = v.InferOutput<typeof pageSchema>;
+export type NavLink = v.InferOutput<typeof linkSchema>;
 export type Home = v.InferOutput<typeof homeSchema>;
-export type InfoPage = v.InferOutput<typeof infoPageSchema>;
 export type AnalyticsConfig = v.InferOutput<typeof analyticsSchema>;
 /** Блок одного вида: `BlockOf<'faq'>`. */
 export type BlockOf<T extends Block['type']> = Extract<Block, { type: T }>;

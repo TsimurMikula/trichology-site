@@ -14,6 +14,18 @@ const valid = (): ContentInput => ({
     },
     turnstileSiteKey: '1x00000000000000000000AA',
     contacts: { telegram: 'shop_example', viber: '', phone: '', hours: '', requisites: '' },
+    nav: {
+      header: [{ title: 'Товары', path: '/tovary' }],
+      footer: [
+        {
+          title: 'Покупателям',
+          links: ['/dostavka-oplata', '/vozvrat', '/politika', '/kontakty'].map((path) => ({
+            title: 'Страница',
+            path,
+          })),
+        },
+      ],
+    },
   },
   delivery: {
     carrier: 'Белпочта',
@@ -431,7 +443,7 @@ describe('validateContent — витрины (задача 04)', () => {
   it('дубль адреса витрины', () => {
     const c = valid();
     c.landings.push({ ...landing(c) });
-    expect(validateContent(c)).toContain('Дубль адреса витрины: /boroda');
+    expect(validateContent(c)).toContain('Дубль адреса страницы: /boroda');
   });
 
   it('адрес витрины не должен совпадать с разделом, служебной страницей и товарами', () => {
@@ -575,10 +587,10 @@ describe('validateContent: главная, служебные страницы, 
   it('служебные страницы: дубль и чужой адрес не проходят', () => {
     const c = valid();
     c.pages.push({ ...c.pages[0]! });
-    expect(errorsOf(c)).toContain('Дубль адреса служебной страницы');
+    expect(errorsOf(c)).toContain('Дубль адреса страницы: /dostavka-oplata');
     const d = valid();
-    d.pages[0] = { ...d.pages[0]!, path: '/chto-to' as '/vozvrat' };
-    expect(validateContent(d).length).toBeGreaterThan(0);
+    d.pages[0] = { ...d.pages[0]!, path: '/chto-to' };
+    expect(validateContent(d).join(' | ')).toContain('pages: нет страницы «/dostavka-oplata»');
   });
 
   it('Метрика включена без номера счётчика → ошибка; с номером — нет', () => {
@@ -688,5 +700,135 @@ describe('validateContent — подбор (задача 06)', () => {
 
   it('id вопроса и варианта — только латиница и цифры (знаки заняты в ?o=)', () => {
     expect(errorsOf((c) => (c.quiz.questions[1]!.id = 'po-l'))).toContain('quiz');
+  });
+});
+
+describe('validateContent — страницы из блоков (задача 15)', () => {
+  const all = (c: ContentInput) => validateContent(c).join('\n');
+  const boroda = (c: ContentInput) => c.landings[0]!;
+  const raw = (block: unknown) => block as Record<string, unknown>;
+
+  it('тон и якорь — у любого блока; неизвестный тон — ошибка', () => {
+    const c = valid();
+    raw(boroda(c).blocks[2])['tone'] = 'soft';
+    raw(boroda(c).blocks[3])['tone'] = 'dark';
+    raw(boroda(c).blocks[5])['anchor'] = 'voprosy';
+    expect(validateContent(c)).toEqual([]);
+    raw(boroda(c).blocks[2])['tone'] = 'pink';
+    expect(all(c)).toContain('landings.0.blocks.2.tone');
+  });
+
+  it('якорь: латиница и дефисы, на странице не повторяется (на разных страницах — можно)', () => {
+    const c = valid();
+    raw(boroda(c).blocks[1])['anchor'] = 'kak-zakazat';
+    raw(c.home.blocks[1])['anchor'] = 'kak-zakazat';
+    expect(validateContent(c)).toEqual([]);
+    raw(boroda(c).blocks[2])['anchor'] = 'kak-zakazat';
+    expect(all(c)).toContain('landings.0: якорь «kak-zakazat» повторяется');
+    raw(boroda(c).blocks[2])['anchor'] = 'Kak zakazat';
+    expect(all(c)).toContain('landings.0.blocks.2.anchor');
+  });
+
+  it('layout — только у links: список или плитки', () => {
+    const c = valid();
+    raw(c.home.blocks[1])['layout'] = 'tiles';
+    expect(validateContent(c)).toEqual([]);
+    raw(c.home.blocks[1])['layout'] = 'grid';
+    expect(all(c)).toContain('home.blocks.1.layout');
+    const d = valid();
+    raw(boroda(d).blocks[2])['layout'] = 'list';
+    expect(all(d)).toContain('landings.0.blocks.2');
+  });
+
+  it('блок contacts — без полей (контакты из site.json)', () => {
+    const c = valid();
+    c.pages[3]!.blocks.push({ type: 'contacts' });
+    expect(validateContent(c)).toEqual([]);
+  });
+
+  it('h1 — один источник: поле h1 или первый блок hero', () => {
+    const twoH1 = valid();
+    twoH1.pages[0]!.blocks.unshift({ type: 'hero', headline: 'Ещё', productId: 'lotion-x-100' });
+    expect(all(twoH1)).toContain('pages.0: два источника h1');
+
+    const noH1 = valid();
+    boroda(noH1).blocks.shift();
+    expect(all(noH1)).toContain('landings.0: нет h1');
+
+    const notFirst = valid();
+    boroda(notFirst).blocks.push(boroda(notFirst).blocks[0]!);
+    expect(all(notFirst)).toContain('landings.0.blocks.7: hero — только первым блоком');
+
+    const home = valid();
+    home.home.blocks.reverse();
+    expect(all(home)).toContain('home.blocks.1: hero — только первым блоком');
+  });
+
+  it('витрины и служебные страницы — одна схема: у витрины может быть h1 и noindex', () => {
+    const c = valid();
+    boroda(c).blocks.shift();
+    boroda(c).h1 = 'Борода';
+    boroda(c).noindex = true;
+    expect(validateContent(c)).toEqual([]);
+  });
+
+  it('адрес страницы уникален в обоих файлах и не занят подборкой, разделом или служебным адресом', () => {
+    const twin = valid();
+    boroda(twin).path = '/kontakty';
+    expect(all(twin)).toContain('Дубль адреса страницы: /kontakty');
+    for (const path of ['/protiv-vypadeniya', '/podbor', '/tovary']) {
+      const c = valid();
+      c.pages.push({ ...c.pages[0]!, path });
+      expect(all(c), path).toContain(`адрес ${path} занят`);
+    }
+  });
+
+  it('адрес на «/_» — только у закрытой страницы (noindex)', () => {
+    const c = valid();
+    c.pages.push({ ...c.pages[0]!, path: '/_bloki' });
+    expect(all(c)).toContain('pages.4: адрес на «/_» — только с noindex');
+    c.pages[4]!.noindex = true;
+    expect(validateContent(c)).toEqual([]);
+  });
+
+  it('меню и подвал: ссылки на существующие страницы, товары и якоря', () => {
+    const c = valid();
+    raw(c.home.blocks[1])['anchor'] = 'kuda';
+    c.site.nav.header.push(
+      { title: 'Подбор', path: '/podbor' },
+      { title: 'Лосьон', path: '/tovar/losyon-x' },
+      { title: 'Куда', path: '/#kuda' },
+      { title: 'Борода', path: '/boroda' },
+    );
+    expect(validateContent(c)).toEqual([]);
+
+    c.site.nav.header.push({ title: 'Нет', path: '/nigde' });
+    c.site.nav.footer[0]!.links.push({ title: 'Якорь', path: '/#net-yakorya' });
+    const errors = all(c);
+    expect(errors).toContain('site.nav.header.5: нет страницы «/nigde»');
+    expect(errors).toContain('site.nav.footer.0.links.4: на странице «/» нет якоря «net-yakorya»');
+  });
+
+  it('якорь проверяется и в блоке links', () => {
+    const c = valid();
+    c.home.blocks.push({ type: 'links', items: [{ title: 'Куда', path: '/boroda#faq' }] });
+    expect(all(c)).toContain('home.blocks.2: на странице «/boroda» нет якоря «faq»');
+  });
+
+  it('подвал: все служебные страницы на месте; меню не ведёт на закрытую страницу', () => {
+    const c = valid();
+    c.site.nav.footer[0]!.links.pop();
+    expect(all(c)).toContain('site.nav.footer: нет ссылки на «/kontakty»');
+
+    const d = valid();
+    d.pages[1]!.noindex = true;
+    expect(all(d)).toContain('site.nav.footer.0.links.1: «/vozvrat» закрыта от поиска');
+  });
+
+  it('скрытый товар — не в меню', () => {
+    const c = valid();
+    c.products[0]!.visible = false;
+    c.site.nav.header.push({ title: 'Лосьон', path: '/tovar/losyon-x' });
+    expect(all(c)).toContain('site.nav.header.1: нет страницы «/tovar/losyon-x»');
   });
 });

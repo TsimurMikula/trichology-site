@@ -1,5 +1,0 @@
-/* Верстка блоков — в самих блоках; поля страницы — общий main в styles.css */
-app-hero-block {
-  display: block;
-  margin-top: 0;
-}

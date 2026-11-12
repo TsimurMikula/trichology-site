@@ -57,3 +57,32 @@ test('с главной есть ссылки на подборки и витр�
     await expect(page.locator(`main a[href="${href}"]`)).toHaveCount(1);
   }
 });
+
+test('/_bloki: все виды блоков, закрыта от поиска, якорь ведёт к блоку', async ({
+  page,
+  request,
+}) => {
+  const response = await page.goto('/_bloki');
+  expect(response?.status()).toBe(200);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  for (const type of [
+    'hero',
+    'products',
+    'steps',
+    'timeline',
+    'why',
+    'text',
+    'links',
+    'faq',
+    'contacts',
+  ]) {
+    await expect(page.locator(`app-${type}-block`).first(), type).toBeAttached();
+  }
+  await expect(page.locator('section.block[data-tone="soft"]')).toHaveCount(1);
+  await page.getByRole('link', { name: 'К вопросам ниже' }).click();
+  await expect(page).toHaveURL(/\/_bloki#voprosy$/);
+  await expect(page.locator('#voprosy')).toBeInViewport();
+
+  expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /_');
+  expect(await (await request.get('/sitemap.xml')).text()).not.toContain('_bloki');
+});

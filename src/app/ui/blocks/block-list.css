@@ -1,0 +1,14 @@
+/* Тон: фон и отступы на обёртке; цвета тёмного тона — роли из tokens.css (задача 15, п. 3) */
+.block[data-tone] {
+  margin-top: var(--space-6);
+  padding: var(--space-5);
+  border-radius: var(--radius-card);
+}
+
+.block[data-tone] > * {
+  margin-top: 0;
+}
+
+.block[data-tone='soft'] {
+  background: var(--soft);
+}

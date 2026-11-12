@@ -15,7 +15,6 @@ import { BlockList } from '../../ui/blocks/block-list';
   template: `<main class="page">
     <app-block-list [blocks]="blocks" entry="/" [kol]="kol()" />
   </main>`,
-  styleUrl: '../landing/landing.css',
 })
 export class Home {
   protected readonly blocks = home.blocks;

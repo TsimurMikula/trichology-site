@@ -4,7 +4,7 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 import {
   provideClientHydration,
   withNoHttpTransferCache,
@@ -16,7 +16,12 @@ import { Attribution } from './core/attribution';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes, withComponentInputBinding()),
+    // anchorScrolling — ссылки с якорем из меню и блоков («/#kak-zakazat») прокручивают к блоку
+    provideRouter(
+      routes,
+      withComponentInputBinding(),
+      withInMemoryScrolling({ anchorScrolling: 'enabled' }),
+    ),
     // Источник заказа (utm, метки, промокод) читаем до первого показа: страница заказа очищает адрес
     provideAppInitializer(() => {
       inject(Attribution).capture();

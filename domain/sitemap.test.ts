@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { robotsTxt, sitemapXml, sitePages } from './sitemap';
-import type { Collection, Landing, Product } from './schema';
+import type { Collection, Page, Product } from './schema';
 
 const product = (id: string, visible = true) => ({ id, slug: `${id}-slug`, visible }) as Product;
 const collection = (path: string, section: string, text?: string) =>
   ({ path, filter: { section: [section] }, text }) as Collection;
-const landing = (path: string) => ({ path }) as Landing;
+const page = (path: string, noindex?: boolean) => ({ path, noindex }) as Page;
 
 const content = {
   products: [
@@ -18,13 +18,13 @@ const content = {
     collection('/one/draft', 'one'), // без текста
     collection('/two', 'two', 'Текст'), // нет видимых товаров
   ],
-  landings: [landing('/ad')],
+  pages: [page('/ad')],
 };
 
 const byPath = (path: string) => sitePages(content).find((p) => p.path === path);
 
 describe('sitePages', () => {
-  it('перечисляет главную, каталог, подбор, подборки, витрины и все товары — включая скрытые', () => {
+  it('перечисляет главную, каталог, подбор, подборки, страницы из блоков и все товары — включая скрытые', () => {
     expect(sitePages(content).map((p) => [p.path, p.kind])).toEqual([
       ['/', 'home'],
       ['/tovary', 'catalog'],
@@ -32,7 +32,7 @@ describe('sitePages', () => {
       ['/one', 'collection'],
       ['/one/draft', 'collection'],
       ['/two', 'collection'],
-      ['/ad', 'landing'],
+      ['/ad', 'page'],
       ['/tovar/a-slug', 'product'],
       ['/tovar/b-slug', 'product'],
       ['/tovar/hidden-slug', 'product'],
@@ -94,13 +94,24 @@ describe('robotsTxt', () => {
   });
 });
 
-describe('sitePages: служебные страницы', () => {
-  it('служебные страницы идут в поиск и добавляются после каталога', () => {
-    const pages = sitePages({ ...content, infoPaths: ['/dostavka-oplata', '/kontakty'] });
-    expect(pages.filter((p) => p.kind === 'info').map((p) => [p.path, p.indexable])).toEqual([
+describe('sitePages: страницы из блоков', () => {
+  it('страница с noindex собирается (есть в списке для check-dist), но не в sitemap', () => {
+    const pages = sitePages({
+      ...content,
+      pages: [page('/dostavka-oplata'), page('/_bloki', true)],
+    });
+    expect(pages.filter((p) => p.kind === 'page').map((p) => [p.path, p.indexable])).toEqual([
       ['/dostavka-oplata', true],
-      ['/kontakty', true],
+      ['/_bloki', false],
     ]);
-    expect(pages.slice(0, 4).map((p) => p.path)).toContain('/kontakty');
+    expect(sitemapXml({ domain: 'https://example.by' }, pages, '2026-11-13')).not.toContain(
+      '_bloki',
+    );
+  });
+});
+
+describe('robotsTxt: служебные адреса', () => {
+  it('закрывает адреса на «/_» (/_bloki — все блоки на одной странице)', () => {
+    expect(robotsTxt({ domain: 'https://example.by' }).split('\n')).toContain('Disallow: /_');
   });
 });

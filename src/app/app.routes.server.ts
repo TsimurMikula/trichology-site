@@ -1,6 +1,6 @@
 import { RenderMode, type ServerRoute } from '@angular/ssr';
 import { collections } from './core/collections-data';
-import { landings } from './core/landings-data';
+import { pages } from './core/pages-data';
 import { products } from './core/products-data';
 
 export const serverRoutes: ServerRoute[] = [
@@ -25,12 +25,12 @@ export const serverRoutes: ServerRoute[] = [
       ),
   },
   {
-    // Каждая витрина и подборка первого уровня — своя готовая страница (адрес из одного слова)
+    // Каждая страница из блоков и подборка первого уровня — своя готовая страница (адрес из одного слова)
     path: ':slug',
     renderMode: RenderMode.Prerender,
     getPrerenderParams: () =>
       Promise.resolve(
-        [...landings, ...collections.filter((c) => c.parent === undefined)].map((page) => ({
+        [...pages, ...collections.filter((c) => c.parent === undefined)].map((page) => ({
           slug: page.path.slice(1),
         })),
       ),

@@ -12,14 +12,14 @@ const productExists: CanMatchFn = async (_route, segments) => {
   return slug !== undefined && products.some((p) => p.slug === slug);
 };
 
-/** Данные адресов-страниц грузим вместе: витрина проверяется после подборки, второй запрос не нужен. */
+/** Данные адресов-страниц грузим вместе: страница из блоков проверяется после подборки, второй запрос не нужен. */
 const loadPageData = () =>
-  Promise.all([import('./core/landings-data'), import('./core/collections-data')]);
+  Promise.all([import('./core/pages-data'), import('./core/collections-data')]);
 
-/** Адрес /<slug> — витрина, только если она есть в `landings.json`; иначе — 404. */
-const landingExists: CanMatchFn = async (_route, segments) => {
-  const [{ landings }] = await loadPageData();
-  return landings.some((l) => l.path === `/${segments[0]?.path ?? ''}`);
+/** Адрес /<slug> — страница из блоков, только если она есть в `landings.json` или `pages.json`; иначе — 404. */
+const pageExists: CanMatchFn = async (_route, segments) => {
+  const [{ pages }] = await loadPageData();
+  return pages.some((p) => p.path === `/${segments[0]?.path ?? ''}`);
 };
 
 /** Адрес /<часть> или /<часть>/<часть> — подборка, только если она есть в `collections.json`; иначе — дальше по маршрутам. */
@@ -28,7 +28,6 @@ const collectionExists: CanMatchFn = async (_route, segments) => {
   const path = `/${segments.map((s) => s.path).join('/')}`;
   return collections.some((c) => c.path === path);
 };
-const loadInfo = () => import('./pages/info/info').then((m) => m.Info);
 const loadCollection = () => import('./pages/collection/collection').then((m) => m.CollectionPage);
 
 export const routes: Routes = [
@@ -58,19 +57,15 @@ export const routes: Routes = [
     path: 'tovary',
     loadComponent: () => import('./pages/catalog/catalog').then((m) => m.CatalogPage),
   },
-  // Служебные страницы (адреса — в RESERVED_PATHS): один компонент, адрес — в данных маршрута
-  { path: 'dostavka-oplata', data: { path: '/dostavka-oplata' }, loadComponent: loadInfo },
-  { path: 'vozvrat', data: { path: '/vozvrat' }, loadComponent: loadInfo },
-  { path: 'politika', data: { path: '/politika' }, loadComponent: loadInfo },
-  { path: 'kontakty', data: { path: '/kontakty' }, loadComponent: loadInfo },
   { path: '404', title: notFoundTitle, loadComponent: loadNotFound },
-  // Новые страницы — выше этой строки. Подборки и витрины (collections.json, landings.json) — без правки кода.
+  // Новые страницы-код — выше этой строки (и в RESERVED_PATHS). Подборки и страницы из блоков
+  // (collections.json, landings.json, pages.json) — без правки кода: сначала подборка, потом страница.
   { path: ':slug/:sub', canMatch: [collectionExists], loadComponent: loadCollection },
   { path: ':slug', canMatch: [collectionExists], loadComponent: loadCollection },
   {
     path: ':slug',
-    canMatch: [landingExists],
-    loadComponent: () => import('./pages/landing/landing').then((m) => m.Landing),
+    canMatch: [pageExists],
+    loadComponent: () => import('./pages/page/page').then((m) => m.Page),
   },
   { path: '**', title: notFoundTitle, loadComponent: loadNotFound },
 ];

@@ -38,16 +38,17 @@ site/
   domain/                  ← чистый TS: без Angular, Cloudflare, DOM; только относительные импорты
     schema.ts   схемы Valibot (каждая задача добавляет схему своего файла); типы — из схем
     content.ts  validateContent() — ссылки между файлами и правила, которые схема не проверит
-    pricing.ts  delivery.ts  text.ts  entry.ts  collection.ts  quiz.ts  promo.ts  order.ts
+    pricing.ts  delivery.ts  text.ts  entry.ts  links.ts  collection.ts  quiz.ts  promo.ts  order.ts
     *.test.ts
   src/                     ← Angular 22 (без zone.js — по умолчанию)
     styles/tokens.css
     app/
       core/   content, draft, attribution, analytics, seo, errors
       ui/     button, pack-switch, price-line, field, product-row, sticky-bar
-      ui/blocks/  hero, products, steps, timeline, why, consultant, faq, text  (+ reviews — после запуска)
-      pages/  home, catalog, collection, product, landing, quiz, order, thanks,
-              delivery, returns, privacy, contacts, not-found  (+ review — после запуска)
+      ui/blocks/  block-list (обёртка: тон, якорь), hero, products, steps, timeline, why, faq, text,
+                  links, contacts  (+ reviews — после запуска)
+      pages/  home, catalog, collection, product, page (все страницы из блоков), quiz, order, thanks,
+              not-found  (+ review — после запуска)
   worker/
     src/order.ts      handleOrder(request, deps) → Response
     src/telegram.ts   handleTelegramUpdate(request, deps) → Response
@@ -76,15 +77,17 @@ site/
 | `/` | Главная — витрина из `home.json` | 08 |
 | `/tovar/<slug>` | Карточка; собираются **все** товары, включая скрытые | 02 |
 | `/zakaz`, `/spasibo?n=…` | Оформление; «Заказ принят» (сумма — из sessionStorage, при обновлении — номер и Telegram) | 03 |
-| `/minoksidil`, `/boroda`, новые | Посадочные — витрины из `landings.json`; явные маршруты, не общий `/:slug` | 04 |
+| `/minoksidil`, `/boroda`, новые | Посадочные — страницы из блоков, `landings.json` | 04, 15 |
 | `/tovary` | Все товары и цены; фильтры — обычные ссылки на подборки | 05 |
 | `/protiv-vypadeniya`, `/protiv-vypadeniya/syvorotki`, `/…/losony`, `/…/ampuly`, `/…/shampuni`, `/dlya-rosta`, `/uhod`, `/nabory`, новые | Подборки из `collections.json` | 05 |
 | `/podbor` | Подбор; `?cel=` — первый ответ выбран; `?o=` — ответы в адресе → рекомендация | 06 |
-| `/dostavka-oplata`, `/vozvrat`, `/politika`, `/kontakty` | Тексты; числа подставляются из настроек; на контактах — телефон РБ и реквизиты ИП (нужно для региона в Яндексе) | 08 |
+| `/dostavka-oplata`, `/vozvrat`, `/politika`, `/kontakty`, новые | Служебные и прочие страницы из блоков, `pages.json`; числа подставляются из настроек; контакты — блок `contacts` (телефон РБ и реквизиты ИП нужны для региона в Яндексе) | 08, 15 |
+| `/_bloki` | Все виды блоков на одной странице — проверка вида; `noindex`, `Disallow: /_` в robots.txt, не в sitemap и меню | 15 |
 | `/otzyv` | Форма отзыва | 11 (после запуска) |
 | `/brend/<slug>` | Подборки по брендам — когда известен прайс | 14 (после запуска) |
 | `/stati/<slug>` | Статьи — v2 | — |
 | остальное | 404 (настоящий код) со ссылками на подбор и товары | 01 |
+**Общий `/:slug`** (задача 15): страницы-код (`/zakaz`, `/podbor`, …) — явными маршрутами выше; дальше `:slug/:sub` и `:slug` — сначала подборка (`collectionExists`), потом страница из блоков (`pageExists`), иначе 404. Новый адрес-код — и в `RESERVED_PATHS` (`domain/content.ts`), чтобы данные его не заняли.
 **Страницы не исчезают:** скрытый товар и подборка, где мало товаров, отвечают «Сейчас нет» + похожие — так не ломается старая реклама. Адреса без `/` на конце; `slug` и пути не меняем никогда. Что индексировать — §8.
 
 ## 8а. Скорость
@@ -114,18 +117,21 @@ site/
 
 ## 8в. Устойчивость к изменениям
 **Одно изменение — одно место.** Модули связаны только через типы `domain` и интерфейсы швов: страница не знает, откуда данные; сервер не знает, какой мессенджер; подбор не знает цен.
-**Витрины (главная, посадочные) — из блоков.** Виды на старте: `hero`, `products`, `steps`, `timeline`, `why`, `consultant`, `faq`, `text`; `reviews` — когда будут живые отзывы. Новый вид — только когда понадобился. Правила (так делают темы Shopify и headless-CMS, но без их размаха): у блока строгая схема и минимум настроек, блоки не вкладываются, неизвестный блок роняет сборку. **Подборки — один шаблон** (для SEO однородность важнее гибкости). Карточка, подбор, заказ — код.
+**Страницы из блоков (ADR 0006).** Главная (`home.json`), посадочные (`landings.json`), служебные и прочие (`pages.json`) собираются из блоков; посадочные и служебные — одна схема `{path, h1?, seo, noindex?, blocks}` и один компонент `Page`. Виды: `hero`, `products`, `steps`, `timeline`, `why`, `faq`, `text`, `links`, `contacts`; `reviews` — когда будут живые отзывы. Новый вид — только когда понадобился. Правила (так делают темы Shopify и headless-CMS, но без их размаха): у блока строгая схема и минимум настроек, блоки не вкладываются, неизвестный блок роняет сборку. Общие поля любого блока — `tone` (`soft` / `dark`: обёртка в `block-list` переопределяет цвета, блок о тонах не знает) и `anchor` (уникален на странице); `layout` — только у `links` (`list` / `tiles`). h1 — ровно один: поле `h1` (крошки + BreadcrumbList) или первый блок `hero` (Product JSON-LD, `?kol=`). `noindex` → не в sitemap, в HTML — noindex (сверяет `check-dist`); адрес `/_…` — только с `noindex`. Все виды разом — `/_bloki`. **Меню и подвал** — `site.json → nav`: `validateContent` проверяет страницы и якоря ссылок, запрещает закрытые страницы и требует служебные в подвале. **Подборки — один шаблон** (для SEO однородность важнее гибкости). Карточка, подбор, заказ — код.
 | Захотели | Где правим | Код? |
 |---|---|---|
 | Товар: добавить, скрыть, цена, фасовка, подарок | `products.json` | нет |
 | Страница под запрос | `collections.json` | нет |
 | Страница под рекламу; переставить или убрать блок на главной | `landings.json`, `home.json` | нет |
+| Новая страница («О магазине»), тон или якорь блока | `pages.json` | нет |
+| Пункт меню или подвала | `site.json → nav` (сборка проверит ссылку) | нет |
 | Вопрос, вариант, правило подбора | `quiz.json` (сборка проверит ссылки, тест — безопасность) | нет |
 | Промокод, доставка, тексты, контакты, функции, пиксели | `promos`, `delivery`, `site`, `messages`, `features`, `analytics` | нет |
 | Цвета, шрифт, скругления | `tokens.css` | нет |
 | Новый вид блока | компонент в `ui/blocks/` + схема | да, одно место |
 | Новое поле заказа | схема в `domain` → поле формы → строка сообщения | да, цепочка из 3 мест, тест подскажет |
 | Оплата bePaid (v3), CRM, почта вместо Telegram, другая база или хостинг | новый адаптер / модуль у шва | да, новый модуль |
+**Задел для статей (v2, отдельная задача; сейчас кода нет).** Статья — запись в JSON той же схемы страницы + 2 новых блока. Понадобится: блок `image` (`src`, `alt`, форма кадра — через `imageJobs`) и `text` с абзацами массивом (без `innerHTML`); дата статьи и её `lastmod` в sitemap (сейчас у всех — дата сборки, `scripts/sitemap.ts`); `articleJsonLd` в `domain/jsonld.ts` с экранированием `<`; маршрут `stati/:slug` выше `:slug/:sub` (`/stati` уже в `RESERVED_PATHS`); автор без «врач рекомендует» (D53); страницу `/stati` не собирать, пока статей < 2.
 **Чего нет:** перетаскивания мышкой и правки без пересборки (1–2 мин) — цена скорости, SEO и отсутствия CMS. Станет много правок в день — CMS подключается к тем же схемам.
 
 ## 10. Что легко упустить (учтено выше)

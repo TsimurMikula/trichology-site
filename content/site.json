@@ -28,5 +28,42 @@
     }
   },
   "turnstileSiteKey": "1x00000000000000000000AA",
-  "contacts": { "telegram": "gustota_by", "viber": "", "phone": "", "hours": "", "requisites": "" }
+  "contacts": {
+    "telegram": "gustota_by",
+    "viber": "",
+    "phone": "",
+    "hours": "",
+    "requisites": ""
+  },
+  "nav": {
+    "header": [
+      {
+        "title": "Товары",
+        "path": "/tovary"
+      }
+    ],
+    "footer": [
+      {
+        "title": "Покупателям",
+        "links": [
+          {
+            "title": "Доставка и оплата",
+            "path": "/dostavka-oplata"
+          },
+          {
+            "title": "Возврат",
+            "path": "/vozvrat"
+          },
+          {
+            "title": "Конфиденциальность",
+            "path": "/politika"
+          },
+          {
+            "title": "Контакты",
+            "path": "/kontakty"
+          }
+        ]
+      }
+    ]
+  }
 }
