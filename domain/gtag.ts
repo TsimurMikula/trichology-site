@@ -11,6 +11,8 @@ export interface GtagCall {
 export interface GtagConfig {
   /** Метка конверсии Google Ads «AW-123/abc»; пустая — только GA4. */
   conversion: string;
+  /** «https://gustota.by»: GA4 берёт метки из page_location, а не из page_path. */
+  origin?: string;
 }
 
 const EVENT_NAMES: Partial<Record<AnalyticsEvent, string>> = {
@@ -25,11 +27,15 @@ const EVENT_NAMES: Partial<Record<AnalyticsEvent, string>> = {
 export const gtagCalls = (
   event: AnalyticsEvent,
   data: AnalyticsData | undefined,
-  { conversion }: GtagConfig,
+  { conversion, origin }: GtagConfig,
 ): GtagCall[] => {
   if (event === 'page_view') {
     const path = data?.['path'];
-    return typeof path === 'string' ? [{ name: 'page_view', params: { page_path: path } }] : [];
+    if (typeof path !== 'string') return [];
+    const params: Record<string, string> = { page_path: path };
+    // Без своего page_location GA4 взял бы адрес из браузера — вместе с ответами подбора `o`
+    if (origin) params['page_location'] = `${origin}${path}`;
+    return [{ name: 'page_view', params }];
   }
   if (event === 'order_placed') {
     const value = data?.['value'];

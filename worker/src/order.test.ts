@@ -251,10 +251,16 @@ describe('handleOrder', () => {
     expect((await post(body())).status).toBe(503);
   });
 
-  it('Telegram недоступен, база записала → 201 (заказ не потерян)', async () => {
+  it('Telegram недоступен, база записала → 201 (заказ не потерян), заказ ждёт досылки', async () => {
     notifier.failing = true;
     expect((await post(body())).status).toBe(201);
     expect(storage.orders).toHaveLength(1);
+    expect(await storage.unnotified(new Date('2026-11-11T13:00:00Z'), 10)).toHaveLength(1);
+  });
+
+  it('сообщение ушло → заказ помечен отправленным, досылать нечего', async () => {
+    await post(body());
+    expect(await storage.unnotified(new Date('2026-11-11T13:00:00Z'), 10)).toEqual([]);
   });
 
   it('у телефона был отказ → пометка с числом отказов', async () => {

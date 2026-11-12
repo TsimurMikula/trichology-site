@@ -203,6 +203,16 @@ export async function handleOrder(request: Request, deps: OrderDeps): Promise<Re
       log({ event: 'notify_error', number });
     },
   );
+  if (saved.ok && notified.ok) {
+    // Не записали пометку — расписание дошлёт ещё раз с пометкой «с задержкой»
+    await attempt(
+      () => storage.markNotified(number, now),
+      undefined,
+      () => {
+        log({ event: 'storage_error', step: 'mark_notified', number });
+      },
+    );
+  }
   if (!saved.ok && !notified.ok) {
     log({ event: 'order_lost', number });
     return reply(503, { error: 'unavailable' });

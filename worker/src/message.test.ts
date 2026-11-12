@@ -138,6 +138,12 @@ describe('orderMessage — сообщение другу в Telegram', () => {
     expect(text).toContain('⚠ не сохранён в базе — запишите вручную');
   });
 
+  it('досланный заказ — пометка «пришёл с задержкой»', () => {
+    const { text } = orderMessage(order({ delayed: true }), { shop: 'Густота', messages });
+    expect(text).toContain('🟡 <b>Заказ');
+    expect(text).toContain('⚠ пришёл с задержкой — сайт не смог отправить сразу');
+  });
+
   it('ввод покупателя экранирован: разметка Telegram не срабатывает', () => {
     const { text } = orderMessage(
       order({

@@ -48,7 +48,7 @@
     <h2 class="group">Получатель</h2>
 
     <div class="field">
-      <label for="order-name">Фамилия и имя</label>
+      <label for="order-name">Имя и фамилия</label>
       <input
         id="order-name"
         name="name"
@@ -117,7 +117,9 @@
       @if (errors().index; as error) {
       <p class="error" role="alert">{{ error }}</p>
       }
-      <p class="hint" id="order-index-hint">Не знаете — уточним, когда позвоним</p>
+      <p class="hint" id="order-index-hint">
+        Если знаете — отправим быстрее. Не знаете — уточним, когда позвоним
+      </p>
     </div>
 
     @if (features.promo) {
@@ -202,7 +204,7 @@
       <p class="note">
         Не получилось отправить заказ. Отправьте его консультанту в Telegram — текст уже готов:
       </p>
-      <p class="ready-text">{{ p.text }}</p>
+      <p class="ready-text ym-hide-content">{{ p.text }}</p>
       <button type="button" class="button outline" (click)="copyAndOpenTelegram(p.text)">
         Отправить заказ в Telegram
       </button>

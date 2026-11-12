@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createTracker, type TrackAdapter } from './track';
+import { createTracker, pageUrl, type TrackAdapter } from './track';
 
 const adapter = () => {
   const handle = vi.fn<TrackAdapter['handle']>();
@@ -50,5 +50,25 @@ describe('createTracker', () => {
     expect(() => {
       createTracker([], () => true)('page_view');
     }).not.toThrow();
+  });
+});
+
+describe('pageUrl — адрес просмотра для аналитики', () => {
+  it('метки рекламы остаются: Метрика и Директ видят источник', () => {
+    expect(pageUrl('/minoksidil?utm_source=instagram&utm_campaign=start&yclid=123')).toBe(
+      '/minoksidil?utm_source=instagram&utm_campaign=start&yclid=123',
+    );
+  });
+
+  it('ответы подбора `o` (там бывает беременность) и якорь в аналитику не идут', () => {
+    expect(pageUrl('/podbor?cel=rost&o=abc123&utm_source=tiktok#itog')).toBe(
+      '/podbor?cel=rost&utm_source=tiktok',
+    );
+    expect(pageUrl('/podbor?o=abc123')).toBe('/podbor');
+  });
+
+  it('без параметров — путь как есть', () => {
+    expect(pageUrl('/tovary')).toBe('/tovary');
+    expect(pageUrl('/')).toBe('/');
   });
 });

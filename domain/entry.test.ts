@@ -77,6 +77,18 @@ describe('pickCookies', () => {
 
 describe('mergeEntry', () => {
   const NOW = Date.UTC(2026, 10, 11);
+
+  it('длинный путь страницы входа обрезается до 200 знаков — иначе сервер не примет заказ', () => {
+    const long = `/minoksidil/${'a'.repeat(300)}`;
+    const next = mergeEntry(null, parseEntryParams('?utm_source=vk'), { path: long, now: NOW });
+    expect(next?.entry).toHaveLength(200);
+    const old = mergeEntry({ marks: {}, promo: 'A1', entry: long, at: NOW }, parseEntryParams(''), {
+      path: '/',
+      now: NOW,
+    });
+    expect(old?.entry).toHaveLength(200);
+  });
+
   const stored: StoredEntry = {
     marks: { source: 'tiktok', campaign: 'old' },
     promo: 'OLD10',

@@ -12,6 +12,8 @@ export type QuizProduct = Pick<Product, 'id' | 'visible' | 'inStock' | 'excludeI
 export type Recommendation =
   | {
       kind: 'product';
+      /** id правила из quiz.json — уходит в заказ, друг видит «подбор rost-muzh». */
+      rule: string;
       productId: string;
       /** Фасовка, штук. */
       pack: number;
@@ -244,13 +246,14 @@ export const recommend = (
 ): Recommendation => {
   const a = prune(quiz, answers, features);
   const byId = (id: string) => products.find((p) => p.id === id);
-  for (const { when, result } of quiz.rules) {
+  for (const { id, when, result } of quiz.rules) {
     if (!matches(when, a)) continue;
     if (result.kind === 'advice') return { kind: 'advice', title: result.title, text: result.text };
     const product = result.productIds.map(byId).find((p) => usable(p, a));
     if (!product) continue;
     return {
       kind: 'product',
+      rule: id,
       productId: product.id,
       pack:
         result.pack !== undefined && product.packs.some((k) => k.units === result.pack)

@@ -23,6 +23,22 @@ export const safeParams = (data?: AnalyticsData): Record<string, string | number
   return params;
 };
 
+/** Параметры адреса, которые в аналитику не отдаём: `o` — ответы подбора (бывает беременность). */
+const PRIVATE_PARAMS = new Set(['o']);
+
+/**
+ * Адрес просмотра для аналитики: путь и параметры (utm, yclid — источник рекламы),
+ * без ответов подбора и якоря. Параметры не перекодируем — как пришли.
+ */
+export const pageUrl = (url: string): string => {
+  const [beforeHash = ''] = url.split('#');
+  const [path = '/', query = ''] = beforeHash.split('?');
+  const kept = query
+    .split('&')
+    .filter((pair) => pair !== '' && !PRIVATE_PARAMS.has(pair.split('=')[0] ?? ''));
+  return kept.length > 0 ? `${path}?${kept.join('&')}` : path;
+};
+
 export interface TrackAdapter {
   name: string;
   handle: (event: AnalyticsEvent, data?: AnalyticsData) => void;

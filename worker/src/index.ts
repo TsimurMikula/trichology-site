@@ -11,6 +11,7 @@ import { TurnstileCaptcha } from './adapters/turnstile';
 import { SECURITY_HEADERS } from './headers';
 import { handleOrder, type OrderDeps } from './order';
 import type { Notifier } from './ports';
+import { health, resendUnnotified, type ResendDeps } from './resend';
 import { handleTelegramUpdate, type TelegramDeps } from './telegram';
 
 export interface Env {
@@ -79,6 +80,13 @@ const telegramDeps = (env: Env): TelegramDeps => ({
   log,
 });
 
+const resendDeps = (env: Env): ResendDeps => ({
+  storage: new D1Storage(env.DB),
+  notifier: notifierOf(env),
+  now: () => new Date(),
+  log,
+});
+
 const orderDeps = (env: Env): OrderDeps => ({
   storage: new D1Storage(env.DB),
   notifier: notifierOf(env),
@@ -101,9 +109,7 @@ function withHeaders(response: Response, env: Env): Response {
 
 async function route(request: Request, env: Env): Promise<Response> {
   const { pathname } = new URL(request.url);
-  if (pathname === '/api/health') {
-    return Response.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
-  }
+  if (pathname === '/api/health') return health(resendDeps(env));
   if (pathname === '/api/order') return handleOrder(request, orderDeps(env));
   if (pathname === '/api/telegram') return handleTelegramUpdate(request, telegramDeps(env));
   if (pathname === '/api' || pathname.startsWith('/api/')) {
@@ -115,5 +121,9 @@ async function route(request: Request, env: Env): Promise<Response> {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     return withHeaders(await route(request, env), env);
+  },
+  // Расписание из wrangler.jsonc → triggers: досылка заказов, не дошедших до чата
+  async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
+    await resendUnnotified(resendDeps(env));
   },
 } satisfies ExportedHandler<Env>;

@@ -8,7 +8,7 @@ import type { Delivery } from '../../../domain/schema';
  */
 export const deliveryWhen = (
   delivery: Delivery,
-  { before = 'за ', after = '' }: { before?: string; after?: string } = {},
+  { before = 'за ', after = 'примерно ' }: { before?: string; after?: string } = {},
 ): Signal<string> => {
   const when = signal(`${before}${deliveryDays(delivery)}`);
   afterNextRender(() => {

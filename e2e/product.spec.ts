@@ -16,7 +16,7 @@ test.describe('карточка товара', () => {
     await expect(page.getByText('Мерная пипетка и памятка по применению')).toBeVisible();
     await expect(page.getByText('Оплата на почте при получении. Доставка 5 BYN.')).toBeVisible();
     // после показа вместо «за 2–4 дня» ставится дата
-    await expect(page.getByText(/В наличии, доставим \d/)).toBeVisible();
+    await expect(page.getByText(/В наличии, доставим примерно \d/)).toBeVisible();
     await expect(page.getByRole('radio', { name: /3 флакона/ })).toBeChecked();
   });
 

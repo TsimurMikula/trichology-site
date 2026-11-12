@@ -14,6 +14,24 @@ describe('gtagCalls', () => {
     expect(gtagCalls('page_view', undefined, config)).toEqual([]);
   });
 
+  it('page_view с метками: page_location из адреса страницы — GA4 берёт utm оттуда', () => {
+    expect(
+      gtagCalls(
+        'page_view',
+        { path: '/minoksidil?utm_source=instagram' },
+        { ...config, origin: 'https://gustota.by' },
+      ),
+    ).toEqual([
+      {
+        name: 'page_view',
+        params: {
+          page_path: '/minoksidil?utm_source=instagram',
+          page_location: 'https://gustota.by/minoksidil?utm_source=instagram',
+        },
+      },
+    ]);
+  });
+
   it('order_placed — покупка GA4 и конверсия Google Ads с суммой в BYN и номером заказа', () => {
     expect(gtagCalls('order_placed', { number: '1001', value: 59.5 }, config)).toEqual([
       {

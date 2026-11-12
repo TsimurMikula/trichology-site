@@ -6,6 +6,13 @@ describe('metrikaCall', () => {
     expect(metrikaCall('page_view', { path: '/tovary' })).toEqual({ kind: 'hit', url: '/tovary' });
   });
 
+  it('page_view с метками рекламы — адрес с метками', () => {
+    expect(metrikaCall('page_view', { path: '/minoksidil?utm_source=vk&yclid=1' })).toEqual({
+      kind: 'hit',
+      url: '/minoksidil?utm_source=vk&yclid=1',
+    });
+  });
+
   it('page_view без адреса не отправляется', () => {
     expect(metrikaCall('page_view')).toBeNull();
   });

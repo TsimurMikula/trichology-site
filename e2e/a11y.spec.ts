@@ -40,7 +40,7 @@ test.describe('доступность (axe)', () => {
     await page.waitForLoadState('networkidle');
     expect(await audit(page)).toEqual([]);
     await page.getByRole('button', { name: 'Заказать' }).click();
-    await expect(page.getByText('Напишите фамилию и имя')).toBeVisible();
+    await expect(page.getByText('Напишите имя и фамилию')).toBeVisible();
     expect(await audit(page)).toEqual([]);
   });
 

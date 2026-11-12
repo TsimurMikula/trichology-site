@@ -35,7 +35,7 @@ h1 {
 .pack {
   min-height: 2.5rem;
   max-width: 100%;
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-4) 0 var(--space-3); /* справа больше: стрелка не у самого края (A7) */
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
   background: var(--surface);
@@ -114,6 +114,11 @@ h1 {
 
 .field input[aria-invalid='true'] {
   box-shadow: inset 0 0 0 2px var(--honey);
+}
+
+/* Поле с ошибкой в фокусе: одно кольцо цвета ошибки вместо коричневой рамки + зелёного кольца */
+.field input[aria-invalid='true']:focus-visible {
+  outline-color: var(--honey);
 }
 
 .hint {

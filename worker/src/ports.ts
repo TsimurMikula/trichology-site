@@ -27,6 +27,11 @@ export interface NewOrder {
   captchaOk: boolean;
 }
 
+/** Заказ из базы с номером. */
+export interface SavedOrder extends NewOrder {
+  number: string;
+}
+
 export interface PlacedOrder extends NewOrder {
   /** «1001» из базы или «T143205», если база недоступна. */
   number: string;
@@ -34,6 +39,8 @@ export interface PlacedOrder extends NewOrder {
   stored: boolean;
   /** Сколько раз этот телефон отказывался от посылки. */
   refusals: number;
+  /** true — досылка по расписанию: сразу сообщение не ушло. */
+  delayed?: boolean;
 }
 
 export interface OrderStorage {
@@ -43,6 +50,10 @@ export interface OrderStorage {
   refusalsByPhone(phone: string): Promise<number>;
   /** Заказ по номеру из сообщения; null — в базе его нет (например, «T143205»). */
   find(number: string): Promise<StoredOrder | null>;
+  /** Сохранённые заказы, не дошедшие до чата и созданные раньше `before`; старые — первыми. */
+  unnotified(before: Date, limit: number): Promise<SavedOrder[]>;
+  /** Сообщение о заказе дошло до чата. */
+  markNotified(number: string, at: Date): Promise<void>;
   /** Меняет статус, ставит время статуса и дату напоминания (null — снять). */
   setStatus(number: string, status: ButtonStatus, at: Date, remindAt: string | null): Promise<void>;
 }

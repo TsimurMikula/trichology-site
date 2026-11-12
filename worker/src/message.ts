@@ -52,6 +52,7 @@ export const orderMessage = (
     order.captchaOk ? '' : '⚠ без проверки капчи',
     order.refusals > 0 ? `⚠ у этого телефона был отказ: ${String(order.refusals)}` : '',
     order.stored ? '' : '⚠ не сохранён в базе — запишите вручную',
+    order.delayed ? '⚠ пришёл с задержкой — сайт не смог отправить сразу' : '',
   ].filter(Boolean);
 
   const costs = [

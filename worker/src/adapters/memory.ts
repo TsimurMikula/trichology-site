@@ -7,6 +7,7 @@ import type {
   OrderStatus,
   OrderStorage,
   PlacedOrder,
+  SavedOrder,
   StatusEdit,
   StoredOrder,
 } from '../ports';
@@ -19,6 +20,7 @@ export class MemoryStorage implements OrderStorage {
     status: OrderStatus;
     statusAt?: Date;
     remindAt?: string | null;
+    notifiedAt?: Date;
   })[] = [];
   /** true — каждый вызов падает, как недоступная база. */
   failing = false;
@@ -62,6 +64,27 @@ export class MemoryStorage implements OrderStorage {
           }
         : null,
     );
+  }
+
+  unnotified(before: Date, limit: number): Promise<SavedOrder[]> {
+    this.check();
+    return Promise.resolve(
+      this.orders
+        .filter((o) => o.notifiedAt === undefined && o.createdAt < before)
+        .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+        .slice(0, limit)
+        .map(
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+          ({ status, statusAt, remindAt, notifiedAt, ...order }) => order,
+        ),
+    );
+  }
+
+  markNotified(number: string, at: Date): Promise<void> {
+    this.check();
+    const order = this.orders.find((o) => o.number === number);
+    if (order) order.notifiedAt = at;
+    return Promise.resolve();
   }
 
   setStatus(

@@ -1,26 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
-import { LOTION, fillRecipient } from './helpers';
+import { expect, test } from '@playwright/test';
+import { LOTION, fillRecipient, submitOrder } from './helpers';
 
 const HIDDEN_ID = 'shampoo-x-oily';
-
-/**
- * Отправить заказ и вернуть тело запроса. Сервер подменён: настоящих заказов эти тесты не создают
- * (лимит «5 заказов с адреса за 10 минут» нужен другим тестам).
- */
-const submitOrder = async (page: Page) => {
-  await page.route('**/api/order', (route) =>
-    route.fulfill({ status: 201, json: { number: '1001', total: 27500 } }),
-  );
-  const request = page.waitForRequest(
-    (r) => r.url().endsWith('/api/order') && r.method() === 'POST',
-  );
-  await page.getByRole('button', { name: 'Заказать' }).click();
-  return (await request).postDataJSON() as {
-    promo: string | null;
-    lines: { productId: string; units: number }[];
-    attribution: Record<string, string>;
-  };
-};
 
 test.describe('входы из рекламы: параметры ссылки', () => {
   test('kol, promo, utm и метка клика: фасовка выбрана, код и источник попали в заказ', async ({

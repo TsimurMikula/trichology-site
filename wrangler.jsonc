@@ -8,6 +8,8 @@
   "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": true },
+  // Досылка заказов, не дошедших до чата (worker/src/resend.ts)
+  "triggers": { "crons": ["*/10 * * * *"] },
   // [wizard-launch] сюда: d1_databases и routes для gustota.by
   "assets": {
     "directory": "dist/browser",
@@ -22,6 +24,7 @@
       "workers_dev": true,
       "preview_urls": false,
       "observability": { "enabled": true },
+      "triggers": { "crons": ["*/10 * * * *"] },
       "vars": {
         "NOINDEX": "1",
         // Тестовые ключи Turnstile (публичные, проходят всегда): https://developers.cloudflare.com/turnstile/troubleshooting/testing/

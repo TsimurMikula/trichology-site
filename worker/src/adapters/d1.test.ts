@@ -1,5 +1,5 @@
 // Адаптер D1 на настоящей D1 (workerd локально, база в памяти) — через getPlatformProxy из wrangler.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { getPlatformProxy } from 'wrangler';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { NewOrder } from '../ports';
@@ -10,12 +10,15 @@ let storage: D1Storage;
 
 beforeAll(async () => {
   proxy = await getPlatformProxy<{ DB: D1Database }>({ environment: 'test', persist: false });
-  const sql = readFileSync('worker/migrations/0001_orders.sql', 'utf8').replace(/--.*$/gm, '');
-  for (const statement of sql
-    .split(';')
-    .map((s) => s.trim())
-    .filter(Boolean)) {
-    await proxy.env.DB.prepare(statement).run();
+  // Все миграции по порядку, как `wrangler d1 migrations apply`
+  for (const file of readdirSync('worker/migrations').sort()) {
+    const sql = readFileSync(`worker/migrations/${file}`, 'utf8').replace(/--.*$/gm, '');
+    for (const statement of sql
+      .split(';')
+      .map((s) => s.trim())
+      .filter(Boolean)) {
+      await proxy.env.DB.prepare(statement).run();
+    }
   }
   storage = new D1Storage(proxy.env.DB);
 }, 60_000);
@@ -90,6 +93,40 @@ describe('D1Storage', () => {
       .bind(Number(number) - 1000)
       .first();
     expect(row).toEqual({ redeemed_at: '2026-11-14T10:00:00.000Z', remind_at: '2027-01-30' });
+  });
+
+  it('неотправленные в чат: заказ целиком, старые первыми; после markNotified — нет', async () => {
+    const { number } = await storage.save(
+      order({
+        clientOrderId: 'unnotified-1',
+        createdAt: new Date('2026-11-01T09:00:00Z'),
+        office: { city: 'Гомель', index: '246000' },
+        promo: { code: 'ANNA10', partner: 'Анна, блогер', status: 'applied' },
+        discount: 2700,
+        attribution: { source: 'instagram', entry: '/tovar/x' },
+        captchaOk: false,
+      }),
+    );
+    const pending = await storage.unnotified(new Date('2026-11-01T10:00:00Z'), 10);
+    expect(pending).toEqual([
+      {
+        ...order({
+          clientOrderId: 'unnotified-1',
+          createdAt: new Date('2026-11-01T09:00:00Z'),
+          office: { city: 'Гомель', index: '246000' },
+          promo: { code: 'ANNA10', partner: 'Анна, блогер', status: 'applied' },
+          discount: 2700,
+          attribution: { source: 'instagram', entry: '/tovar/x' },
+          captchaOk: false,
+        }),
+        number,
+      },
+    ]);
+    // Заказы, созданные позже границы, не берём
+    expect(await storage.unnotified(new Date('2026-11-01T08:00:00Z'), 10)).toEqual([]);
+
+    await storage.markNotified(number, new Date('2026-11-01T09:20:00Z'));
+    expect(await storage.unnotified(new Date('2026-11-01T10:00:00Z'), 10)).toEqual([]);
   });
 
   it('find: неизвестный и небазовый номер → null', async () => {

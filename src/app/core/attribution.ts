@@ -18,6 +18,8 @@ export class Attribution {
   private readonly document = inject(DOCUMENT);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private entry: StoredEntry | null = null;
+  /** Правило подбора, с которого товар попал в заказ (до перезагрузки страницы). */
+  private quizRule: string | null = null;
 
   capture(): void {
     if (!this.browser) return;
@@ -29,18 +31,24 @@ export class Attribution {
     if (this.entry) this.storage.write('local', KEY, this.entry);
   }
 
+  /** «Заказать» из подбора: друг увидит в сообщении, какое правило сработало. */
+  noteQuiz(rule: string): void {
+    this.quizRule = rule;
+  }
+
   /** Промокод из ссылки: страница заказа подставит его в поле. */
   promo(): string | null {
     return this.entry?.promo ?? null;
   }
 
-  /** Источник для заказа: метки, куки Meta и TikTok на момент заказа, страница входа. */
+  /** Источник для заказа: метки, куки Meta и TikTok на момент заказа, страница входа, подбор. */
   forOrder(fallbackEntry: string | null): OrderAttribution {
     const entry = this.entry?.entry ?? fallbackEntry;
     return {
       ...this.entry?.marks,
       ...pickCookies(this.document.cookie),
       ...(entry ? { entry } : {}),
+      ...(this.quizRule ? { quiz: this.quizRule } : {}),
     };
   }
 }

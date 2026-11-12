@@ -77,7 +77,9 @@
   <p class="more">
     <a [routerLink]="['/tovar', o.product.slug]">Подробнее о средстве</a>
     @if (features.saveQuizToTelegram) {
-    <a [href]="shareUrl()" target="_blank" rel="noopener">Сохранить подбор в Telegram</a>
+    <a [href]="shareUrl()" target="_blank" rel="noopener"
+      >Сохранить себе в Telegram (в Избранное)</a
+    >
     }
   </p>
 

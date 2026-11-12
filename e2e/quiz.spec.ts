@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { fillRecipient, submitOrder } from './helpers';
 
 /** Подбор работает с JS: кнопки вариантов — после гидратации. */
 const open = async (page: Page, url: string) => {
@@ -33,6 +34,11 @@ test.describe('подбор', () => {
     await expect(page).toHaveURL(/\/zakaz$/);
     await expect(page.locator('.line')).toContainText('Миноксидил 5 % Kirkland, 60 мл');
     await expect(page.locator('.line select')).toHaveValue('3');
+
+    // Друг видит в сообщении, какое правило подбора сработало (server.md §6)
+    await fillRecipient(page);
+    const order = await submitOrder(page);
+    expect(order.attribution['quiz']).toBe('rost-muzh');
   });
 
   test('?cel=rost — первый ответ выбран, начинаем со второго вопроса', async ({ page }) => {

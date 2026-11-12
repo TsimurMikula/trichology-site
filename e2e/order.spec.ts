@@ -24,7 +24,7 @@ test.describe('сквозной заказ', () => {
     // сервер проверяет капчу у Cloudflare по сети — до 3 с
     await expect(page).toHaveURL(/\/spasibo\?n=\d{4,}$/, { timeout: 15_000 });
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Заказ принят');
-    await expect(page.getByText(/Номер \d{4,}\./)).toBeVisible();
+    await expect(page.getByText(/Заказ № \d{4,}\./)).toBeVisible();
     await expect(page.getByText('248 BYN')).toBeVisible();
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   });
@@ -71,10 +71,10 @@ test.describe('сквозной заказ', () => {
       if (r.url().endsWith('/api/order')) posts++;
     });
     await page.getByRole('button', { name: 'Заказать' }).click();
-    await expect(page.getByText('Напишите фамилию и имя')).toBeVisible();
+    await expect(page.getByText('Напишите имя и фамилию')).toBeVisible();
     await expect(page.getByText('Напишите телефон')).toBeVisible();
     await expect(page.getByText('Напишите город или населённый пункт')).toBeVisible();
-    await expect(page.getByLabel('Фамилия и имя')).toBeFocused();
+    await expect(page.getByLabel('Имя и фамилия')).toBeFocused();
     expect(posts).toBe(0);
   });
 

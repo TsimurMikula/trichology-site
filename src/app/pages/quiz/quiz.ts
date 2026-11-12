@@ -31,6 +31,7 @@ import { Analytics } from '../../core/analytics';
 import { Catalog } from '../../core/catalog';
 import { Content } from '../../core/content';
 import { deliveryWhen } from '../../core/delivery-when';
+import { Attribution } from '../../core/attribution';
 import { Draft } from '../../core/draft';
 import { features, quiz } from '../../core/quiz-data';
 import { Seo } from '../../core/seo';
@@ -56,6 +57,7 @@ export class QuizPage {
   private readonly catalog = inject(Catalog);
   private readonly analytics = inject(Analytics);
   private readonly draft = inject(Draft);
+  private readonly attribution = inject(Attribution);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
 
@@ -232,6 +234,7 @@ export class QuizPage {
     for (const line of lines) {
       this.draft.add(line, PATH);
     }
+    this.attribution.noteQuiz(offer.rec.rule);
     void this.router.navigate(['/zakaz']);
   }
 

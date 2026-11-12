@@ -27,6 +27,9 @@ export interface StoredEntry {
   at: number;
 }
 
+/** Длина пути страницы входа — общая со схемой заказа: длиннее сервер не примет. */
+export const MAX_ENTRY = 200;
+
 /** Источник живёт 30 дней. */
 export const ENTRY_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -134,7 +137,7 @@ const readStored = (raw: unknown, now: number): StoredEntry | null => {
   return {
     marks,
     promo: typeof promo === 'string' ? promoOf(promo) : null,
-    entry: typeof entry === 'string' ? entry : '/',
+    entry: typeof entry === 'string' ? clean(entry, MAX_ENTRY) : '/',
     at,
   };
 };
@@ -149,7 +152,12 @@ export const mergeEntry = (
   ctx: { path: string; now: number },
 ): StoredEntry | null => {
   if (hasMarks(params.marks) || params.promo !== null) {
-    return { marks: params.marks, promo: params.promo, entry: ctx.path, at: ctx.now };
+    return {
+      marks: params.marks,
+      promo: params.promo,
+      entry: clean(ctx.path, MAX_ENTRY),
+      at: ctx.now,
+    };
   }
   return readStored(stored, ctx.now);
 };

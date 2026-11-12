@@ -5,6 +5,18 @@ import type { Notifier, PlacedOrder, StatusEdit } from '../ports';
 import { statusButtons, withStatus } from '../status';
 
 const TIMEOUT_MS = 4000;
+const MAX_WAIT_MS = 3000;
+
+/** Сколько ждать после 429: Telegram пишет `parameters.retry_after` в секундах. */
+const retryAfterMs = async (response: Response): Promise<number> => {
+  try {
+    const body = await response.json<{ parameters?: { retry_after?: unknown } }>();
+    const seconds = body.parameters?.retry_after;
+    return typeof seconds === 'number' && seconds > 0 ? seconds * 1000 : 1000;
+  } catch {
+    return 1000;
+  }
+};
 
 export class TelegramNotifier implements Notifier {
   constructor(
@@ -72,8 +84,11 @@ export class TelegramNotifier implements Notifier {
       }
       if (response.ok) return;
       // В ошибке — только код ответа, без токена и текста заказа
-      const retryable = response.status === 429 || response.status >= 500;
+      const wait = response.status === 429 ? await retryAfterMs(response) : 0;
+      const retryable = (response.status === 429 && wait <= MAX_WAIT_MS) || response.status >= 500;
       if (attempt >= 2 || !retryable) throw new Error(`telegram ${String(response.status)}`);
+      // 429: ждём, сколько просит Telegram; дольше MAX_WAIT_MS — дошлёт расписание (resend.ts)
+      if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
     }
   }
 }

@@ -32,7 +32,7 @@ export class Thanks {
   });
 
   private readonly delivery = this.content.delivery;
-  protected readonly when = deliveryWhen(this.delivery, { before: '', after: 'обычно ' });
+  protected readonly when = deliveryWhen(this.delivery, { before: '' });
 
   constructor() {
     inject(Seo).set({

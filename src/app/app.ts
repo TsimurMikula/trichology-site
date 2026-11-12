@@ -2,6 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { Component, PLATFORM_ID, inject } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { pageUrl } from '../../domain/track';
 import { Analytics } from './core/analytics';
 import { site } from './core/site-data';
 
@@ -33,7 +34,8 @@ export class App {
       inject(Router)
         .events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
         .subscribe((e) => {
-          analytics.track('page_view', { path: e.urlAfterRedirects.split(/[?#]/)[0] ?? '/' });
+          // С метками рекламы: без них Метрика и GA4 считают заход прямым
+          analytics.track('page_view', { path: pageUrl(e.urlAfterRedirects) });
         });
     }
   }

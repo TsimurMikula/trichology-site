@@ -167,6 +167,23 @@ describe('validateOrder', () => {
     expect(fieldsOf(request({ clientTotal: '248' })).form).toBeDefined();
     expect(fieldsOf(request({ clientOrderId: '1' })).form).toBeDefined();
   });
+
+  it('общая ошибка и ошибка позиции — по-русски, без текста библиотеки проверки', () => {
+    const russian = /^[^A-Za-z]*$/;
+    expect(fieldsOf(request({ clientOrderId: '1' })).form).toMatch(russian);
+    expect(fieldsOf(request({ clientTotal: -1 })).form).toMatch(russian);
+    expect(fieldsOf(request({ lines: [{ productId: 'serum-x', units: 1.5 }] })).lines).toMatch(
+      russian,
+    );
+  });
+
+  it('испорченный источник (слишком длинная метка) не мешает заказу — источник пустой', () => {
+    const result = validateOrder(
+      request({ attribution: { source: 'instagram', entry: `/${'a'.repeat(300)}` } }),
+      products,
+    );
+    expect(result.ok && result.order.attribution).toEqual({});
+  });
 });
 
 describe('validateOrder — все ошибки сразу', () => {

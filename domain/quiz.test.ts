@@ -142,6 +142,7 @@ describe('recommend', () => {
   it('первое совпавшее правило побеждает: товар, фасовка из правила, «почему»', () => {
     expect(recommend(quiz, man, products(), on)).toEqual({
       kind: 'product',
+      rule: 'rost-muzh',
       productId: 'minox',
       pack: 3,
       reasons: ['Для макушки'],

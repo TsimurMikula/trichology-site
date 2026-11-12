@@ -1,6 +1,7 @@
 // Заказ: телефон, проверка запроса. Общий для сайта (ошибки у полей) и сервера (handleOrder).
 import * as v from 'valibot';
 import type { Product } from './schema';
+import { MAX_ENTRY } from './entry';
 
 export type PhoneResult = { ok: true; phone: string } | { ok: false; error: string };
 
@@ -60,7 +61,7 @@ export const attributionSchema = v.object({
   fbp: mark(200),
   ttp: mark(200),
   /** Страница входа: «/tovar/…». */
-  entry: v.optional(v.pipe(v.string(), v.maxLength(200))),
+  entry: v.optional(v.pipe(v.string(), v.maxLength(MAX_ENTRY))),
   /** Правило подбора, если пришёл из подбора. */
   quiz: v.optional(v.pipe(v.string(), v.maxLength(64))),
 });
@@ -79,7 +80,7 @@ export const orderRequestSchema = v.object({
     v.maxLength(10, 'Слишком много позиций'),
   ),
   recipient: v.object({
-    name: field(80, 'Напишите фамилию и имя', 'Не длиннее 80 знаков'),
+    name: field(80, 'Напишите имя и фамилию', 'Не длиннее 80 знаков'),
     phone: v.pipe(
       v.string(),
       v.nonEmpty('Напишите телефон'),
@@ -103,7 +104,8 @@ export const orderRequestSchema = v.object({
     v.transform((s) => (s === null ? null : s.toUpperCase())),
   ),
   remindRefill: v.optional(v.boolean(), false),
-  attribution: v.optional(attributionSchema, {}),
+  // Испорченный источник (старый черновик, чужая ссылка) не должен стоить заказа — тогда пустой
+  attribution: v.optional(v.fallback(attributionSchema, {}), {}),
   /** Сумма, которую видел покупатель, копейки. */
   clientTotal: v.pipe(v.number(), v.integer(), v.minValue(0)),
   captchaToken: v.optional(v.nullable(v.pipe(v.string(), v.maxLength(2048))), null),
@@ -130,6 +132,19 @@ const fieldOf = (issue: v.BaseIssue<unknown>): OrderField => {
   return FIELD_BY_PATH[path] ?? (path.startsWith('lines') ? 'lines' : 'form');
 };
 
+/** Без своего текста у проверки Valibot пишет по-английски — покупателю показываем эти. */
+const FALLBACK: Partial<Record<OrderField, string>> = {
+  lines: 'Такого товара или фасовки больше нет — обновите страницу',
+  form: 'Не получилось отправить заказ — обновите страницу и нажмите «Заказать» ещё раз',
+};
+
+const messageOf = (issue: v.BaseIssue<unknown>, field: OrderField): string => {
+  const path = v.getDotPath(issue) ?? '';
+  // Свои тексты есть у полей формы и у списка позиций целиком; внутри позиций и у служебных — нет
+  const own = FIELD_BY_PATH[path] !== undefined;
+  return own ? issue.message : (FALLBACK[field] ?? issue.message);
+};
+
 const lineErrors = (lines: OrderRequest['lines'], products: readonly Product[]): string | null => {
   const ids = lines.map((l) => l.productId);
   if (new Set(ids).size !== ids.length) return 'Этот товар уже в заказе — обновите страницу';
@@ -149,7 +164,10 @@ export const validateOrder = (input: unknown, products: readonly Product[]): Val
   const parsed = v.safeParse(orderRequestSchema, input);
   if (!parsed.success) {
     const fields: FieldErrors = {};
-    for (const issue of parsed.issues) fields[fieldOf(issue)] ??= issue.message;
+    for (const issue of parsed.issues) {
+      const field = fieldOf(issue);
+      fields[field] ??= messageOf(issue, field);
+    }
     return { ok: false, fields };
   }
   const lines = lineErrors(parsed.output.lines, products);
