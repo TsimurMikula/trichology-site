@@ -70,6 +70,8 @@ export const siteSchema = v.strictObject({
   }),
   /** Публичный ключ Turnstile (сайт). Секрет — только в секретах Worker. */
   turnstileSiteKey: text,
+  /** Контакты для страницы /kontakty. Пустая строка — ещё не заполнено: страница показывает только заполненное. */
+  contacts: v.strictObject({ phone: v.string(), hours: v.string(), requisites: v.string() }),
 });
 
 export const deliverySchema = v.pipe(
@@ -166,6 +168,12 @@ export const blockSchema = v.variant('type', [
     items: items(v.strictObject({ q: text, a: text })),
   }),
   v.strictObject({ type: v.literal('text'), title: blockTitle, text }),
+  /** Ссылки на другие страницы сайта: так на подборки и витрины ведёт главная. */
+  v.strictObject({
+    type: v.literal('links'),
+    title: blockTitle,
+    items: items(v.strictObject({ title: text, path: v.pipe(text, v.startsWith('/')) })),
+  }),
 ]);
 
 /** Посадочная под рекламу: адрес из одного слова, страница собирается из блоков. */
@@ -179,6 +187,29 @@ export const landingSchema = v.strictObject({
 });
 
 export const landingsSchema = v.array(landingSchema);
+
+/** Главная: блоки те же, что у витрины. */
+export const homeSchema = v.strictObject({
+  seo: v.strictObject({ title: text, description: text }),
+  blocks: v.pipe(v.array(blockSchema), v.minLength(1)),
+});
+
+/** Адреса служебных страниц — все четыре обязательны (на них ведёт подвал и строка согласия). */
+export const INFO_PATHS = ['/dostavka-oplata', '/vozvrat', '/politika', '/kontakty'] as const;
+
+export const infoPageSchema = v.strictObject({
+  path: v.picklist(INFO_PATHS),
+  h1: text,
+  seo: v.strictObject({ title: text, description: text }),
+  blocks: v.pipe(v.array(blockSchema), v.minLength(1)),
+});
+
+export const pagesSchema = v.array(infoPageSchema);
+
+/** Сервисы аналитики: вкл / выкл без кода. Номер счётчика — из кабинета Метрики. */
+export const analyticsSchema = v.strictObject({
+  metrika: v.strictObject({ enabled: v.boolean(), counterId: days }),
+});
 
 const slugPart = '[a-z0-9]+(?:-[a-z0-9]+)*';
 
@@ -217,6 +248,9 @@ export type Features = v.InferOutput<typeof featuresSchema>;
 export type Block = v.InferOutput<typeof blockSchema>;
 export type Collection = v.InferOutput<typeof collectionSchema>;
 export type Landing = v.InferOutput<typeof landingSchema>;
+export type Home = v.InferOutput<typeof homeSchema>;
+export type InfoPage = v.InferOutput<typeof infoPageSchema>;
+export type AnalyticsConfig = v.InferOutput<typeof analyticsSchema>;
 /** Блок одного вида: `BlockOf<'faq'>`. */
 export type BlockOf<T extends Block['type']> = Extract<Block, { type: T }>;
 export type Product = v.InferOutput<typeof productSchema>;

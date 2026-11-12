@@ -31,7 +31,7 @@
 site/
   ARCHITECTURE.md  CLAUDE.md  DESIGN.md  docs/  tickets/  mockup/
   content/
-    products.json  collections.json  landings.json  home.json  quiz.json  promos.json
+    products.json  collections.json  landings.json  home.json  pages.json  quiz.json  promos.json
     site.json  delivery.json  messages.json  features.json  analytics.json
     reviews.json            (после запуска)
     belpost-offices.json    (после запуска, генерируется скриптом)

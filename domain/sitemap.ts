@@ -4,7 +4,7 @@ import { LINK_PARAMS } from './entry';
 import { absoluteUrl } from './jsonld';
 import type { Collection, Landing, Product, Site } from './schema';
 
-export type PageKind = 'home' | 'catalog' | 'product' | 'collection' | 'landing';
+export type PageKind = 'home' | 'catalog' | 'product' | 'collection' | 'landing' | 'info';
 
 export interface SitePage {
   /** Адрес от корня: «/», «/tovar/x». */
@@ -18,11 +18,19 @@ interface Pages {
   products: readonly Product[];
   collections: readonly Collection[];
   landings: readonly Landing[];
+  /** Служебные страницы (доставка, возврат, политика, контакты). */
+  infoPaths?: readonly string[];
 }
 
-export const sitePages = ({ products, collections, landings }: Pages): SitePage[] => [
+export const sitePages = ({
+  products,
+  collections,
+  landings,
+  infoPaths = [],
+}: Pages): SitePage[] => [
   { path: '/', kind: 'home', indexable: true },
   { path: '/tovary', kind: 'catalog', indexable: true },
+  ...infoPaths.map((path) => ({ path, kind: 'info' as const, indexable: true })),
   ...collections.map((c) => ({
     path: c.path,
     kind: 'collection' as const,

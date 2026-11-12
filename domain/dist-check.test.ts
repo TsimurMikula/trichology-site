@@ -42,7 +42,7 @@ const full = (override: Record<string, string> = {}): Record<string, string> => 
 });
 
 const run = (built: BuiltPages, extra: { metaExempt?: string[]; orphanExempt?: string[] } = {}) =>
-  checkDist({ site, pages, built, metaExempt: ['/'], orphanExempt: [], ...extra });
+  checkDist({ site, pages, built, metaExempt: ['/'], ...extra });
 
 describe('checkDist', () => {
   it('собранный сайт без нарушений проходит', () => {

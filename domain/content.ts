@@ -3,15 +3,22 @@
 import * as v from 'valibot';
 import { toKopecks } from './pricing';
 import {
+  analyticsSchema,
   collectionsSchema,
   deliverySchema,
   featuresSchema,
+  homeSchema,
+  INFO_PATHS,
   landingsSchema,
   messagesSchema,
+  pagesSchema,
   productsSchema,
   promosSchema,
   siteSchema,
+  type AnalyticsConfig,
   type Delivery,
+  type Home,
+  type InfoPage,
   type Block,
   type Collection,
   type Features,
@@ -32,6 +39,9 @@ export interface ContentInput {
   features: Features;
   landings: Landing[];
   collections: Collection[];
+  home: Home;
+  pages: InfoPage[];
+  analytics: AnalyticsConfig;
 }
 
 /** Стоп-слова D53: обещания результата и «врач рекомендует». */
@@ -135,9 +145,44 @@ export const blockProductIds = (block: Block): string[] => {
   }
 };
 
-const checkLandings = (landings: Landing[], products: Product[], site: Site): string[] => {
+/** Блок ссылается на существующие товары и страницы сайта. Скрытый товар не ошибка: страница покажет «Сейчас нет». */
+const checkBlocks = (
+  blocks: readonly Block[],
+  at: string,
+  productIds: ReadonlySet<string>,
+  pagePaths: ReadonlySet<string>,
+): string[] => {
+  const errors: string[] = [];
+  blocks.forEach((block, j) => {
+    for (const productId of blockProductIds(block)) {
+      if (!productIds.has(productId)) {
+        errors.push(`${at}.blocks.${String(j)}: нет товара «${productId}»`);
+      }
+    }
+    if (block.type === 'links') {
+      for (const { path } of block.items) {
+        if (!pagePaths.has(path)) errors.push(`${at}.blocks.${String(j)}: нет страницы «${path}»`);
+      }
+    }
+  });
+  return errors;
+};
+
+/** Страницы, на которые можно ссылаться из блоков (подборки, витрины, каталог, служебные). */
+const linkablePaths = ({ collections, landings }: ContentInput): Set<string> =>
+  new Set([
+    '/',
+    '/tovary',
+    ...INFO_PATHS,
+    ...collections.map((c) => c.path),
+    ...landings.map((l) => l.path),
+  ]);
+
+const checkLandings = (content: ContentInput): string[] => {
+  const { landings, products, site } = content;
   const errors: string[] = [];
   const ids = new Set(products.map((p) => p.id));
+  const paths = linkablePaths(content);
   const taken = new Set([...RESERVED_PATHS, ...site.sections.map((s) => s.path)]);
   for (const path of duplicates(landings.map((l) => l.path))) {
     errors.push(`Дубль адреса витрины: ${path}`);
@@ -148,14 +193,28 @@ const checkLandings = (landings: Landing[], products: Product[], site: Site): st
         `landings.${String(i)}: адрес ${landing.path} занят разделом или служебной страницей`,
       );
     }
-    landing.blocks.forEach((block, j) => {
-      for (const productId of blockProductIds(block)) {
-        if (!ids.has(productId)) {
-          errors.push(`landings.${String(i)}.blocks.${String(j)}: нет товара «${productId}»`);
-        }
-      }
-    });
+    errors.push(...checkBlocks(landing.blocks, `landings.${String(i)}`, ids, paths));
   });
+  return errors;
+};
+
+/** Главная, служебные страницы, аналитика: товары и ссылки существуют, все четыре служебные страницы на месте. */
+const checkSitePages = (content: ContentInput): string[] => {
+  const ids = new Set(content.products.map((p) => p.id));
+  const paths = linkablePaths(content);
+  const errors = checkBlocks(content.home.blocks, 'home', ids, paths);
+  content.pages.forEach((page, i) => {
+    errors.push(...checkBlocks(page.blocks, `pages.${String(i)}`, ids, paths));
+  });
+  for (const path of duplicates(content.pages.map((p) => p.path))) {
+    errors.push(`Дубль адреса служебной страницы: ${path}`);
+  }
+  for (const path of INFO_PATHS) {
+    if (!content.pages.some((p) => p.path === path)) errors.push(`pages: нет страницы «${path}»`);
+  }
+  const { enabled, counterId } = content.analytics.metrika;
+  if (enabled && counterId === 0)
+    errors.push('analytics.metrika: включена, но нет номера счётчика');
   return errors;
 };
 
@@ -198,6 +257,9 @@ export const validateContent = (content: ContentInput): string[] => {
     ...issuesOf('features', v.safeParse(featuresSchema, content.features)),
     ...issuesOf('landings', v.safeParse(landingsSchema, content.landings)),
     ...issuesOf('collections', v.safeParse(collectionsSchema, content.collections)),
+    ...issuesOf('home', v.safeParse(homeSchema, content.home)),
+    ...issuesOf('pages', v.safeParse(pagesSchema, content.pages)),
+    ...issuesOf('analytics', v.safeParse(analyticsSchema, content.analytics)),
   ];
   if (schemaErrors.length > 0) return schemaErrors;
 
@@ -212,7 +274,7 @@ export const validateContent = (content: ContentInput): string[] => {
     errors.push(`Дубль id раздела в site.json: ${id}`);
   }
   products.forEach((p, i) => errors.push(...checkProduct(p, i, products, site)));
-  errors.push(...checkLandings(content.landings, products, site), ...checkCollections(content));
+  errors.push(...checkLandings(content), ...checkCollections(content), ...checkSitePages(content));
   for (const code of duplicates(promos.map((p) => p.code))) errors.push(`Дубль промокода: ${code}`);
 
   const known = new Set(Object.keys(textVars(delivery)));

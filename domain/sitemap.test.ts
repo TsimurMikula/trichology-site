@@ -91,3 +91,14 @@ describe('robotsTxt', () => {
     expect(line.endsWith(' /')).toBe(true);
   });
 });
+
+describe('sitePages: служебные страницы', () => {
+  it('служебные страницы идут в поиск и добавляются после каталога', () => {
+    const pages = sitePages({ ...content, infoPaths: ['/dostavka-oplata', '/kontakty'] });
+    expect(pages.filter((p) => p.kind === 'info').map((p) => [p.path, p.indexable])).toEqual([
+      ['/dostavka-oplata', true],
+      ['/kontakty', true],
+    ]);
+    expect(pages.slice(0, 4).map((p) => p.path)).toContain('/kontakty');
+  });
+});

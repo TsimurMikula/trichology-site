@@ -277,7 +277,7 @@ export class Order {
       case 201: {
         const { number, total } = (await response.json()) as { number: string; total: number };
         this.storage.write('session', LAST_ORDER_KEY, { number, total });
-        this.analytics.track('order_placed', { value: total / 100 });
+        this.analytics.track('order_placed', { number, value: total / 100 });
         this.draft.clear();
         await this.router.navigate(['/spasibo'], { queryParams: { n: number } });
         return;

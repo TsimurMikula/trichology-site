@@ -14,6 +14,7 @@ const valid = (): ContentInput => ({
       seo: { title: 'Товары и цены', description: 'Все товары магазина.' },
     },
     turnstileSiteKey: '1x00000000000000000000AA',
+    contacts: { phone: '', hours: '', requisites: '' },
   },
   delivery: {
     carrier: 'Белпочта',
@@ -38,6 +39,27 @@ const valid = (): ContentInput => ({
     fallback: '{items}. {name}, {phone}.',
   },
   features: { promo: true, remindRefill: true },
+  analytics: { metrika: { enabled: false, counterId: 0 } },
+  home: {
+    seo: { title: 'Магазин', description: 'Описание главной' },
+    blocks: [
+      { type: 'hero', headline: 'Заголовок', productId: 'lotion-x-100' },
+      {
+        type: 'links',
+        title: 'Куда дальше',
+        items: [
+          { title: 'Против выпадения', path: '/protiv-vypadeniya' },
+          { title: 'Для бороды', path: '/boroda' },
+        ],
+      },
+    ],
+  },
+  pages: (['/dostavka-oplata', '/vozvrat', '/politika', '/kontakty'] as const).map((path) => ({
+    path,
+    h1: 'Страница',
+    seo: { title: 'Страница', description: 'Описание страницы' },
+    blocks: [{ type: 'text' as const, text: 'Доставка {delivery.price} BYN.' }],
+  })),
   landings: [
     {
       path: '/boroda',
@@ -467,5 +489,68 @@ describe('validateContent — подборки (задача 05)', () => {
         collection(c).text = 'Доставка {delivery.cost}';
       }),
     ).toContain('delivery.cost');
+  });
+});
+
+describe('validateContent: главная, служебные страницы, аналитика (задача 08)', () => {
+  const errorsOf = (c: ContentInput) => validateContent(c).join('\n');
+
+  it('главная: нет товара в блоке → ошибка с путём', () => {
+    const c = valid();
+    c.home.blocks.push({ type: 'products', productIds: ['net-takogo'] });
+    expect(errorsOf(c)).toContain('home.blocks.2: нет товара «net-takogo»');
+  });
+
+  it('ссылка блока links на несуществующую страницу → ошибка', () => {
+    const c = valid();
+    c.home.blocks.push({ type: 'links', items: [{ title: 'Куда', path: '/nigde' }] });
+    expect(errorsOf(c)).toContain('home.blocks.2: нет страницы «/nigde»');
+  });
+
+  it('links на подборку, витрину, каталог и служебную страницу проходит', () => {
+    const c = valid();
+    c.home.blocks.push({
+      type: 'links',
+      items: ['/protiv-vypadeniya/syvorotki', '/boroda', '/tovary', '/kontakty'].map((path) => ({
+        title: 'x',
+        path,
+      })),
+    });
+    expect(validateContent(c)).toEqual([]);
+  });
+
+  it('блок links не принимает пустой список', () => {
+    const c = valid();
+    c.home.blocks.push({ type: 'links', items: [] });
+    expect(errorsOf(c)).toContain('home.blocks.2.items');
+  });
+
+  it('служебные страницы: не хватает одной из четырёх → ошибка', () => {
+    const c = valid();
+    c.pages = c.pages.filter((p) => p.path !== '/politika');
+    expect(errorsOf(c)).toContain('pages: нет страницы «/politika»');
+  });
+
+  it('служебные страницы: дубль и чужой адрес не проходят', () => {
+    const c = valid();
+    c.pages.push({ ...c.pages[0]! });
+    expect(errorsOf(c)).toContain('Дубль адреса служебной страницы');
+    const d = valid();
+    d.pages[0] = { ...d.pages[0]!, path: '/chto-to' as '/vozvrat' };
+    expect(validateContent(d).length).toBeGreaterThan(0);
+  });
+
+  it('Метрика включена без номера счётчика → ошибка; с номером — нет', () => {
+    const c = valid();
+    c.analytics.metrika = { enabled: true, counterId: 0 };
+    expect(errorsOf(c)).toContain('analytics.metrika: включена, но нет номера');
+    c.analytics.metrika = { enabled: true, counterId: 12345678 };
+    expect(validateContent(c)).toEqual([]);
+  });
+
+  it('стоп-слова проверяются и в тексте служебных страниц', () => {
+    const c = valid();
+    c.pages[0] = { ...c.pages[0]!, blocks: [{ type: 'text', text: 'Мы гарантируем рост.' }] };
+    expect(errorsOf(c)).toContain('content.pages.0.blocks.0.text: стоп-слово');
   });
 });

@@ -14,9 +14,6 @@ const errors = checkDist({
   site,
   pages,
   built: built satisfies BuiltPages,
-  // Главная — заглушка до задачи 08; на витрины под рекламу ссылки появятся с главной (08)
-  metaExempt: ['/'],
-  orphanExempt: pages.filter((p) => p.kind === 'landing').map((p) => p.path),
 });
 
 for (const name of ['sitemap.xml', 'robots.txt']) {
@@ -27,6 +24,13 @@ for (const name of ['sitemap.xml', 'robots.txt']) {
 const noText = collections.filter((c) => c.text === undefined).map((c) => c.path);
 if (noText.length > 0)
   console.log(`check-dist: подборки без текста (noindex): ${noText.join(', ')}`);
+
+// Контакты: страница показывает только заполненное; для запуска нужны телефон РБ и реквизиты ИП (Яндекс — регион)
+const empty = Object.entries(site.contacts)
+  .filter(([, value]) => value === '')
+  .map(([key]) => key);
+if (empty.length > 0)
+  console.log(`check-dist: контакты не заполнены (site.json): ${empty.join(', ')}`);
 
 if (errors.length > 0) {
   console.error(`check-dist: ${String(errors.length)} нарушений:\n- ${errors.join('\n- ')}`);

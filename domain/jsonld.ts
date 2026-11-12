@@ -54,3 +54,12 @@ export const itemListJsonLd = (site: Pick<Site, 'domain'>, items: readonly Crumb
     url: absoluteUrl(site, item.path),
   })),
 });
+
+/** Магазин для главной (Organization). Телефон — только если он заполнен в `site.json`. */
+export const organizationJsonLd = (site: Pick<Site, 'domain' | 'name'>, phone: string) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: site.name,
+  url: site.domain,
+  ...(phone === '' ? {} : { telephone: phone }),
+});

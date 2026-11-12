@@ -1,31 +1,18 @@
 import { Injectable } from '@angular/core';
+import { createTracker, type AnalyticsData, type AnalyticsEvent } from '../../../domain/track';
+import { analytics } from './site-data';
+import { metrikaAdapter } from './metrika';
 
-/** События из docs/analytics-seo.md §7. */
-export type AnalyticsEvent =
-  | 'page_view'
-  | 'view_item'
-  | 'quiz_start'
-  | 'quiz_complete'
-  | 'add_to_order'
-  | 'begin_checkout'
-  | 'order_placed'
-  | 'contact_telegram';
-
-export type AnalyticsData = Readonly<Record<string, string | number>>;
-export type AnalyticsAdapter = (event: AnalyticsEvent, data?: AnalyticsData) => void;
-
-/** `track(event, data?)` — единая точка. Адаптеры сервисов (Метрика, Meta, TikTok) добавят задачи 08 и 10. */
+/** `track(event, data?)` — единая точка (логика — `domain/track`). Метрика включается в `analytics.json`; Meta и TikTok добавит задача 10. */
 @Injectable({ providedIn: 'root' })
 export class Analytics {
-  private readonly adapters: AnalyticsAdapter[] = [];
+  private readonly metrika = metrikaAdapter(analytics.metrika.counterId);
+  private readonly send = createTracker(
+    [this.metrika],
+    (adapter) => adapter === this.metrika && analytics.metrika.enabled,
+  );
 
   track(event: AnalyticsEvent, data?: AnalyticsData): void {
-    for (const adapter of this.adapters) {
-      try {
-        adapter(event, data);
-      } catch {
-        // аналитика не должна ломать сайт
-      }
-    }
+    this.send(event, data);
   }
 }

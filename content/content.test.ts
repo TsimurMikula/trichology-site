@@ -15,6 +15,9 @@ describe('настоящий content/', () => {
       features: read('features'),
       landings: read('landings'),
       collections: read('collections'),
+      home: read('home'),
+      pages: read('pages'),
+      analytics: read('analytics'),
     } as ContentInput;
     expect(validateContent(content)).toEqual([]);
   });

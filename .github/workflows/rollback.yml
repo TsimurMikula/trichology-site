@@ -6,12 +6,12 @@ on:
   workflow_dispatch:
     inputs:
       env:
-        description: 'Окружение'
+        description: "Окружение"
         type: choice
         options: [test, production]
         default: test
       version:
-        description: 'ID версии (пусто — предыдущая)'
+        description: "ID версии (пусто — предыдущая)"
         required: false
         type: string
 

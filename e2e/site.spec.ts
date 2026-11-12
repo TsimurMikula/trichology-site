@@ -1,10 +1,12 @@
 import { expect, test } from '@playwright/test';
-import site from '../content/site.json' with { type: 'json' };
+import home from '../content/home.json' with { type: 'json' };
 
 test('главная открывается', async ({ page }) => {
   const response = await page.goto('/');
   expect(response?.status()).toBe(200);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(site.name);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    home.blocks.find((b) => b.type === 'hero')?.headline ?? '',
+  );
 });
 
 test('несуществующий адрес — страница 404 с кодом 404', async ({ page }) => {
@@ -39,4 +41,21 @@ test('CSP не блокирует страницу', async ({ page }) => {
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   expect(violations).toEqual([]);
+});
+
+test('служебные страницы открываются, в подвале есть ссылки на них', async ({ page }) => {
+  for (const path of ['/dostavka-oplata', '/vozvrat', '/politika', '/kontakty']) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(200);
+    await expect(page.getByRole('heading', { level: 1 }), path).toBeVisible();
+  }
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Доставка и оплата' }).last()).toBeVisible();
+});
+
+test('с главной есть ссылки на подборки и витрины', async ({ page }) => {
+  await page.goto('/');
+  for (const href of ['/protiv-vypadeniya', '/minoksidil', '/boroda']) {
+    await expect(page.locator(`main a[href="${href}"]`)).toHaveCount(1);
+  }
 });

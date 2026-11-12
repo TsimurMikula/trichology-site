@@ -1,5 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { itemListJsonLd } from './jsonld';
+import { itemListJsonLd, organizationJsonLd } from './jsonld';
+
+describe('organizationJsonLd', () => {
+  it('магазин: название и сайт; телефон — только если заполнен', () => {
+    const site = { domain: 'https://example.by', name: 'Магазин' };
+    expect(organizationJsonLd(site, '')).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: 'Магазин',
+      url: 'https://example.by',
+    });
+    expect(organizationJsonLd(site, '+375 29 123-45-67')).toMatchObject({
+      telephone: '+375 29 123-45-67',
+    });
+  });
+});
 
 describe('itemListJsonLd', () => {
   it('список товаров подборки: позиции с 1, абсолютные адреса', () => {

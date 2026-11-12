@@ -19,3 +19,17 @@
 .catalog {
   font-weight: 700;
 }
+
+.foot {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5) var(--space-8);
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-small);
+}
+
+.foot nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}

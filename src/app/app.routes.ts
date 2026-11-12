@@ -29,6 +29,7 @@ const collectionExists: CanMatchFn = async (_route, segments) => {
   const path = `/${segments.map((s) => s.path).join('/')}`;
   return collections.some((c) => c.path === path);
 };
+const loadInfo = () => import('./pages/info/info').then((m) => m.Info);
 const loadCollection = () => import('./pages/collection/collection').then((m) => m.CollectionPage);
 
 export const routes: Routes = [
@@ -54,6 +55,11 @@ export const routes: Routes = [
     path: 'tovary',
     loadComponent: () => import('./pages/catalog/catalog').then((m) => m.CatalogPage),
   },
+  // Служебные страницы (адреса — в RESERVED_PATHS): один компонент, адрес — в данных маршрута
+  { path: 'dostavka-oplata', data: { path: '/dostavka-oplata' }, loadComponent: loadInfo },
+  { path: 'vozvrat', data: { path: '/vozvrat' }, loadComponent: loadInfo },
+  { path: 'politika', data: { path: '/politika' }, loadComponent: loadInfo },
+  { path: 'kontakty', data: { path: '/kontakty' }, loadComponent: loadInfo },
   { path: '404', title: notFoundTitle, loadComponent: loadNotFound },
   // Новые страницы — выше этой строки. Подборки и витрины (collections.json, landings.json) — без правки кода.
   { path: ':slug/:sub', canMatch: [collectionExists], loadComponent: loadCollection },

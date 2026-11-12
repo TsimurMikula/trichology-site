@@ -11,10 +11,10 @@ export interface DistCheckInput {
   site: Pick<Site, 'domain'>;
   pages: readonly SitePage[];
   built: BuiltPages;
-  /** Страницы, у которых метаданные не проверяем (главная до задачи 08). */
-  metaExempt: readonly string[];
-  /** Видимые страницы, на которые ссылок может не быть (витрины под рекламу до задачи 08). */
-  orphanExempt: readonly string[];
+  /** Страницы, у которых метаданные не проверяем. */
+  metaExempt?: readonly string[];
+  /** Видимые страницы, на которые ссылок может не быть. */
+  orphanExempt?: readonly string[];
 }
 
 const attrs = (tag: string): Record<string, string> =>
@@ -82,8 +82,8 @@ export const checkDist = ({
   site,
   pages,
   built,
-  metaExempt,
-  orphanExempt,
+  metaExempt = [],
+  orphanExempt = [],
 }: DistCheckInput): string[] => {
   const errors: string[] = [];
   const linkedFrom = new Map<string, Set<string>>();
