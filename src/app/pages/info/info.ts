@@ -39,8 +39,9 @@ export class Info {
   /** Адрес страницы из данных маршрута. */
   readonly path = input.required<string>();
 
-  protected readonly site = inject(Content).site;
-  protected readonly telegramUrl = `https://t.me/${this.site.consultant.telegram}`;
+  private readonly content = inject(Content);
+  protected readonly site = this.content.site;
+  protected readonly telegramUrl = this.content.consultantUrl;
   protected readonly page = computed(() => {
     const found = infoPages.find((p) => p.path === this.path());
     if (!found) throw new Error(`Нет служебной страницы «${this.path()}»`);

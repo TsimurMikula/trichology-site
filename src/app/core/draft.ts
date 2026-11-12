@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { orderable, type OrderLine } from '../../../domain/pricing';
 import type { Product } from '../../../domain/schema';
+import { Analytics } from './analytics';
 import { BrowserStorage } from './browser-storage';
 
 /** Ключ с версией: сменится форма черновика — старый просто не прочитается. */
@@ -44,6 +45,7 @@ const parse = (raw: unknown): Stored | null => {
 @Injectable({ providedIn: 'root' })
 export class Draft {
   private readonly storage = inject(BrowserStorage);
+  private readonly analytics = inject(Analytics);
   private readonly state = signal<Stored>({ lines: [], clientOrderId: newId(), entry: null });
   private loaded = false;
 
@@ -65,6 +67,12 @@ export class Draft {
     this.load();
     const lines = [...this.lines().filter((l) => l.productId !== line.productId), line];
     this.save({ lines, clientOrderId: newId(), entry });
+  }
+
+  /** «В заказ» с кнопки: событие `add_to_order` + `put`. */
+  add(line: OrderLine, entry: string): void {
+    this.analytics.track('add_to_order', { productId: line.productId, units: line.units });
+    this.put(line, entry);
   }
 
   /** Сменить фасовку позиции (1 / 3 / 6): новая сумма — новый `clientOrderId`. */

@@ -1,8 +1,3 @@
-.page {
-  display: block;
-  padding-bottom: var(--space-8);
-}
-
 .lead {
   margin: var(--space-2) 0 var(--space-4);
   color: var(--muted);

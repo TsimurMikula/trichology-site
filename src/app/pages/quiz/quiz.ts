@@ -10,7 +10,6 @@ import {
 import { Location } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { breadcrumbJsonLd } from '../../../../domain/jsonld';
-import { deliveryDays, deliveryWindow, formatDeliveryWindow } from '../../../../domain/delivery';
 import {
   deliveryTotal,
   formatPerDay,
@@ -31,6 +30,7 @@ import {
 import { Analytics } from '../../core/analytics';
 import { Catalog } from '../../core/catalog';
 import { Content } from '../../core/content';
+import { deliveryWhen } from '../../core/delivery-when';
 import { Draft } from '../../core/draft';
 import { features, quiz } from '../../core/quiz-data';
 import { Seo } from '../../core/seo';
@@ -61,7 +61,7 @@ export class QuizPage {
 
   protected readonly site = this.content.site;
   protected readonly features = features;
-  protected readonly consultantUrl = `https://t.me/${this.site.consultant.telegram}`;
+  protected readonly consultantUrl = this.content.consultantUrl;
 
   /** В HTML — первый вопрос (пререндер); ?cel= и ?o= читаем после показа. */
   private readonly state = signal<QuizState>(startQuiz(quiz, { cel: null, o: null }, features));
@@ -142,7 +142,7 @@ export class QuizPage {
   });
 
   /** В HTML — «за 2–4 дня»; точные даты ставим после показа (пререндер замораживает время). */
-  protected readonly deliveryWhen = signal(`за ${deliveryDays(this.content.delivery)}`);
+  protected readonly deliveryWhen = deliveryWhen(this.content.delivery);
 
   constructor() {
     inject(Seo).set({
@@ -160,9 +160,6 @@ export class QuizPage {
       clearTimeout(this.timer);
     });
     afterNextRender(() => {
-      this.deliveryWhen.set(
-        formatDeliveryWindow(deliveryWindow(new Date(), this.content.delivery)),
-      );
       const params = new URLSearchParams(window.location.search);
       const state = startQuiz(quiz, { cel: params.get('cel'), o: params.get('o') }, features);
       this.state.set(state);
@@ -233,8 +230,7 @@ export class QuizPage {
       ),
     ];
     for (const line of lines) {
-      this.analytics.track('add_to_order', line);
-      this.draft.put(line, PATH);
+      this.draft.add(line, PATH);
     }
     void this.router.navigate(['/zakaz']);
   }
@@ -243,7 +239,5 @@ export class QuizPage {
     this.analytics.track('contact_telegram');
   }
 
-  protected text(template: string): string {
-    return this.content.text(template);
-  }
+  protected readonly text = this.content.text;
 }

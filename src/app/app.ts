@@ -3,7 +3,7 @@ import { Component, PLATFORM_ID, inject } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { Analytics } from './core/analytics';
-import { Content } from './core/content';
+import { site } from './core/site-data';
 
 @Component({
   selector: 'app-root',
@@ -24,7 +24,7 @@ import { Content } from './core/content';
   styleUrl: './app.css',
 })
 export class App {
-  protected readonly name = inject(Content).site.name;
+  protected readonly name = site.name;
 
   constructor() {
     // Просмотр — при каждой смене страницы, в браузере (при пререндере аналитики нет)

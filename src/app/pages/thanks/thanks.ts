@@ -1,8 +1,8 @@
 import { Component, afterNextRender, computed, inject, input, signal } from '@angular/core';
-import { deliveryDays, deliveryWindow, formatDeliveryWindow } from '../../../../domain/delivery';
 import { formatPrice } from '../../../../domain/pricing';
 import { BrowserStorage } from '../../core/browser-storage';
 import { Content } from '../../core/content';
+import { deliveryWhen } from '../../core/delivery-when';
 import { Seo } from '../../core/seo';
 import { LAST_ORDER_KEY } from '../../core/draft';
 
@@ -19,7 +19,7 @@ export class Thanks {
   private readonly content = inject(Content);
   private readonly storage = inject(BrowserStorage);
   protected readonly site = this.content.site;
-  protected readonly consultantUrl = `https://t.me/${this.site.consultant.telegram}`;
+  protected readonly consultantUrl = this.content.consultantUrl;
 
   private readonly last = signal<{ number: string; total: number } | null>(null);
   protected readonly number = computed(() => {
@@ -32,7 +32,7 @@ export class Thanks {
   });
 
   private readonly delivery = this.content.delivery;
-  protected readonly when = signal(deliveryDays(this.delivery));
+  protected readonly when = deliveryWhen(this.delivery, { before: '', after: 'обычно ' });
 
   constructor() {
     inject(Seo).set({
@@ -49,7 +49,6 @@ export class Thanks {
       if (typeof saved?.number === 'string' && typeof saved.total === 'number') {
         this.last.set({ number: saved.number, total: saved.total });
       }
-      this.when.set(`обычно ${formatDeliveryWindow(deliveryWindow(new Date(), this.delivery))}`);
     });
   }
 }

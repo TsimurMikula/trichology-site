@@ -1,9 +1,8 @@
-import { inject } from '@angular/core';
 import type { CanMatchFn, ResolveFn, Routes } from '@angular/router';
-import { Content } from './core/content';
+import { site } from './core/site-data';
 
-const siteName: ResolveFn<string> = () => inject(Content).site.name;
-const notFoundTitle: ResolveFn<string> = () => `Страница не найдена — ${inject(Content).site.name}`;
+const siteName: ResolveFn<string> = () => site.name;
+const notFoundTitle: ResolveFn<string> = () => `Страница не найдена — ${site.name}`;
 const loadNotFound = () => import('./pages/not-found/not-found').then((m) => m.NotFound);
 
 /** Адрес /tovar/<slug> существует, только если такой товар есть в данных; иначе — 404. */

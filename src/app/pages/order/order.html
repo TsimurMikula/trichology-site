@@ -203,9 +203,9 @@
         Не получилось отправить заказ. Отправьте его консультанту в Telegram — текст уже готов:
       </p>
       <p class="ready-text">{{ p.text }}</p>
-      <app-button variant="outline" (pressed)="copyAndOpenTelegram(p.text)"
-        >Отправить заказ в Telegram</app-button
-      >
+      <button type="button" class="button outline" (click)="copyAndOpenTelegram(p.text)">
+        Отправить заказ в Telegram
+      </button>
       } } } @if (errors().form; as error) {
       <p class="error" role="alert">{{ error }}</p>
       }
@@ -219,7 +219,9 @@
   </div>
 
   <app-sticky-bar label="к оплате на почте" [value]="formatPrice(toPay())">
-    <app-button (pressed)="submit()">{{ sending() ? 'Отправляем…' : 'Заказать' }}</app-button>
+    <button type="button" class="button" (click)="submit()">
+      {{ sending() ? 'Отправляем…' : 'Заказать' }}
+    </button>
   </app-sticky-bar>
   }
 </main>

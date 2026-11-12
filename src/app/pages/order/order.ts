@@ -38,7 +38,6 @@ import { Content } from '../../core/content';
 import { Draft, LAST_ORDER_KEY } from '../../core/draft';
 import { features, messages, promos } from '../../core/order-data';
 import { Seo } from '../../core/seo';
-import { Button } from '../../ui/button';
 import { StickyBar } from '../../ui/sticky-bar';
 import { mountTurnstile, type TurnstileHandle } from './turnstile';
 
@@ -52,7 +51,7 @@ type Problem =
 /** Оформление заказа /zakaz: позиции из черновика, получатель, отделение, промокод, итог. */
 @Component({
   selector: 'app-order',
-  imports: [RouterLink, Button, StickyBar],
+  imports: [RouterLink, StickyBar],
   templateUrl: './order.html',
   styleUrl: './order.css',
 })
@@ -69,7 +68,7 @@ export class Order {
   protected readonly site = this.content.site;
   protected readonly delivery = this.content.delivery;
   protected readonly features = features;
-  protected readonly consultantUrl = `https://t.me/${this.site.consultant.telegram}`;
+  protected readonly consultantUrl = this.content.consultantUrl;
 
   /** Черновик читается после показа: в HTML пререндера его нет. */
   protected readonly ready = signal(false);

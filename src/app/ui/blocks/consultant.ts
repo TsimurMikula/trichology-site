@@ -12,7 +12,7 @@ import { Content } from '../../core/content';
 export class ConsultantBlock {
   readonly block = input.required<BlockOf<'consultant'>>();
   private readonly analytics = inject(Analytics);
-  protected readonly url = `https://t.me/${inject(Content).site.consultant.telegram}`;
+  protected readonly url = inject(Content).consultantUrl;
 
   protected contact(): void {
     this.analytics.track('contact_telegram');

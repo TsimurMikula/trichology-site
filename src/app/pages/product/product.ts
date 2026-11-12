@@ -6,12 +6,10 @@ import {
   inject,
   input,
   linkedSignal,
-  signal,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { parseEntryParams } from '../../../../domain/entry';
 import { breadcrumbJsonLd, productJsonLd } from '../../../../domain/jsonld';
-import { deliveryDays, deliveryWindow, formatDeliveryWindow } from '../../../../domain/delivery';
 import { imageUrl } from '../../../../domain/images';
 import {
   deliveryTotal,
@@ -23,6 +21,7 @@ import {
 import { Analytics } from '../../core/analytics';
 import { Catalog } from '../../core/catalog';
 import { Content } from '../../core/content';
+import { deliveryWhen } from '../../core/delivery-when';
 import { Draft } from '../../core/draft';
 import { Seo } from '../../core/seo';
 import { Crumbs } from '../../ui/crumbs';
@@ -49,6 +48,7 @@ export class Product {
   private readonly router = inject(Router);
 
   protected readonly site = this.content.site;
+  protected readonly consultantUrl = this.content.consultantUrl;
   protected readonly delivery = this.content.delivery;
 
   protected readonly product = computed(() => {
@@ -77,16 +77,12 @@ export class Product {
     ),
   );
 
-  private readonly views = computed(() =>
-    this.product().packs.map((p) => packView(this.product(), p)),
-  );
-
   protected readonly options = computed(() => packOptions(this.product()));
 
   private readonly view = computed(() => {
-    const view = this.views()[this.selected()];
-    if (!view) throw new Error('Фасовка не выбрана');
-    return view;
+    const pack = this.product().packs[this.selected()];
+    if (!pack) throw new Error('Фасовка не выбрана');
+    return packView(this.product(), pack);
   });
 
   protected readonly price = computed(() => formatPrice(this.view().price));
@@ -100,7 +96,7 @@ export class Product {
   );
 
   /** В HTML — «за 2–4 дня»; точные даты ставим после показа (пререндер замораживает время). */
-  protected readonly deliveryWhen = signal(`за ${deliveryDays(this.delivery)}`);
+  protected readonly deliveryWhen = deliveryWhen(this.delivery);
 
   protected readonly breadcrumbs = computed(() => {
     const section = this.section();
@@ -128,7 +124,6 @@ export class Product {
     });
 
     afterNextRender(() => {
-      this.deliveryWhen.set(formatDeliveryWindow(deliveryWindow(new Date(), this.delivery)));
       this.selectPackFromUrl();
       this.analytics.track('view_item', { productId: this.product().id });
     });
@@ -141,17 +136,14 @@ export class Product {
     if (index >= 0) this.selected.set(index);
   }
 
-  protected text(template: string): string {
-    return this.content.text(template);
-  }
+  protected readonly text = this.content.text;
 
   protected readonly orderHref = computed(() => orderHref(this.product().id, this.view().units));
 
   protected order(event: MouseEvent): void {
     event.preventDefault();
     const line = { productId: this.product().id, units: this.view().units };
-    this.analytics.track('add_to_order', line);
-    this.draft.put(line, this.path());
+    this.draft.add(line, this.path());
     void this.router.navigate(['/zakaz']);
   }
 

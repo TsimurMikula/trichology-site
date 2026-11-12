@@ -10,9 +10,5 @@ import { Content } from '../../core/content';
 })
 export class FaqBlock {
   readonly block = input.required<BlockOf<'faq'>>();
-  private readonly content = inject(Content);
-
-  protected text(template: string): string {
-    return this.content.text(template);
-  }
+  protected readonly text = inject(Content).text;
 }

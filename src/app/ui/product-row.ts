@@ -9,7 +9,6 @@ import {
   unitsLabel,
 } from '../../../domain/pricing';
 import type { Product } from '../../../domain/schema';
-import { Analytics } from '../core/analytics';
 import { Draft } from '../core/draft';
 
 /** Товар в списке: название, для чего, цена штуки, «В заказ» (1 шт.). Скрытые в списки не попадают. */
@@ -25,7 +24,6 @@ export class ProductRow {
   readonly entry = input.required<string>();
 
   private readonly draft = inject(Draft);
-  private readonly analytics = inject(Analytics);
 
   private readonly pack = computed(() => pickPack(this.product(), 1));
   protected readonly price = computed(() =>
@@ -49,7 +47,6 @@ export class ProductRow {
   protected add(event: MouseEvent): void {
     event.preventDefault();
     const line = { productId: this.product().id, units: this.pack().units };
-    this.analytics.track('add_to_order', line);
-    this.draft.put(line, this.entry());
+    this.draft.add(line, this.entry());
   }
 }

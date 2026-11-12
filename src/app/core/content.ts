@@ -13,8 +13,9 @@ export class Content {
     return site.sections.find((s) => s.id === id);
   }
 
-  /** Подставляет числа из настроек: «Доставка {delivery.price} BYN». */
-  text(template: string): string {
-    return fill(template, this.vars);
-  }
+  /** Подставляет числа из настроек: «Доставка {delivery.price} BYN». Стрелка — можно передать как есть. */
+  readonly text = (template: string): string => fill(template, this.vars);
+
+  /** Чат консультанта в Telegram. */
+  readonly consultantUrl = `https://t.me/${site.consultant.telegram}`;
 }

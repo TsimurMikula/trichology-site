@@ -41,11 +41,7 @@
   </section>
   }
 
-  <a
-    class="consultant"
-    [href]="'https://t.me/' + site.consultant.telegram"
-    rel="noopener"
-    (click)="contactConsultant()"
+  <a class="consultant" [href]="consultantUrl" rel="noopener" (click)="contactConsultant()"
     >Задать вопрос консультанту в Telegram</a
   >
 

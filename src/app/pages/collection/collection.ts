@@ -78,7 +78,5 @@ export class CollectionPage {
     });
   }
 
-  protected text(template: string): string {
-    return this.content.text(template);
-  }
+  protected readonly text = this.content.text;
 }

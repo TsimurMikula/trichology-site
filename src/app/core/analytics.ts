@@ -1,21 +1,27 @@
 import { Injectable } from '@angular/core';
-import { createTracker, type AnalyticsData, type AnalyticsEvent } from '../../../domain/track';
-import { googleAdapter } from './google';
-import { metrikaAdapter } from './metrika';
+import type { AnalyticsData, AnalyticsEvent, Track } from '../../../domain/track';
 import { analytics } from './site-data';
 
-/** `track(event, data?)` — единая точка (логика — `domain/track`). Сервисы включаются в `analytics.json`; Meta и TikTok добавит задача 10. */
+const ANY_ENABLED = analytics.metrika.enabled || analytics.google.enabled;
+
+/**
+ * `track(event, data?)` — единая точка (логика — `domain/track`). Сервисы включаются в `analytics.json`;
+ * код отправки (`tracker.ts`) не входит в стартовый JS и не грузится, пока все сервисы выключены.
+ * События ждут загрузки куска и уходят в том же порядке. Meta и TikTok добавит задача 10.
+ */
 @Injectable({ providedIn: 'root' })
 export class Analytics {
-  private readonly metrika = metrikaAdapter(analytics.metrika.counterId);
-  private readonly google = googleAdapter(analytics.google.tagId, {
-    conversion: analytics.google.conversion,
-  });
-  private readonly send = createTracker([this.metrika, this.google], (adapter) =>
-    adapter === this.metrika ? analytics.metrika.enabled : analytics.google.enabled,
-  );
+  private send?: Promise<Track>;
 
   track(event: AnalyticsEvent, data?: AnalyticsData): void {
-    this.send(event, data);
+    if (!ANY_ENABLED) return;
+    this.send ??= import('./tracker').then((m) => m.createSend());
+    // Кусок не загрузился (нет сети) — аналитика молча пропускает событие, сайт работает.
+    this.send.then(
+      (send) => {
+        send(event, data);
+      },
+      () => undefined,
+    );
   }
 }

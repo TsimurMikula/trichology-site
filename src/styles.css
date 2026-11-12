@@ -134,7 +134,7 @@ main {
   padding: 0 var(--space-5) var(--space-8);
 }
 
-/* Главная кнопка: <app-button> и ссылки-кнопки (работают и до загрузки скриптов) */
+/* Главная кнопка: <button class="button"> и ссылки-кнопки (работают и до загрузки скриптов) */
 .button {
   box-sizing: border-box;
   display: block;
