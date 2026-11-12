@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import home from '../content/home.json' with { type: 'json' };
+import { watchCsp } from './helpers';
 
 test('главная открывается', async ({ page }) => {
   const response = await page.goto('/');
@@ -34,10 +35,7 @@ test('заголовки защиты и noindex в тестовом окруж�
 });
 
 test('CSP не блокирует страницу', async ({ page }) => {
-  const violations: string[] = [];
-  page.on('console', (m) => {
-    if (m.text().includes('Content Security Policy')) violations.push(m.text());
-  });
+  const violations = watchCsp(page);
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   expect(violations).toEqual([]);

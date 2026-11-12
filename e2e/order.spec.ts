@@ -1,6 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-
-const LOTION = '/tovar/losyon-protiv-vypadeniya-x';
+import { LOTION, fillRecipient, watchCsp } from './helpers';
 
 const startOrder = async (page: Page) => {
   await page.goto(LOTION);
@@ -10,19 +9,12 @@ const startOrder = async (page: Page) => {
   await expect(page.locator('.line select')).toHaveValue('3');
 };
 
-const fillRecipient = async (page: Page) => {
-  await page.getByLabel('Фамилия и имя').fill('Иванова Анна');
-  await page.getByLabel('Телефон').fill('80291234567');
-  await page.getByLabel('Город или населённый пункт').fill('Смолевичи');
-  await page.getByLabel('Индекс (необязательно)').fill('222201');
-};
-
 test.describe('сквозной заказ', () => {
   test('карточка → заказ → «Заказ принят» с номером и суммой', async ({ page }) => {
     await startOrder(page);
     await expect(page.getByText('Мерная пипетка и памятка по применению')).toBeVisible();
     await expect(page.locator('.row.sum')).toContainText('275 BYN');
-    await fillRecipient(page);
+    await fillRecipient(page, { index: true });
     await page.getByText('Есть промокод?').click();
     await page.getByLabel('Промокод').fill('anna10');
     await expect(page.getByText('Скидка 27 BYN')).toBeVisible();
@@ -42,7 +34,7 @@ test.describe('сквозной заказ', () => {
       route.fulfill({ status: 409, json: { total: 30000 } }),
     );
     await startOrder(page);
-    await fillRecipient(page);
+    await fillRecipient(page, { index: true });
     await page.getByRole('button', { name: 'Заказать' }).click();
     await expect(page.getByText('Цена обновилась: к оплате 300 BYN.')).toBeVisible();
     await expect(page.locator('.row.sum')).toContainText('300 BYN');
@@ -53,7 +45,7 @@ test.describe('сквозной заказ', () => {
 
   test('после заказа черновик пуст', async ({ page }) => {
     await startOrder(page);
-    await fillRecipient(page);
+    await fillRecipient(page, { index: true });
     await page.getByRole('button', { name: 'Заказать' }).click();
     await expect(page).toHaveURL(/\/spasibo/, { timeout: 15_000 });
     await page.goto('/zakaz');
@@ -62,7 +54,7 @@ test.describe('сквозной заказ', () => {
 
   test('двойное нажатие — один запрос', async ({ page }) => {
     await startOrder(page);
-    await fillRecipient(page);
+    await fillRecipient(page, { index: true });
     let posts = 0;
     page.on('request', (r) => {
       if (r.url().endsWith('/api/order') && r.method() === 'POST') posts++;
@@ -99,7 +91,7 @@ test.describe('сквозной заказ', () => {
       route.fulfill({ status: 503, json: { error: 'unavailable' } }),
     );
     await startOrder(page);
-    await fillRecipient(page);
+    await fillRecipient(page, { index: true });
     await page.getByRole('button', { name: 'Заказать' }).click();
     await expect(page.getByRole('button', { name: 'Отправить заказ в Telegram' })).toBeVisible();
     await expect(page.locator('.ready-text')).toContainText('Лосьон против выпадения, 100 мл ×3');
@@ -108,10 +100,7 @@ test.describe('сквозной заказ', () => {
   });
 
   test('CSP не блокирует страницу заказа и капчу', async ({ page }) => {
-    const violations: string[] = [];
-    page.on('console', (m) => {
-      if (m.text().includes('Content Security Policy')) violations.push(m.text());
-    });
+    const violations = watchCsp(page);
     const captchaScript = page.waitForRequest(/challenges\.cloudflare\.com\/turnstile/);
     await startOrder(page);
     await captchaScript; // капча на /zakaz действительно загружается

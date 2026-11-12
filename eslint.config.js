@@ -141,11 +141,7 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
   },
   {
-    files: ['**/*.js', '**/*.mjs'],
-    ...tseslint.configs.disableTypeChecked,
-  },
-  {
-    files: ['**/*.html'],
+    files: ['**/*.js', '**/*.mjs', '**/*.html'],
     ...tseslint.configs.disableTypeChecked,
   },
 );

@@ -4,6 +4,5 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     include: ['domain/**/*.test.ts', 'worker/**/*.test.ts', 'content/**/*.test.ts'],
-    passWithNoTests: true,
   },
 });

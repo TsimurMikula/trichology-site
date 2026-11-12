@@ -1,13 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
+import { LOTION, fillRecipient } from './helpers';
 
-const LOTION = '/tovar/losyon-protiv-vypadeniya-x';
 const HIDDEN_ID = 'shampoo-x-oily';
-
-const fillRecipient = async (page: Page) => {
-  await page.getByLabel('Фамилия и имя').fill('Иванова Анна');
-  await page.getByLabel('Телефон').fill('80291234567');
-  await page.getByLabel('Город или населённый пункт').fill('Смолевичи');
-};
 
 /**
  * Отправить заказ и вернуть тело запроса. Сервер подменён: настоящих заказов эти тесты не создают

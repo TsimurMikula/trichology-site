@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import site from '../content/site.json' with { type: 'json' };
+import { LOTION, watchCsp } from './helpers';
 
-const LOTION = '/tovar/losyon-protiv-vypadeniya-x';
 const SERUM = '/tovar/syvorotka-v-ampulah-x';
 const HIDDEN = '/tovar/shampun-dlya-zhirnoj-kozhi-x';
 
@@ -65,10 +65,7 @@ test.describe('карточка товара', () => {
   });
 
   test('CSP не блокирует карточку', async ({ page }) => {
-    const violations: string[] = [];
-    page.on('console', (m) => {
-      if (m.text().includes('Content Security Policy')) violations.push(m.text());
-    });
+    const violations = watchCsp(page);
     await page.goto(LOTION);
     await page.waitForLoadState('networkidle');
     expect(violations).toEqual([]);

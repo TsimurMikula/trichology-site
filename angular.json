@@ -17,7 +17,11 @@
           "builder": "@angular/build:application",
           "options": {
             "browser": "src/main.ts",
-            "outputPath": { "base": "dist", "browser": "browser", "server": "server" },
+            "outputPath": {
+              "base": "dist",
+              "browser": "browser",
+              "server": "server"
+            },
             "tsConfig": "tsconfig.app.json",
             "assets": [
               {
@@ -59,17 +63,11 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "configurations": {
-            "production": {
-              "buildTarget": "gustota:build:production"
-            },
             "development": {
               "buildTarget": "gustota:build:development"
             }
           },
           "defaultConfiguration": "development"
-        },
-        "test": {
-          "builder": "@angular/build:unit-test"
         }
       }
     }

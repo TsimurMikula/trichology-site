@@ -5,14 +5,7 @@
 // 4. проверка: у каждого встроенного <script> хеш есть в CSP, иначе браузер его заблокирует.
 import { createHash } from 'node:crypto';
 import { brotliCompressSync } from 'node:zlib';
-import {
-  copyFileSync,
-  existsSync,
-  readFileSync,
-  readdirSync,
-  statSync,
-  writeFileSync,
-} from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { INLINE_SCRIPT_HASHES, SECURITY_HEADERS } from '../worker/src/headers.ts';
 
@@ -28,14 +21,12 @@ copyFileSync(`${dir}/404/index.html`, `${dir}/404.html`);
 const headerLines = Object.entries(SECURITY_HEADERS).map(([name, value]) => `  ${name}: ${value}`);
 writeFileSync(`${dir}/_headers`, `/*\n${headerLines.join('\n')}\n`);
 
-const htmlFiles = (d) =>
-  readdirSync(d).flatMap((f) => {
-    const p = join(d, f);
-    return statSync(p).isDirectory() ? htmlFiles(p) : p.endsWith('.html') ? [p] : [];
-  });
+const htmlFiles = readdirSync(dir, { recursive: true })
+  .filter((f) => f.endsWith('.html'))
+  .map((f) => join(dir, f));
 
 const inlineScript = /<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g;
-for (const file of htmlFiles(dir)) {
+for (const file of htmlFiles) {
   for (const [, attrs, body] of readFileSync(file, 'utf8').matchAll(inlineScript)) {
     if (/type="application\/(ld\+)?json"/.test(attrs)) continue; // данные (в т.ч. JSON-LD), не код
     const hash = `'sha256-${createHash('sha256').update(body).digest('base64')}'`;
