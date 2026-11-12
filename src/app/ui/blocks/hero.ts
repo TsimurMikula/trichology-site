@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { formatPrice, orderHref, packView, pickPack, unitsLabel } from '../../../../domain/pricing';
+import { formatPrice, orderHref, packView, pickPack, forUnits } from '../../../../domain/pricing';
 import type { BlockOf, Product } from '../../../../domain/schema';
 import { Photo } from '../photo';
 
@@ -21,7 +21,7 @@ export class HeroBlock {
   protected readonly canOrder = computed(() => this.product().visible && this.product().inStock);
   protected readonly price = computed(
     () =>
-      `${formatPrice(packView(this.product(), this.pack()).price)} за ${unitsLabel(this.pack().units, this.product().unitNames)}`,
+      `${formatPrice(packView(this.product(), this.pack()).price)} ${forUnits(this.pack().units, this.product())}`,
   );
   protected readonly href = computed(() => orderHref(this.product().id, this.pack().units));
   protected readonly gift = computed(() => this.pack().gift);

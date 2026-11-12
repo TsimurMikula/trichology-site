@@ -6,7 +6,7 @@ import {
   orderable,
   packView,
   pickPack,
-  unitsLabel,
+  forUnits,
 } from '../../../domain/pricing';
 import type { Product } from '../../../domain/schema';
 import { Draft } from '../core/draft';
@@ -29,7 +29,7 @@ export class ProductRow {
   protected readonly price = computed(() =>
     formatPrice(packView(this.product(), this.pack()).price),
   );
-  protected readonly unit = computed(() => unitsLabel(this.pack().units, this.product().unitNames));
+  protected readonly unit = computed(() => forUnits(this.pack().units, this.product()));
   protected readonly canOrder = computed(() =>
     orderable({ productId: this.product().id, units: this.pack().units }, [this.product()]),
   );

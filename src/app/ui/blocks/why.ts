@@ -1,6 +1,5 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import type { BlockOf } from '../../../../domain/schema';
-import { Content } from '../../core/content';
 
 /** «Почему мы»: короткие доводы; числа из настроек подставляются в текст. */
 @Component({
@@ -10,5 +9,4 @@ import { Content } from '../../core/content';
 })
 export class WhyBlock {
   readonly block = input.required<BlockOf<'why'>>();
-  protected readonly text = inject(Content).text;
 }

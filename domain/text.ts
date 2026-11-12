@@ -37,3 +37,15 @@ export const fill = (template: string, vars: TextVars): string =>
     if (value === undefined) throw new Error(`Неизвестная подстановка {${key}}`);
     return value;
   });
+
+/** Заполняет подстановки во всех строках данных (объекты и массивы любой глубины); исходные данные не меняет. */
+export const fillTexts = <T>(value: T, vars: TextVars): T => {
+  if (typeof value === 'string') return fill(value, vars) as T;
+  if (Array.isArray(value)) return value.map((item: unknown) => fillTexts(item, vars)) as T;
+  if (value !== null && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, fillTexts(item, vars)]),
+    ) as T;
+  }
+  return value;
+};

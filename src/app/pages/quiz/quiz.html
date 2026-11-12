@@ -73,7 +73,7 @@
     <li>{{ reason }}</li>
     }
   </ul>
-  <p class="pay">{{ text(site.payLine) }}</p>
+  <p class="pay">{{ payLine }}</p>
   <p class="more">
     <a [routerLink]="['/tovar', o.product.slug]">Подробнее о средстве</a>
     @if (features.saveQuizToTelegram) {

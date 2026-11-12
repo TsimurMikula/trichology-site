@@ -77,6 +77,4 @@ export class CollectionPage {
       });
     });
   }
-
-  protected readonly text = this.content.text;
 }

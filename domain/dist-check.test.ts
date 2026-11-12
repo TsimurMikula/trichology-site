@@ -115,4 +115,26 @@ describe('checkDist', () => {
     expect(run(built)).toEqual([]);
     expect(run(built, { metaExempt: [] }).length).toBeGreaterThan(0);
   });
+
+  it('незаполненная подстановка в тексте или в title — нарушение', () => {
+    const built = full({
+      '/a': html('/a', { title: 'Доставка {delivery.price} BYN', links: ['/'] }).replace(
+        '<body>',
+        '<body><p>Обычно {delivery.daysMin} дня</p>',
+      ),
+    });
+    const errors = run(built);
+    expect(errors).toContainEqual(expect.stringContaining('/a: не заполнено {delivery.price}'));
+    expect(errors).toContainEqual(expect.stringContaining('/a: не заполнено {delivery.daysMin}'));
+  });
+
+  it('фигурные скобки в скриптах, JSON-LD и стилях — не подстановки', () => {
+    const built = full({
+      '/a': html('/a', { ld: '{"@type":"Product","name":"{x.y}"}', links: ['/'] }).replace(
+        '<body>',
+        '<body><style>.a{color:red}</style><script>var a={b:1};"{site.name}"</script>',
+      ),
+    });
+    expect(run(built)).toEqual([]);
+  });
 });

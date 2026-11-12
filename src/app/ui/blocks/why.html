@@ -5,7 +5,7 @@
   @for (item of block().items; track item.title) {
   <li class="item">
     <span class="item-title">{{ item.title }}</span>
-    <span class="muted">{{ text(item.text) }}</span>
+    <span class="muted">{{ item.text }}</span>
   </li>
   }
 </ul>

@@ -11,6 +11,7 @@ import { Router, RouterLink } from '@angular/router';
 import { parseEntryParams } from '../../../../domain/entry';
 import { breadcrumbJsonLd, productJsonLd } from '../../../../domain/jsonld';
 import { imageUrl } from '../../../../domain/images';
+import { fillTexts, textVars } from '../../../../domain/text';
 import {
   deliveryTotal,
   formatPerDay,
@@ -48,13 +49,14 @@ export class Product {
   private readonly router = inject(Router);
 
   protected readonly site = this.content.site;
+  protected readonly payLine = this.content.payLine;
   protected readonly consultantUrl = this.content.consultantUrl;
   protected readonly delivery = this.content.delivery;
 
   protected readonly product = computed(() => {
     const found = this.catalog.bySlug(this.slug());
     if (!found) throw new Error(`Нет товара «${this.slug()}»`);
-    return found;
+    return fillTexts(found, textVars(this.delivery));
   });
 
   protected readonly path = computed(() => `/tovar/${this.product().slug}`);
@@ -135,8 +137,6 @@ export class Product {
     const index = this.product().packs.findIndex((pack) => pack.units === kol);
     if (index >= 0) this.selected.set(index);
   }
-
-  protected readonly text = this.content.text;
 
   protected readonly orderHref = computed(() => orderHref(this.product().id, this.view().units));
 

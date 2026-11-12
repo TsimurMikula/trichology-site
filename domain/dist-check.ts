@@ -76,6 +76,12 @@ const metaErrors = (page: SitePage, html: string, site: Pick<Site, 'domain'>): s
   return errors;
 };
 
+/** Подстановки вида «{delivery.price}», оставшиеся в видимом тексте и title (скрипты, JSON-LD и стили не в счёт). */
+const unfilled = (html: string): string[] => {
+  const visible = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/g, '');
+  return [...new Set([...visible.matchAll(/\{[a-zA-Z]+(?:\.[a-zA-Z]+)*\}/g)].map((m) => m[0]))];
+};
+
 /** Список нарушений; пустой — сайт собран правильно. */
 export const checkDist = ({
   site,
@@ -99,6 +105,8 @@ export const checkDist = ({
       continue;
     }
     if (!metaExempt.includes(page.path)) errors.push(...metaErrors(page, html, site));
+    for (const placeholder of unfilled(html))
+      errors.push(`${page.path}: не заполнено ${placeholder}`);
 
     const closed = /<meta[^>]*name="robots"[^>]*content="[^"]*noindex/.test(html);
     if (page.indexable && closed) errors.push(`${page.path}: закрыта от поиска, но в sitemap`);

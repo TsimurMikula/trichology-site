@@ -26,6 +26,7 @@
   background: var(--tint);
   color: var(--ink);
   font-size: 0.875rem;
+  line-height: 1.25rem;
 }
 
 .gift.empty {

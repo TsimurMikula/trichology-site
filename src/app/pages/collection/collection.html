@@ -2,7 +2,7 @@
   <app-crumbs [items]="crumbs()" />
 
   <h1>{{ collection().h1 }}</h1>
-  <p class="lead">{{ text(collection().intro) }}</p>
+  <p class="lead">{{ collection().intro }}</p>
 
   @for (product of view().products; track product.id) {
   <app-product-row [product]="product" [entry]="path()" />

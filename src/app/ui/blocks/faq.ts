@@ -1,6 +1,5 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import type { BlockOf } from '../../../../domain/schema';
-import { Content } from '../../core/content';
 
 /** Вопросы и ответы (раскрываются без скриптов). */
 @Component({
@@ -10,5 +9,4 @@ import { Content } from '../../core/content';
 })
 export class FaqBlock {
   readonly block = input.required<BlockOf<'faq'>>();
-  protected readonly text = inject(Content).text;
 }

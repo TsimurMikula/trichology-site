@@ -7,14 +7,12 @@ import { delivery, site } from './site-data';
 export class Content {
   readonly site = site;
   readonly delivery = delivery;
-  private readonly vars = textVars(delivery);
+  /** «Оплата на почте… Доставка {delivery.price} BYN» — с подставленными числами. */
+  readonly payLine = fill(site.payLine, textVars(delivery));
 
   section(id: string) {
     return site.sections.find((s) => s.id === id);
   }
-
-  /** Подставляет числа из настроек: «Доставка {delivery.price} BYN». Стрелка — можно передать как есть. */
-  readonly text = (template: string): string => fill(template, this.vars);
 
   /** Чат консультанта в Telegram. */
   readonly consultantUrl = `https://t.me/${site.consultant.telegram}`;

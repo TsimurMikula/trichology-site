@@ -14,6 +14,15 @@ export const plural = (n: number, forms: readonly [string, string, string]): str
 export const unitsLabel = (units: number, names: readonly [string, string, string]): string =>
   `${String(units)} ${plural(units, names)}`;
 
+/** «за 1 упаковку / 3 упаковки / 1 флакон»: для 1, 21… нужен винительный падеж (`unitAcc`), иначе именительный. */
+export const forUnits = (
+  units: number,
+  product: { unitNames: readonly [string, string, string]; unitAcc?: string | undefined },
+): string => {
+  const [one, few, many] = product.unitNames;
+  return `за ${unitsLabel(units, [product.unitAcc ?? one, few, many])}`;
+};
+
 export interface PackView {
   units: number;
   /** Цена фасовки, копейки. */

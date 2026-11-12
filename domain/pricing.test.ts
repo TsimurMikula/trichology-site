@@ -8,6 +8,7 @@ import {
   pickPack,
   plural,
   unitsLabel,
+  forUnits,
 } from './pricing';
 import type { Product, Promo } from './schema';
 
@@ -54,6 +55,26 @@ describe('plural', () => {
     expect(unitsLabel(3, ['флакон', 'флакона', 'флаконов'])).toBe('3 флакона');
     expect(unitsLabel(6, ['флакон', 'флакона', 'флаконов'])).toBe('6 флаконов');
     expect(unitsLabel(1, ['флакон', 'флакона', 'флаконов'])).toBe('1 флакон');
+  });
+});
+
+describe('forUnits — «за 1 упаковку»', () => {
+  const pack = { unitNames: ['упаковка', 'упаковки', 'упаковок'] as const, unitAcc: 'упаковку' };
+  const bottle = { unitNames: ['флакон', 'флакона', 'флаконов'] as const };
+
+  it.each([
+    [1, 'за 1 упаковку'],
+    [21, 'за 21 упаковку'],
+    [11, 'за 11 упаковок'],
+    [3, 'за 3 упаковки'],
+    [5, 'за 5 упаковок'],
+  ])('%i → %s', (n, text) => {
+    expect(forUnits(n, pack)).toBe(text);
+  });
+
+  it('без винительного падежа — именительный (флакон)', () => {
+    expect(forUnits(1, bottle)).toBe('за 1 флакон');
+    expect(forUnits(2, bottle)).toBe('за 2 флакона');
   });
 });
 

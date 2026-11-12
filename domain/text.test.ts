@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fill, placeholdersIn, textVars } from './text';
+import { fill, fillTexts, placeholdersIn, textVars } from './text';
 import type { Delivery } from './schema';
 
 const delivery: Delivery = {
@@ -37,5 +37,38 @@ describe('fill', () => {
 describe('placeholdersIn', () => {
   it('находит все подстановки', () => {
     expect(placeholdersIn('a {x.y} b {z}')).toEqual(['x.y', 'z']);
+  });
+});
+
+describe('fillTexts', () => {
+  const vars = textVars(delivery);
+
+  it('заполняет строки во вложенных объектах и массивах, остальное не трогает', () => {
+    const data = {
+      title: 'Доставка {delivery.price} BYN',
+      blocks: [
+        { type: 'faq', items: [{ q: 'Срок?', a: '{delivery.daysMin}–{delivery.daysMax} дня' }] },
+      ],
+      count: 3,
+      on: true,
+      none: null,
+    };
+    expect(fillTexts(data, vars)).toEqual({
+      title: 'Доставка 5 BYN',
+      blocks: [{ type: 'faq', items: [{ q: 'Срок?', a: '2–4 дня' }] }],
+      count: 3,
+      on: true,
+      none: null,
+    });
+  });
+
+  it('не меняет исходные данные', () => {
+    const data = { a: '{delivery.price}' };
+    fillTexts(data, vars);
+    expect(data.a).toBe('{delivery.price}');
+  });
+
+  it('неизвестная подстановка — ошибка', () => {
+    expect(() => fillTexts({ a: ['{delivery.cost}'] }, vars)).toThrow('delivery.cost');
   });
 });

@@ -43,6 +43,7 @@ const productSchema = v.strictObject({
   inStock: v.boolean(),
   price: money,
   unitNames: v.tuple([text, text, text]), // 1 флакон, 2 флакона, 5 флаконов
+  unitAcc: v.optional(text), // «за 1 упаковку» — если винительный падеж не совпадает с unitNames[0]
   daysPerUnit: v.nullable(v.pipe(v.number(), v.integer(), v.minValue(1))),
   packs: v.pipe(v.array(packSchema), v.minLength(1)),
   components: v.array(v.strictObject({ productId: id, units: count })),

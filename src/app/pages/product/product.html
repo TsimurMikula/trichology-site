@@ -22,12 +22,12 @@
   } @else {
   <p class="stock out">Сейчас нет в наличии</p>
   }
-  <p class="pay">{{ text(site.payLine) }}</p>
+  <p class="pay">{{ payLine }}</p>
 
   @for (part of product().sections; track part.id) {
   <section class="block">
     <h2 class="block-title">{{ part.title }}</h2>
-    <p>{{ text(part.text) }}</p>
+    <p>{{ part.text }}</p>
   </section>
   } @if (product().faq.length > 0) {
   <section class="block faq">
@@ -35,7 +35,7 @@
     @for (item of product().faq; track item.q) {
     <details>
       <summary>{{ item.q }}</summary>
-      <p>{{ text(item.a) }}</p>
+      <p>{{ item.a }}</p>
     </details>
     }
   </section>

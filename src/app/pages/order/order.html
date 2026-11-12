@@ -118,7 +118,7 @@
       <p class="error" role="alert">{{ error }}</p>
       }
       <p class="hint" id="order-index-hint">
-        Если знаете — отправим быстрее. Не знаете — уточним, когда позвоним
+        Если знаете — отправим быстрее. Не знаете — уточним в Telegram
       </p>
     </div>
 
@@ -183,7 +183,9 @@
         <span>К оплате на почте</span><span>{{ formatPrice(toPay()) }}</span>
       </div>
     </div>
-    <p class="small">Перед отправкой позвоним или напишем, чтобы подтвердить заказ.</p>
+    <p class="small">
+      Сейчас ничего не платите. Перед отправкой напишем в Telegram — без подтверждения не отправим.
+    </p>
 
     <div class="problem" aria-live="polite">
       @if (problem(); as p) { @switch (p.kind) { @case ('price') {

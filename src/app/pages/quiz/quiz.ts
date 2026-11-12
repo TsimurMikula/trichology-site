@@ -62,6 +62,7 @@ export class QuizPage {
   private readonly location = inject(Location);
 
   protected readonly site = this.content.site;
+  protected readonly payLine = this.content.payLine;
   protected readonly features = features;
   protected readonly consultantUrl = this.content.consultantUrl;
 
@@ -241,6 +242,4 @@ export class QuizPage {
   protected contactConsultant(): void {
     this.analytics.track('contact_telegram');
   }
-
-  protected readonly text = this.content.text;
 }
