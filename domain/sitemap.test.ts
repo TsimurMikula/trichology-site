@@ -24,10 +24,11 @@ const content = {
 const byPath = (path: string) => sitePages(content).find((p) => p.path === path);
 
 describe('sitePages', () => {
-  it('перечисляет главную, каталог, подборки, витрины и все товары — включая скрытые', () => {
+  it('перечисляет главную, каталог, подбор, подборки, витрины и все товары — включая скрытые', () => {
     expect(sitePages(content).map((p) => [p.path, p.kind])).toEqual([
       ['/', 'home'],
       ['/tovary', 'catalog'],
+      ['/podbor', 'quiz'],
       ['/one', 'collection'],
       ['/one/draft', 'collection'],
       ['/two', 'collection'],
@@ -39,7 +40,7 @@ describe('sitePages', () => {
   });
 
   it('в индексе: подборка с ≥ 2 товарами и текстом, видимые товары, витрины, главная, каталог', () => {
-    for (const path of ['/', '/tovary', '/one', '/ad', '/tovar/a-slug']) {
+    for (const path of ['/', '/tovary', '/podbor', '/one', '/ad', '/tovar/a-slug']) {
       expect(byPath(path)?.indexable, path).toBe(true);
     }
   });
@@ -59,12 +60,13 @@ describe('sitemapXml', () => {
     expect(locs).toEqual([
       'https://example.by',
       'https://example.by/tovary',
+      'https://example.by/podbor',
       'https://example.by/one',
       'https://example.by/ad',
       'https://example.by/tovar/a-slug',
       'https://example.by/tovar/b-slug',
     ]);
-    expect(xml.match(/<lastmod>2026-11-12<\/lastmod>/g)).toHaveLength(6);
+    expect(xml.match(/<lastmod>2026-11-12<\/lastmod>/g)).toHaveLength(7);
   });
 
   it('XML корректен: заголовок, пространство имён, без закрытых страниц', () => {

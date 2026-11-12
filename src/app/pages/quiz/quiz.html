@@ -1,0 +1,97 @@
+<main class="page quiz" [class.has-bar]="offer() !== null">
+  @switch (phase()) { @case ('question') { @if (question(); as q) {
+  <div class="top">
+    @if (q.number > 1) {
+    <button type="button" class="link" (click)="back()">Назад</button>
+    } @else {
+    <span></span>
+    }
+    <span class="count">{{ q.number }} из {{ q.total }}</span>
+  </div>
+  <progress class="progress" aria-label="Пройдено вопросов" [value]="q.number - 1" [max]="q.total">
+    {{ q.number }} из {{ q.total }}
+  </progress>
+
+  <h1 class="question">{{ q.question.text }}</h1>
+  <div class="options">
+    @for (option of q.options; track option.id) {
+    <button
+      type="button"
+      class="option"
+      [class.selected]="answers()[q.question.id] === option.id"
+      [attr.aria-pressed]="answers()[q.question.id] === option.id"
+      (click)="answer(option.id)"
+    >
+      <b>{{ option.label }}</b>
+      @if (option.hint) {
+      <small>{{ option.hint }}</small>
+      }
+    </button>
+    }
+  </div>
+  <details class="why">
+    <summary>Зачем спрашиваем</summary>
+    <p>{{ q.question.why }}</p>
+  </details>
+  } } @case ('profile') {
+  <div class="top">
+    <button type="button" class="link" (click)="back()">Назад</button>
+  </div>
+  <h1 class="question">Ваш профиль</h1>
+  <p class="said">Вы ответили: {{ summary() }}.</p>
+  <p class="thinking" role="status">Подбираем средство…</p>
+  } @case ('result') {
+  <div class="top">
+    <button type="button" class="link" (click)="back()">Назад</button>
+    <button type="button" class="link" (click)="restart()">Пройти заново</button>
+  </div>
+  @if (offer(); as o) {
+  <h1 class="question">Вам подойдёт: {{ o.product.name }}</h1>
+  <p class="said">Вы ответили: {{ summary() }}.</p>
+  @if (o.rec.note) {
+  <p class="note">{{ o.rec.note }}</p>
+  }
+
+  <div class="course">
+    <app-pack-switch [options]="o.options" [(selected)]="selected" />
+    <app-price-line [price]="price()" [perDay]="perDay()" />
+    <p class="gift" [class.empty]="!gift()">{{ gift() }}</p>
+  </div>
+  <p class="stock">В наличии, доставим {{ deliveryWhen() }}</p>
+
+  @for (addon of o.addons; track addon.product.id; let i = $index) {
+  <label class="addon">
+    <input type="checkbox" [checked]="addonOn()[i]" (change)="toggleAddon(i)" />
+    <span>{{ addon.product.name }}</span>
+    <b>+{{ addon.priceText }}</b>
+  </label>
+  }
+
+  <h2 class="block-title">Почему это средство</h2>
+  <ul class="reasons">
+    @for (reason of o.rec.reasons; track reason) {
+    <li>{{ reason }}</li>
+    }
+  </ul>
+  <p class="pay">{{ text(site.payLine) }}</p>
+  <p class="more">
+    <a [routerLink]="['/tovar', o.product.slug]">Подробнее о средстве</a>
+    @if (features.saveQuizToTelegram) {
+    <a [href]="shareUrl()" target="_blank" rel="noopener">Сохранить подбор в Telegram</a>
+    }
+  </p>
+
+  <app-sticky-bar label="с доставкой" [value]="total()">
+    <!-- Ссылка, а не кнопка: нажатие до загрузки скриптов тоже ведёт в заказ -->
+    <a class="button" [href]="orderHref()" (click)="order($event)">Заказать</a>
+  </app-sticky-bar>
+  } @else if (recommendation(); as advice) { @if (advice.kind === 'advice') {
+  <h1 class="question">{{ advice.title }}</h1>
+  <p class="said">Вы ответили: {{ summary() }}.</p>
+  <p class="advice">{{ advice.text }}</p>
+  <a class="button" [href]="consultantUrl" rel="noopener" (click)="contactConsultant()"
+    >Написать консультанту в Telegram</a
+  >
+  <p class="more"><a routerLink="/tovary">Посмотреть все товары и цены</a></p>
+  } } } }
+</main>

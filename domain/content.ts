@@ -171,11 +171,12 @@ const checkBlocks = (
   return errors;
 };
 
-/** Страницы, на которые можно ссылаться из блоков (подборки, витрины, каталог, служебные). */
+/** Страницы, на которые можно ссылаться из блоков (подборки, витрины, каталог, подбор, служебные). */
 const linkablePaths = ({ collections, landings }: ContentInput): Set<string> =>
   new Set([
     '/',
     '/tovary',
+    '/podbor',
     ...INFO_PATHS,
     ...collections.map((c) => c.path),
     ...landings.map((l) => l.path),

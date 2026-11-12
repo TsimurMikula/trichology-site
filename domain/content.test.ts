@@ -548,14 +548,16 @@ describe('validateContent: главная, служебные страницы, 
     expect(errorsOf(c)).toContain('home.blocks.2: нет страницы «/nigde»');
   });
 
-  it('links на подборку, витрину, каталог и служебную страницу проходит', () => {
+  it('links на подборку, витрину, каталог, подбор и служебную страницу проходит', () => {
     const c = valid();
     c.home.blocks.push({
       type: 'links',
-      items: ['/protiv-vypadeniya/syvorotki', '/boroda', '/tovary', '/kontakty'].map((path) => ({
-        title: 'x',
-        path,
-      })),
+      items: ['/protiv-vypadeniya/syvorotki', '/boroda', '/tovary', '/kontakty', '/podbor'].map(
+        (path) => ({
+          title: 'x',
+          path,
+        }),
+      ),
     });
     expect(validateContent(c)).toEqual([]);
   });

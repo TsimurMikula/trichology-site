@@ -1,4 +1,4 @@
-import { toKopecks } from './pricing';
+import { plural, toKopecks } from './pricing';
 import type { Delivery } from './schema';
 
 const MINSK_OFFSET_MS = 3 * 60 * 60 * 1000; // UTC+3 круглый год
@@ -60,6 +60,10 @@ const MONTHS = [
 const monthName = (month: number): string => MONTHS[month - 1] ?? '';
 
 /** «13–15 ноября», «27 ноября – 2 декабря». */
+/** Срок доставки словами: «2–4 дня». В HTML до показа — точные даты считает браузер. */
+export const deliveryDays = ({ daysMin, daysMax }: Pick<Delivery, 'daysMin' | 'daysMax'>): string =>
+  `${String(daysMin)}–${String(daysMax)} ${plural(daysMax, ['день', 'дня', 'дней'])}`;
+
 export const formatDeliveryWindow = ({ from, to }: DeliveryWindow): string => {
   if (from.month === to.month) {
     const days = from.day === to.day ? String(from.day) : `${String(from.day)}–${String(to.day)}`;

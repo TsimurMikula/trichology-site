@@ -11,24 +11,21 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { parseEntryParams } from '../../../../domain/entry';
 import { breadcrumbJsonLd, productJsonLd } from '../../../../domain/jsonld';
-import { deliveryTotal, deliveryWindow, formatDeliveryWindow } from '../../../../domain/delivery';
-import { imageUrl } from '../../../../domain/images';
 import {
-  courseMonths,
-  formatPerDay,
-  formatPrice,
-  orderHref,
-  packView,
-  plural,
-  unitsLabel,
-} from '../../../../domain/pricing';
+  deliveryDays,
+  deliveryTotal,
+  deliveryWindow,
+  formatDeliveryWindow,
+} from '../../../../domain/delivery';
+import { imageUrl } from '../../../../domain/images';
+import { formatPerDay, formatPrice, orderHref, packView } from '../../../../domain/pricing';
 import { Analytics } from '../../core/analytics';
 import { Catalog } from '../../core/catalog';
 import { Content } from '../../core/content';
 import { Draft } from '../../core/draft';
 import { Seo } from '../../core/seo';
 import { Crumbs } from '../../ui/crumbs';
-import { PackSwitch, type PackOption } from '../../ui/pack-switch';
+import { PackSwitch, packOptions } from '../../ui/pack-switch';
 import { Photo } from '../../ui/photo';
 import { PriceLine } from '../../ui/price-line';
 import { StickyBar } from '../../ui/sticky-bar';
@@ -83,17 +80,7 @@ export class Product {
     this.product().packs.map((p) => packView(this.product(), p)),
   );
 
-  protected readonly options = computed<PackOption[]>(() =>
-    this.views().map((view, i) => {
-      const pack = this.product().packs[i];
-      const months = view.courseDays === null ? 0 : courseMonths(view.courseDays);
-      return {
-        label: unitsLabel(view.units, this.product().unitNames),
-        caption:
-          pack?.badge ?? (months >= 2 ? `курс ${String(months)} мес.` : formatPrice(view.price)),
-      };
-    }),
-  );
+  protected readonly options = computed(() => packOptions(this.product()));
 
   private readonly view = computed(() => {
     const view = this.views()[this.selected()];
@@ -112,9 +99,7 @@ export class Product {
   );
 
   /** В HTML — «за 2–4 дня»; точные даты ставим после показа (пререндер замораживает время). */
-  protected readonly deliveryWhen = signal(
-    `за ${String(this.delivery.daysMin)}–${String(this.delivery.daysMax)} ${plural(this.delivery.daysMax, ['день', 'дня', 'дней'])}`,
-  );
+  protected readonly deliveryWhen = signal(`за ${deliveryDays(this.delivery)}`);
 
   protected readonly breadcrumbs = computed(() => {
     const section = this.section();

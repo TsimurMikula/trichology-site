@@ -1,0 +1,65 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/** Подбор работает с JS: кнопки вариантов — после гидратации. */
+const open = async (page: Page, url: string) => {
+  await page.goto(url);
+  await page.waitForLoadState('networkidle');
+};
+
+const pick = (page: Page, label: string) => page.getByRole('button', { name: label }).click();
+
+test.describe('подбор', () => {
+  test('в HTML — первый вопрос и метаданные страницы', async ({ page }) => {
+    await page.goto('/podbor');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Чего хотите добиться?');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/podbor$/);
+  });
+
+  test('подбор → рекомендация → заказ', async ({ page }) => {
+    await open(page, '/podbor');
+    await pick(page, 'Отрастить волосы, где их стало меньше');
+    await pick(page, 'Для мужчины');
+    await pick(page, 'Пробор и макушка');
+    await pick(page, 'Постепенно, несколько лет');
+    await expect(page.locator('.count')).toHaveText('5 из 5');
+    await pick(page, 'Обычная');
+    await expect(page.getByRole('heading', { name: 'Ваш профиль' })).toBeVisible();
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Вам подойдёт: Миноксидил 5 % Kirkland, 60 мл',
+    );
+    await expect(page).toHaveURL(/\?o=cel-rost_pol-muzh_gde-makushka_kak-gody_kozha-normalnaya$/);
+    await page.getByRole('link', { name: 'Заказать' }).click();
+    await expect(page).toHaveURL(/\/zakaz$/);
+    await expect(page.locator('.line')).toContainText('Миноксидил 5 % Kirkland, 60 мл');
+    await expect(page.locator('.line select')).toHaveValue('3');
+  });
+
+  test('?cel=rost — первый ответ выбран, начинаем со второго вопроса', async ({ page }) => {
+    await open(page, '/podbor?cel=rost');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Для кого подбираем?');
+    await expect(page.locator('.count')).toHaveText('2 из 5');
+    await page.getByRole('button', { name: 'Назад' }).click();
+    await expect(
+      page.getByRole('button', { name: 'Отрастить волосы, где их стало меньше' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('?o= — сразу итог; женщине при беременности — совет консультанта, без товара', async ({
+    page,
+  }) => {
+    await open(page, '/podbor?o=cel-vypadenie_pol-zhen_beremennost-da');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Подберём вместе с консультантом',
+    );
+    await expect(
+      page.getByRole('link', { name: 'Написать консультанту в Telegram' }),
+    ).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Заказать' })).toHaveCount(0);
+  });
+
+  test('битый ?o= — подбор с начала', async ({ page }) => {
+    await open(page, '/podbor?o=cel-luna');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Чего хотите добиться?');
+  });
+});

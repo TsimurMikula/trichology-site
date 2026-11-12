@@ -34,39 +34,37 @@
   "seo": { "title": "…", "description": "…" }
 }
 ```
-Миноксидил: `"excludeIf": { "pol": ["zhen"], "beremennost": ["da"], "sobytie": ["rody"] }`.
+Миноксидил: `"excludeIf": { "pol": ["zhen"], "beremennost": ["da"] }`.
 
 **collections.json** (шаблон один для всех): `[{ "path": "/protiv-vypadeniya/syvorotki", "parent": "/protiv-vypadeniya", "filter": { "section": ["vypadenie"], "type": ["serum", "ampoules"] }, "h1": "…", "intro": "…", "text": "…", "faq": [...], "seo": {...} }]`. Индексируется, только если ≥ 2 видимых товаров и есть `text`; иначе страница есть, но `noindex` (и «Сейчас нет» + соседние подборки, если товаров 0).
 
 **Витрины — `home.json` и `landings.json`:** `{ "path": "/boroda", "seo": {...}, "blocks": [{ "type": "hero", "headline": "…", "productId": "kirkland-5" }, { "type": "products", "productIds": ["kirkland-5"] }, { "type": "timeline", "items": [...] }, { "type": "faq", "items": [...] }] }`. Виды блоков — в §8в. Неизвестный вид или неверные данные блока роняют сборку.
 
-**quiz.json:**
+**quiz.json** (схема — `quizSchema`, пример — сам `content/quiz.json`):
 ```jsonc
 {
-  "entryQuestion": "cel",
-  "questions": [
-    { "id": "cel", "text": "Чего хотите добиться?", "why": "…", "multiple": false,
-      "options": [{ "id": "vypadenie", "label": "Остановить выпадение", "hint": "…", "summary": "волосы выпадают сильнее обычного" }, …, { "id": "boroda", "feature": "boroda", … }] },
-    { "id": "sobytie", "multiple": true, … },
+  "seo": { "title": "…", "description": "…" },
+  "questions": [                       // первый вопрос — вход по ?cel=
+    { "id": "cel", "text": "Чего хотите добиться?", "why": "…",
+      "options": [{ "id": "rost", "label": "…", "hint": "…", "summary": "хотите отрастить волосы…" }, { "id": "boroda", "feature": "boroda", … }] },
     { "id": "pol", "showIf": { "cel": ["vypadenie", "rost", "gusche", "neznayu"] }, … },
     { "id": "beremennost", "showIf": { "pol": ["zhen"] }, … }
   ],
-  "breaks": [{ "after": "gde", "text": "…" }],
-  "rules": [
-    { "id": "pleshi", "when": { "gde": ["pleshi"] }, "result": { "kind": "advice", "cta": "trichologist", "text": "…" } },
-    { "id": "boroda", "when": { "cel": ["boroda"] }, "result": { "kind": "product", "productIds": ["kirkland-5"], "pack": 3, "note": "По инструкции — для кожи головы…", "reasons": ["…"] } },
-    { "id": "rost-muzh", "when": { "cel": ["rost"], "pol": ["muzh"], "gde": ["makushka", "viski"] }, "result": { "kind": "product", "productIds": ["kirkland-5", "folixidil-5"], "reasons": ["…"] } },
-    { "id": "rost-zhen", "when": { "cel": ["rost"], "pol": ["zhen"] }, "result": { "kind": "advice", "cta": "consultant", "text": "…" } },
-    { "id": "default", "when": {}, "result": { "kind": "product", "productIds": ["lotion-x-100"], "reasons": ["…"] } }
+  "rules": [                           // сверху вниз, первое совпавшее побеждает
+    { "id": "beremennost", "when": { "beremennost": ["da"] }, "result": { "kind": "advice", "title": "…", "text": "…" } },
+    { "id": "rost-muzh", "when": { "cel": ["rost", "neznayu"], "pol": ["muzh"], "gde": ["makushka", "viski"], "kak": ["polgoda", "gody"] },
+      "result": { "kind": "product", "productIds": ["kirkland-5"], "pack": 3, "note": "…", "reasons": ["…"] } },
+    { "id": "default", "when": {}, "result": { "kind": "product", "productIds": ["lotion-x-100", "serum-x-10"], "reasons": ["…"] } }
   ],
-  "addons": [{ "when": { "kozha": ["zhirnaya"] }, "productId": "shampoo-x-oily", "checked": true }]
+  "addons": [{ "when": { "kozha": ["zhirnaya"] }, "productId": "shampoo-x-oily", "checked": true }],
+  "fallback": { "title": "…", "text": "…" }   // ни одно правило не дало товар
 }
 ```
-Ответы — всегда списки. `when`: все вопросы совпадают, внутри — любой из ответов. Неотвеченный вопрос не совпадает. `productIds` — первый видимый, в наличии и не запрещённый `excludeIf`; нет такого → следующее правило. `summary` есть у каждого варианта.
+Ответ — один вариант на вопрос (вопросов с несколькими ответами нет, N44). id вопросов и вариантов — `[a-z0-9]` (в `?o=cel-rost_pol-muzh` заняты «-», «_»). `when`: все вопросы совпадают, внутри — любой из вариантов; неотвеченный вопрос не совпадает. `productIds` — первый видимый, в наличии и не запрещённый `excludeIf`; нет такого → следующее правило. Совет (`advice`) — итог без товара: текст + кнопка «Написать консультанту». Подбор заканчивается, как только итог-совет уже точно известен. Товары в правилах — заглушки до прайса поставщика.
 
-**Остальное:** `promos.json` — `[{ code, partner, discount: { type: percent | fixed | none, value }, minTotal, active }]` (коды открыты в коде сайта — для партнёрских это нормально). `delivery.json` — `{ carrier, price, freeFrom, handlingDays, daysMin, daysMax, returns: { days } }`. `messages.json` — шаблоны: сообщение другу, подтверждение покупателю (N34), «Сохранить подбор в Telegram». `features.json` — `{ boroda, promo, remindRefill, reviews, officePicker, saveQuizToTelegram }`. `analytics.json` — `{ metrika, meta, tiktok: { enabled, id } }`. `site.json` — бренд, домен (для абсолютных `canonical`), контакты, реквизиты ИП, консультант, разделы, строка оплаты, `apiBase`, ключ Turnstile, `minReviewsForRating`. `reviews.json` (после запуска) — `{ productId, name, age, rating, weeks, text, photo, verified, date }`; рейтинг показываем с 5 живых отзывов (D51).
+**Остальное:** `promos.json` — `[{ code, partner, discount: { type: percent | fixed | none, value }, minTotal, active }]` (коды открыты в коде сайта — для партнёрских это нормально). `delivery.json` — `{ carrier, price, freeFrom, handlingDays, daysMin, daysMax, returns: { days } }`. `messages.json` — шаблоны: сообщение другу, подтверждение покупателю (N34), «Сохранить подбор в Telegram». `features.json` — `{ promo, remindRefill, boroda, saveQuizToTelegram }` (+ `reviews`, `officePicker` — в своих задачах). `analytics.json` — `{ metrika, meta, tiktok: { enabled, id } }`. `site.json` — бренд, домен (для абсолютных `canonical`), контакты, реквизиты ИП, консультант, разделы, строка оплаты, `apiBase`, ключ Turnstile, `minReviewsForRating`. `reviews.json` (после запуска) — `{ productId, name, age, rating, weeks, text, photo, verified, date }`; рейтинг показываем с 5 живых отзывов (D51).
 
-**`validateContent` (CI):** уникальные `id`, `slug`, пути (товары, подборки, посадочные не пересекаются); все ссылки существуют (подбор, наборы, похожие, блоки, добавки, `excludeIf`, `showIf`, разделы, `filter` подборок, `parent`); одна фасовка по умолчанию; **цена фасовки ≤ штуки × цена за штуку** (защита от устаревшей цены после смены прайса); последнее правило — `when: {}`; `showIf` — только на более ранний вопрос; нет стоп-слов D53 («гарантируем результат», «вылечит», «врач рекомендует»…); неизвестная подстановка `{…}`.
+**`validateContent` (CI):** уникальные `id`, `slug`, пути (товары, подборки, посадочные не пересекаются); все ссылки существуют (подбор, наборы, похожие, блоки, добавки, `excludeIf`, `showIf`, разделы, `filter` подборок, `parent`); одна фасовка по умолчанию; **цена фасовки ≤ штуки × цена за штуку** (защита от устаревшей цены после смены прайса); последнее правило — `when: {}`; `showIf` — только на более ранний вопрос; `feature` варианта — флаг из `features.json`; `excludeIf` — существующие вопросы и варианты; нет стоп-слов D53 («гарантируем результат», «вылечит», «врач рекомендует»…); неизвестная подстановка `{…}`.
 
 **Секреты** — переменные окружения Worker, свои в каждом окружении: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_WEBHOOK_SECRET`, `TURNSTILE_SECRET`.
 

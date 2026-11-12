@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deliveryTotal, deliveryWindow, formatDeliveryWindow } from './delivery';
+import { deliveryDays, deliveryTotal, deliveryWindow, formatDeliveryWindow } from './delivery';
 import type { Delivery } from './schema';
 
 const delivery: Delivery = {
@@ -62,5 +62,12 @@ describe('deliveryTotal', () => {
   it('от порога freeFrom — бесплатно', () => {
     expect(deliveryTotal(15000, delivery)).toBe(0);
     expect(deliveryTotal(14999, delivery)).toBe(500);
+  });
+});
+
+describe('deliveryDays', () => {
+  it('срок доставки словами — для HTML до показа точных дат', () => {
+    expect(deliveryDays(delivery)).toBe('2–4 дня');
+    expect(deliveryDays({ ...delivery, daysMin: 3, daysMax: 5 })).toBe('3–5 дней');
   });
 });
