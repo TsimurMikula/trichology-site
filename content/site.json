@@ -1,10 +1,6 @@
 {
   "name": "Густота",
   "domain": "https://gustota.by",
-  "consultant": {
-    "name": "Консультант",
-    "telegram": "gustota_by"
-  },
   "sections": [
     {
       "id": "vypadenie",
@@ -32,5 +28,5 @@
     }
   },
   "turnstileSiteKey": "1x00000000000000000000AA",
-  "contacts": { "phone": "", "hours": "", "requisites": "" }
+  "contacts": { "telegram": "gustota_by", "viber": "", "phone": "", "hours": "", "requisites": "" }
 }

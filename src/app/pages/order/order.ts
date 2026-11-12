@@ -68,7 +68,7 @@ export class Order {
   protected readonly site = this.content.site;
   protected readonly delivery = this.content.delivery;
   protected readonly features = features;
-  protected readonly consultantUrl = this.content.consultantUrl;
+  protected readonly telegramUrl = this.content.telegramUrl;
 
   /** Черновик читается после показа: в HTML пререндера его нет. */
   protected readonly ready = signal(false);
@@ -307,7 +307,7 @@ export class Order {
     }
   }
 
-  /** Сайт не принял заказ (503 или нет сети): готовый текст для консультанта в Telegram. */
+  /** Сайт не принял заказ (503 или нет сети): готовый текст для магазина в Telegram. */
   private offline(): void {
     const total = this.total();
     const text = fill(messages.fallback, {
@@ -329,7 +329,7 @@ export class Order {
     } catch {
       // нет доступа к буферу — текст виден на странице, его можно выделить
     }
-    window.open(this.consultantUrl, '_blank', 'noopener');
+    window.open(this.telegramUrl, '_blank', 'noopener');
   }
 
   private showErrors(fields: FieldErrors): void {

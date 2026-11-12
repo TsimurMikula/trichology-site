@@ -14,6 +14,10 @@ export class Content {
     return site.sections.find((s) => s.id === id);
   }
 
-  /** Чат консультанта в Telegram. */
-  readonly consultantUrl = `https://t.me/${site.consultant.telegram}`;
+  /** «Вопрос по заказу»: чат магазина в Telegram. */
+  readonly telegramUrl = `https://t.me/${site.contacts.telegram}`;
+  /** Чат в Viber; null — номер ещё не заполнен. */
+  readonly viberUrl = site.contacts.viber
+    ? `viber://chat?number=${encodeURIComponent(site.contacts.viber)}`
+    : null;
 }

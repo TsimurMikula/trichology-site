@@ -200,11 +200,11 @@
       } @case ('rate') {
       <p class="note">
         Слишком много попыток. Напишите нам в
-        <a [href]="consultantUrl" rel="noopener">Telegram</a> — оформим заказ там.
+        <a [href]="telegramUrl" rel="noopener">Telegram</a> — оформим заказ там.
       </p>
       } @case ('offline') {
       <p class="note">
-        Не получилось отправить заказ. Отправьте его консультанту в Telegram — текст уже готов:
+        Не получилось отправить заказ. Отправьте его нам в Telegram — текст уже готов:
       </p>
       <p class="ready-text ym-hide-content">{{ p.text }}</p>
       <button type="button" class="button outline" (click)="copyAndOpenTelegram(p.text)">

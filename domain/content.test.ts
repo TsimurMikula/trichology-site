@@ -5,7 +5,6 @@ const valid = (): ContentInput => ({
   site: {
     name: 'Магазин',
     domain: 'https://example.by',
-    consultant: { name: 'Консультант', telegram: 'consultant_example' },
     sections: [{ id: 'vypadenie', title: 'Против выпадения', path: '/protiv-vypadeniya' }],
     payLine: 'Оплата на почте при получении. Доставка {delivery.price} BYN.',
     catalog: {
@@ -14,7 +13,7 @@ const valid = (): ContentInput => ({
       seo: { title: 'Товары и цены', description: 'Все товары магазина.' },
     },
     turnstileSiteKey: '1x00000000000000000000AA',
-    contacts: { phone: '', hours: '', requisites: '' },
+    contacts: { telegram: 'shop_example', viber: '', phone: '', hours: '', requisites: '' },
   },
   delivery: {
     carrier: 'Белпочта',
@@ -66,7 +65,7 @@ const valid = (): ContentInput => ({
       {
         id: 'zhen',
         when: { pol: ['zhen'] },
-        result: { kind: 'advice', title: 'Подберём вместе', text: 'Напишите консультанту.' },
+        result: { kind: 'advice', title: 'Подберём вместе', text: 'Покажитесь трихологу.' },
       },
       {
         id: 'default',
@@ -114,7 +113,6 @@ const valid = (): ContentInput => ({
           type: 'why',
           items: [{ title: 'Просто', text: 'Оплата на почте. Доставка {delivery.price} BYN.' }],
         },
-        { type: 'consultant' },
         { type: 'faq', items: [{ q: 'Вопрос?', a: 'Ответ.' }] },
         { type: 'text', title: 'О средстве', text: 'Текст.' },
       ],
@@ -387,7 +385,7 @@ describe('validateContent — витрины (задача 04)', () => {
     const errors = errorsOf((c) => {
       landing(c).blocks.push({ type: 'carousel' } as never);
     });
-    expect(errors).toContain('landings.0.blocks.8');
+    expect(errors).toContain('landings.0.blocks.7');
   });
 
   it('лишнее поле в блоке — ошибка (опечатка не пройдёт молча)', () => {
@@ -455,12 +453,12 @@ describe('validateContent — витрины (задача 04)', () => {
   it('стоп-слова D53 и неизвестные подстановки проверяются и в витринах', () => {
     expect(
       errorsOf((c) => {
-        block(c, 7)['text'] = 'Мы гарантируем результат.';
+        block(c, 6)['text'] = 'Мы гарантируем результат.';
       }),
-    ).toContain('content.landings.0.blocks.7.text');
+    ).toContain('content.landings.0.blocks.6.text');
     expect(
       errorsOf((c) => {
-        block(c, 7)['text'] = 'Доставка {delivery.cost}';
+        block(c, 6)['text'] = 'Доставка {delivery.cost}';
       }),
     ).toContain('delivery.cost');
   });

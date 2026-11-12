@@ -51,16 +51,12 @@ test.describe('подбор', () => {
     ).toHaveAttribute('aria-pressed', 'true');
   });
 
-  test('?o= — сразу итог; женщине при беременности — совет консультанта, без товара', async ({
-    page,
-  }) => {
+  test('?o= — сразу итог; женщине при беременности — совет без товара', async ({ page }) => {
     await open(page, '/podbor?o=cel-vypadenie_pol-zhen_beremennost-da');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Подберём вместе с консультантом',
+      'При беременности — только разрешённые средства',
     );
-    await expect(
-      page.getByRole('link', { name: 'Написать консультанту в Telegram' }),
-    ).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Посмотреть все товары и цены' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Заказать' })).toHaveCount(0);
   });
 

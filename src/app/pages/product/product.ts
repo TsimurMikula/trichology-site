@@ -50,7 +50,7 @@ export class Product {
 
   protected readonly site = this.content.site;
   protected readonly payLine = this.content.payLine;
-  protected readonly consultantUrl = this.content.consultantUrl;
+  protected readonly telegramUrl = this.content.telegramUrl;
   protected readonly delivery = this.content.delivery;
 
   protected readonly product = computed(() => {
@@ -147,7 +147,7 @@ export class Product {
     void this.router.navigate(['/zakaz']);
   }
 
-  protected contactConsultant(): void {
+  protected contactTelegram(): void {
     this.analytics.track('contact_telegram', { productId: this.product().id });
   }
 }

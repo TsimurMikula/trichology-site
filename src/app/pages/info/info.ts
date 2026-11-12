@@ -17,8 +17,14 @@ import { Crumbs } from '../../ui/crumbs';
     @if (path() === '/kontakty') {
       <section class="contacts">
         <p>
-          Telegram: <a [href]="telegramUrl">&#64;{{ site.consultant.telegram }}</a>
+          Вопрос по заказу или доставке — Telegram:
+          <a [href]="telegramUrl">&#64;{{ site.contacts.telegram }}</a>
         </p>
+        @if (viberUrl; as viber) {
+          <p>
+            Viber: <a [href]="viber">{{ site.contacts.viber }}</a>
+          </p>
+        }
         @if (site.contacts.phone; as phone) {
           <p>
             Телефон: <a [href]="'tel:' + phone">{{ phone }}</a>
@@ -41,7 +47,8 @@ export class Info {
 
   private readonly content = inject(Content);
   protected readonly site = this.content.site;
-  protected readonly telegramUrl = this.content.consultantUrl;
+  protected readonly telegramUrl = this.content.telegramUrl;
+  protected readonly viberUrl = this.content.viberUrl;
   protected readonly page = computed(() => {
     const found = infoPages.find((p) => p.path === this.path());
     if (!found) throw new Error(`Нет служебной страницы «${this.path()}»`);

@@ -19,7 +19,7 @@ export class Thanks {
   private readonly content = inject(Content);
   private readonly storage = inject(BrowserStorage);
   protected readonly site = this.content.site;
-  protected readonly consultantUrl = this.content.consultantUrl;
+  protected readonly telegramUrl = this.content.telegramUrl;
 
   private readonly last = signal<{ number: string; total: number } | null>(null);
   protected readonly number = computed(() => {

@@ -64,7 +64,6 @@ export const siteSchema = v.strictObject({
     v.url(),
     v.regex(/^https:\/\/[^/]+$/, 'домен с https:// и без «/» на конце'),
   ),
-  consultant: v.strictObject({ name: text, telegram: text }),
   sections: v.array(v.strictObject({ id, title: text, path: slashPath })),
   payLine: text,
   /** Страница /tovary: все товары и цены. */
@@ -75,8 +74,19 @@ export const siteSchema = v.strictObject({
   }),
   /** Публичный ключ Turnstile (сайт). Секрет — только в секретах Worker. */
   turnstileSiteKey: text,
-  /** Контакты для страницы /kontakty. Пустая строка — ещё не заполнено: страница показывает только заполненное. */
-  contacts: v.strictObject({ phone: v.string(), hours: v.string(), requisites: v.string() }),
+  /**
+   * Контакты магазина: «Вопрос по заказу» (карточка, заказ, «Спасибо», подвал, /kontakty) и кнопка Telegram,
+   * если сайт не принял заказ (ADR 0004). Пустая строка — ещё не заполнено: показываем только заполненное.
+   */
+  contacts: v.strictObject({
+    /** Ник Telegram без «@». */
+    telegram: text,
+    /** Номер Viber «+375…» или пусто. */
+    viber: v.string(),
+    phone: v.string(),
+    hours: v.string(),
+    requisites: v.string(),
+  }),
 });
 
 export const deliverySchema = v.pipe(
@@ -126,7 +136,7 @@ export const promosSchema = v.array(promoSchema);
 export const messagesSchema = v.strictObject({
   /** Подтверждение для покупателя (N34): друг копирует из сообщения о заказе. */
   confirmation: text,
-  /** Сайт не принял заказ (503): покупатель отправляет этот текст консультанту в Telegram. */
+  /** Сайт не принял заказ (503): покупатель отправляет этот текст магазину в Telegram. */
   fallback: text,
 });
 
@@ -170,7 +180,6 @@ const blockSchema = v.variant('type', [
     title: blockTitle,
     items: items(titledText),
   }),
-  v.strictObject({ type: v.literal('consultant'), text: v.optional(text) }),
   v.strictObject({
     type: v.literal('faq'),
     title: blockTitle,
@@ -281,7 +290,7 @@ const quizQuestionSchema = v.strictObject({
   options: v.pipe(v.array(quizOptionSchema), v.minLength(2)),
 });
 
-/** Итог без товара: текст и кнопка «Написать консультанту». */
+/** Итог без товара: честный совет и ссылка на каталог. */
 const adviceSchema = titledText;
 
 const quizRuleSchema = v.strictObject({

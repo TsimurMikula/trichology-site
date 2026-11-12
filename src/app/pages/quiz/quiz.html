@@ -91,9 +91,6 @@
   <h1 class="question">{{ advice.title }}</h1>
   <p class="said">Вы ответили: {{ summary() }}.</p>
   <p class="advice">{{ advice.text }}</p>
-  <a class="button" [href]="consultantUrl" rel="noopener" (click)="contactConsultant()"
-    >Написать консультанту в Telegram</a
-  >
-  <p class="more"><a routerLink="/tovary">Посмотреть все товары и цены</a></p>
+  <a class="button" routerLink="/tovary">Посмотреть все товары и цены</a>
   } } } }
 </main>

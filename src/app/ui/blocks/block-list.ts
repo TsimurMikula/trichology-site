@@ -1,7 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import type { Block, Product } from '../../../../domain/schema';
 import { Catalog } from '../../core/catalog';
-import { ConsultantBlock } from './consultant';
 import { FaqBlock } from './faq';
 import { HeroBlock } from './hero';
 import { LinksBlock } from './links';
@@ -15,7 +14,6 @@ import { WhyBlock } from './why';
 @Component({
   selector: 'app-block-list',
   imports: [
-    ConsultantBlock,
     FaqBlock,
     HeroBlock,
     LinksBlock,
@@ -45,9 +43,6 @@ import { WhyBlock } from './why';
       }
       @case ('why') {
         <app-why-block [block]="block" />
-      }
-      @case ('consultant') {
-        <app-consultant-block [block]="block" />
       }
       @case ('faq') {
         <app-faq-block [block]="block" />

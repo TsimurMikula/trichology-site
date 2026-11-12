@@ -41,9 +41,10 @@
   </section>
   }
 
-  <a class="consultant" [href]="consultantUrl" rel="noopener" (click)="contactConsultant()"
-    >Задать вопрос консультанту в Telegram</a
-  >
+  <p class="contact">
+    Вопрос по заказу или доставке?
+    <a [href]="telegramUrl" rel="noopener" (click)="contactTelegram()">Напишите нам в Telegram</a>
+  </p>
 
   @if (available()) {
   <app-sticky-bar label="с доставкой" [value]="total()">

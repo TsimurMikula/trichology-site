@@ -64,7 +64,7 @@ export class QuizPage {
   protected readonly site = this.content.site;
   protected readonly payLine = this.content.payLine;
   protected readonly features = features;
-  protected readonly consultantUrl = this.content.consultantUrl;
+  protected readonly telegramUrl = this.content.telegramUrl;
 
   /** В HTML — первый вопрос (пререндер); ?cel= и ?o= читаем после показа. */
   private readonly state = signal<QuizState>(startQuiz(quiz, { cel: null, o: null }, features));
@@ -239,7 +239,7 @@ export class QuizPage {
     void this.router.navigate(['/zakaz']);
   }
 
-  protected contactConsultant(): void {
+  protected contactTelegram(): void {
     this.analytics.track('contact_telegram');
   }
 }
