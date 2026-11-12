@@ -215,6 +215,13 @@ const checkSitePages = (content: ContentInput): string[] => {
   const { enabled, counterId } = content.analytics.metrika;
   if (enabled && counterId === 0)
     errors.push('analytics.metrika: включена, но нет номера счётчика');
+  const { google } = content.analytics;
+  if (google.enabled && !/^(G|AW)-[A-Z0-9]+$/.test(google.tagId)) {
+    errors.push('analytics.google: включён, но нет номера тега вида G-XXXX или AW-XXXX');
+  }
+  if (google.conversion !== '' && !/^AW-\d+\/[\w-]+$/.test(google.conversion)) {
+    errors.push('analytics.google.conversion: нужна метка вида AW-123456789/AbCdEf');
+  }
   return errors;
 };
 

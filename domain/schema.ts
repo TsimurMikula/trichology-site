@@ -209,6 +209,12 @@ export const pagesSchema = v.array(infoPageSchema);
 /** Сервисы аналитики: вкл / выкл без кода. Номер счётчика — из кабинета Метрики. */
 export const analyticsSchema = v.strictObject({
   metrika: v.strictObject({ enabled: v.boolean(), counterId: days }),
+  /** Тег Google: GA4 (`G-…`) и/или Google Ads (`AW-…`); `conversion` — метка конверсии «AW-123/abc», может быть пустой. */
+  google: v.strictObject({
+    enabled: v.boolean(),
+    tagId: v.string(),
+    conversion: v.string(),
+  }),
 });
 
 const slugPart = '[a-z0-9]+(?:-[a-z0-9]+)*';

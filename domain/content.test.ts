@@ -39,7 +39,10 @@ const valid = (): ContentInput => ({
     fallback: '{items}. {name}, {phone}.',
   },
   features: { promo: true, remindRefill: true },
-  analytics: { metrika: { enabled: false, counterId: 0 } },
+  analytics: {
+    metrika: { enabled: false, counterId: 0 },
+    google: { enabled: false, tagId: '', conversion: '' },
+  },
   home: {
     seo: { title: 'Магазин', description: 'Описание главной' },
     blocks: [
@@ -552,5 +555,27 @@ describe('validateContent: главная, служебные страницы, 
     const c = valid();
     c.pages[0] = { ...c.pages[0]!, blocks: [{ type: 'text', text: 'Мы гарантируем рост.' }] };
     expect(errorsOf(c)).toContain('content.pages.0.blocks.0.text: стоп-слово');
+  });
+});
+
+describe('validateContent: тег Google (аналитика и реклама)', () => {
+  const errorsOf = (c: ContentInput) => validateContent(c).join('\n');
+
+  it('включён без номера тега → ошибка; G- и AW- проходят', () => {
+    const c = valid();
+    c.analytics.google = { enabled: true, tagId: '', conversion: '' };
+    expect(errorsOf(c)).toContain('analytics.google: включён, но нет номера тега');
+    c.analytics.google = { enabled: true, tagId: 'G-ABC123', conversion: '' };
+    expect(validateContent(c)).toEqual([]);
+    c.analytics.google = { enabled: true, tagId: 'AW-123456789', conversion: '' };
+    expect(validateContent(c)).toEqual([]);
+  });
+
+  it('метка конверсии неверного вида → ошибка; верная проходит', () => {
+    const c = valid();
+    c.analytics.google = { enabled: true, tagId: 'AW-123456789', conversion: '123/abc' };
+    expect(errorsOf(c)).toContain('analytics.google.conversion');
+    c.analytics.google.conversion = 'AW-123456789/AbCdEf';
+    expect(validateContent(c)).toEqual([]);
   });
 });

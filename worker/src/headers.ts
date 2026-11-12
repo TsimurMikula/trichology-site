@@ -15,16 +15,23 @@ const SCRIPT_SRC = [
   'https://mc.yandex.by',
   'https://connect.facebook.net', // Meta
   'https://analytics.tiktok.com', // TikTok
+  'https://www.googletagmanager.com', // Google (GA4, Ads)
   'https://challenges.cloudflare.com', // Turnstile
 ];
+
+// Google: теги GA4 и Google Ads. Список по документации Google — сверить с реальным тегом в задаче 09 (консоль браузера без нарушений CSP).
+const GOOGLE_IMG =
+  'https://www.google.com https://googleads.g.doubleclick.net https://*.google-analytics.com https://*.googletagmanager.com';
+const GOOGLE_CONNECT =
+  'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://stats.g.doubleclick.net https://www.google.com';
 
 export const CSP = [
   "default-src 'self'",
   `script-src ${SCRIPT_SRC.join(' ')}`,
   "style-src 'self' 'unsafe-inline'", // Angular вставляет критический CSS в <style>
-  "img-src 'self' data: https://mc.yandex.ru https://mc.yandex.by https://www.facebook.com https://analytics.tiktok.com",
+  `img-src 'self' data: ${GOOGLE_IMG} https://mc.yandex.ru https://mc.yandex.by https://www.facebook.com https://analytics.tiktok.com`,
   "font-src 'self'",
-  "connect-src 'self' https://mc.yandex.ru https://mc.yandex.by https://www.facebook.com https://analytics.tiktok.com",
+  `connect-src 'self' ${GOOGLE_CONNECT} https://mc.yandex.ru https://mc.yandex.by https://www.facebook.com https://analytics.tiktok.com`,
   'frame-src https://challenges.cloudflare.com',
   "frame-ancestors 'none'",
   "base-uri 'self'",

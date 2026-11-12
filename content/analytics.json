@@ -1,3 +1,4 @@
 {
-  "metrika": { "enabled": false, "counterId": 0 }
+  "metrika": { "enabled": false, "counterId": 0 },
+  "google": { "enabled": false, "tagId": "", "conversion": "" }
 }

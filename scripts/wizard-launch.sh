@@ -301,6 +301,28 @@ step "Добавить ресурс → Домен gustota.by → подтвер
 step "Sitemaps → sitemap.xml."
 pause "Оба сайта подтверждены? Enter."
 
+say "Google Analytics 4 и Google Ads (реклама). Можно пропустить (Enter) и вернуться позже."
+open_url "https://analytics.google.com"
+step "Админ → Создать ресурс → поток данных «Веб» → gustota.by → скопируйте Идентификатор показателей (G-XXXXXXX)."
+ask GOOGLE_TAG_ID "ID тега GA4 (G-…) или Google Ads (AW-…), пусто — пропустить:"
+GOOGLE_CONVERSION=""
+if [[ "$GOOGLE_TAG_ID" == AW-* ]]; then
+  open_url "https://ads.google.com/aw/conversions"
+  step "Конверсии → Новая → Веб-сайт → вручную → событие «Покупка», значение: использовать значения из тега, BYN."
+  step "Скопируйте «Идентификатор конверсии» и «Ярлык» → получится AW-123456789/AbCdEf."
+  ask GOOGLE_CONVERSION "Метка конверсии (AW-…/…), пусто — пропустить:"
+fi
+if [ -n "$GOOGLE_TAG_ID" ]; then
+  GOOGLE_TAG_ID="$GOOGLE_TAG_ID" GOOGLE_CONVERSION="$GOOGLE_CONVERSION" node -e '
+    const fs = require("fs");
+    const p = "content/analytics.json";
+    const j = JSON.parse(fs.readFileSync(p, "utf8"));
+    j.google = { enabled: true, tagId: process.env.GOOGLE_TAG_ID, conversion: process.env.GOOGLE_CONVERSION };
+    fs.writeFileSync(p, JSON.stringify(j, null, 2) + "
+");
+  '
+fi
+
 # ── 7. Монитор доступности и CI ───────────────────────────────────────────
 stage "Монитор доступности и выкладка в рабочее"
 open_url "https://uptimerobot.com/dashboard"
