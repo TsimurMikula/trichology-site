@@ -38,7 +38,45 @@ const valid = (): ContentInput => ({
     confirmation: 'Заказ {number} на {total} BYN, доставка {delivery.price} BYN.',
     fallback: '{items}. {name}, {phone}.',
   },
-  features: { promo: true, remindRefill: true },
+  features: { promo: true, remindRefill: true, boroda: true, saveQuizToTelegram: true },
+  quiz: {
+    seo: { title: 'Подбор средства', description: 'Шесть вопросов — и подходящее средство.' },
+    questions: [
+      {
+        id: 'cel',
+        text: 'Чего хотите добиться?',
+        why: 'Разные средства.',
+        options: [
+          { id: 'vypadenie', label: 'Остановить выпадение', summary: 'волосы выпадают' },
+          { id: 'boroda', label: 'Бороду', summary: 'борода', feature: 'boroda' },
+        ],
+      },
+      {
+        id: 'pol',
+        text: 'Для кого?',
+        why: 'Безопасность.',
+        showIf: { cel: ['vypadenie'] },
+        options: [
+          { id: 'zhen', label: 'Для женщины', summary: 'для женщины' },
+          { id: 'muzh', label: 'Для мужчины', summary: 'для мужчины' },
+        ],
+      },
+    ],
+    rules: [
+      {
+        id: 'zhen',
+        when: { pol: ['zhen'] },
+        result: { kind: 'advice', title: 'Подберём вместе', text: 'Напишите консультанту.' },
+      },
+      {
+        id: 'default',
+        when: {},
+        result: { kind: 'product', productIds: ['lotion-x-100'], pack: 3, reasons: ['Подходит'] },
+      },
+    ],
+    addons: [{ when: { pol: ['muzh'] }, productId: 'serum-x-12', checked: true }],
+    fallback: { title: 'Напишите нам', text: 'Подберём вручную.' },
+  },
   analytics: {
     metrika: { enabled: false, counterId: 0 },
     google: { enabled: false, tagId: '', conversion: '' },
@@ -577,5 +615,78 @@ describe('validateContent: тег Google (аналитика и реклама)'
     expect(errorsOf(c)).toContain('analytics.google.conversion');
     c.analytics.google.conversion = 'AW-123456789/AbCdEf';
     expect(validateContent(c)).toEqual([]);
+  });
+});
+
+describe('validateContent — подбор (задача 06)', () => {
+  it('правило и добавка ссылаются на существующий товар', () => {
+    expect(
+      errorsOf((c) => {
+        const rule = c.quiz.rules[1]!;
+        if (rule.result.kind === 'product') rule.result.productIds = ['net-tovara'];
+      }),
+    ).toContain('net-tovara');
+    expect(
+      errorsOf((c) => {
+        c.quiz.addons[0]!.productId = 'net-dobavki';
+      }),
+    ).toContain('net-dobavki');
+  });
+
+  it('условия правил и добавок — существующие вопросы и варианты', () => {
+    expect(errorsOf((c) => (c.quiz.rules[0]!.when = { vozrast: ['30'] }))).toContain('vozrast');
+    expect(errorsOf((c) => (c.quiz.addons[0]!.when = { pol: ['drugoe'] }))).toContain('drugoe');
+  });
+
+  it('showIf — только на более ранний вопрос и существующий вариант', () => {
+    expect(
+      errorsOf((c) => {
+        c.quiz.questions[0]!.showIf = { pol: ['zhen'] };
+      }),
+    ).toContain('более ранний');
+    expect(
+      errorsOf((c) => {
+        c.quiz.questions[1]!.showIf = { cel: ['rost'] };
+      }),
+    ).toContain('rost');
+  });
+
+  it('последнее правило подходит всем (when: {})', () => {
+    expect(errorsOf((c) => c.quiz.rules.pop())).toContain('последнее правило');
+  });
+
+  it('дубли вопросов, вариантов и правил', () => {
+    expect(errorsOf((c) => (c.quiz.questions[1]!.id = 'cel'))).toContain('cel');
+    expect(
+      errorsOf((c) => {
+        c.quiz.questions[1]!.options[1]!.id = 'zhen';
+      }),
+    ).toContain('zhen');
+    expect(errorsOf((c) => (c.quiz.rules[1]!.id = 'zhen'))).toContain('Дубль');
+  });
+
+  it('вариант с флагом — флаг есть в features.json', () => {
+    expect(
+      errorsOf((c) => {
+        c.quiz.questions[0]!.options[1]!.feature = 'netFlaga';
+      }),
+    ).toContain('netFlaga');
+  });
+
+  it('запрет на товаре (excludeIf) — существующие вопросы и варианты', () => {
+    expect(
+      errorsOf((c) => {
+        c.products[0]!.excludeIf = { pol: ['zhen'], sobytie: ['rody'] };
+      }),
+    ).toContain('sobytie');
+    expect(
+      errorsOf((c) => {
+        c.products[0]!.excludeIf = { pol: ['zhenshina'] };
+      }),
+    ).toContain('zhenshina');
+  });
+
+  it('id вопроса и варианта — только латиница и цифры (знаки заняты в ?o=)', () => {
+    expect(errorsOf((c) => (c.quiz.questions[1]!.id = 'po-l'))).toContain('quiz');
   });
 });

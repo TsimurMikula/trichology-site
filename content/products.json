@@ -95,7 +95,7 @@
     ],
     "components": [],
     "similar": ["lotion-x-100"],
-    "excludeIf": { "pol": ["zhen"], "beremennost": ["da"], "sobytie": ["rody"] },
+    "excludeIf": { "pol": ["zhen"], "beremennost": ["da"] },
     "sections": [
       {
         "id": "forWhom",

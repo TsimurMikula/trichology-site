@@ -1,1 +1,6 @@
-{ "promo": true, "remindRefill": true }
+{
+  "promo": true,
+  "remindRefill": true,
+  "boroda": true,
+  "saveQuizToTelegram": true
+}

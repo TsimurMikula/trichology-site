@@ -1,6 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { validateContent, type ContentInput } from '../domain/content.ts';
+import {
+  answerQuestion,
+  encodeAnswers,
+  recommend,
+  startQuiz,
+  type Answers,
+  type QuizFeatures,
+  type QuizState,
+} from '../domain/quiz.ts';
+import type { Product, Quiz } from '../domain/schema.ts';
 
 const read = (name: string): unknown => JSON.parse(readFileSync(`content/${name}.json`, 'utf8'));
 
@@ -18,7 +28,55 @@ describe('настоящий content/', () => {
       home: read('home'),
       pages: read('pages'),
       analytics: read('analytics'),
+      quiz: read('quiz'),
     } as ContentInput;
     expect(validateContent(content)).toEqual([]);
   });
+});
+
+/** Все пути подбора от начала до итога: ответы на каждом шаге — каждый вариант. */
+const allAnswerSets = (quiz: Quiz, features: QuizFeatures): Answers[] => {
+  const out: Answers[] = [];
+  const walk = ({ answers, step }: QuizState) => {
+    if (step.kind === 'done') out.push(answers);
+    else {
+      for (const o of step.options)
+        walk(answerQuestion(quiz, answers, step.question.id, o.id, features));
+    }
+  };
+  walk(startQuiz(quiz, { cel: null, o: null }, features));
+  return out;
+};
+
+describe('подбор: перебор всех сочетаний ответов на настоящих данных', () => {
+  const quiz = read('quiz') as Quiz;
+  const real = read('products') as Product[];
+  const allOn = real.map((p) => ({ ...p, visible: true, inStock: true }));
+  const features = read('features') as QuizFeatures;
+
+  for (const [name, products, flags] of [
+    ['товары и флаги как в content/', real, features],
+    ['все товары видимы и в наличии, все флаги включены', allOn, { ...features, boroda: true }],
+  ] as const) {
+    it(name, () => {
+      const sets = allAnswerSets(quiz, flags);
+      expect(sets.length).toBeGreaterThan(20);
+      for (const answers of sets) {
+        const said = JSON.stringify(answers);
+        const rec = recommend(quiz, answers, products, flags);
+        // ?o= открывает тот же итог
+        const o = encodeAnswers(quiz, answers, flags);
+        expect(startQuiz(quiz, { cel: null, o }, flags).answers, said).toEqual(answers);
+        if (rec.kind === 'advice') continue;
+        for (const id of [rec.productId, ...rec.addons.map((a) => a.productId)]) {
+          const p = products.find((x) => x.id === id);
+          expect(p?.visible && p.inStock, `${id} скрыт или нет в наличии: ${said}`).toBe(true);
+          if (p?.type === 'minoxidil') {
+            expect(answers['pol'], `миноксидил женщине: ${said}`).not.toBe('zhen');
+            expect(answers['beremennost'], `миноксидил при беременности: ${said}`).not.toBe('da');
+          }
+        }
+      }
+    });
+  }
 });

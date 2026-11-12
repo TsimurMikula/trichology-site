@@ -129,6 +129,10 @@ export const messagesSchema = v.strictObject({
 export const featuresSchema = v.strictObject({
   promo: v.boolean(),
   remindRefill: v.boolean(),
+  /** Вариант «Отрастить бороду» в подборе. */
+  boroda: v.boolean(),
+  /** «Сохранить подбор в Telegram» на итоге подбора. */
+  saveQuizToTelegram: v.boolean(),
 });
 
 const items = <T extends v.GenericSchema>(item: T) => v.pipe(v.array(item), v.minLength(1));
@@ -247,6 +251,64 @@ export const collectionSchema = v.strictObject({
 
 export const collectionsSchema = v.array(collectionSchema);
 
+/** id вопроса и варианта подбора: только латиница и цифры — «-», «_» и «.» заняты в ?o=. */
+const quizId = v.pipe(text, v.regex(/^[a-z0-9]+$/, 'только латиница и цифры'));
+/** Условие: { вопрос: [варианты] } — все вопросы совпадают, внутри — любой из вариантов. */
+const quizWhen = v.record(quizId, v.pipe(v.array(quizId), v.minLength(1)));
+
+export const quizOptionSchema = v.strictObject({
+  id: quizId,
+  label: text,
+  hint: v.optional(text),
+  /** Для «Вы ответили: …». */
+  summary: text,
+  /** Флаг из features.json: выключен — варианта нет. */
+  feature: v.optional(key),
+});
+
+export const quizQuestionSchema = v.strictObject({
+  id: quizId,
+  text,
+  /** «Зачем спрашиваем». */
+  why: text,
+  /** Показать, только если ответы на более ранние вопросы такие. */
+  showIf: v.optional(quizWhen),
+  options: v.pipe(v.array(quizOptionSchema), v.minLength(2)),
+});
+
+/** Итог без товара: текст и кнопка «Написать консультанту». */
+const adviceSchema = v.strictObject({ title: text, text });
+
+export const quizRuleSchema = v.strictObject({
+  id,
+  /** Пусто — подходит всем (последнее правило). */
+  when: quizWhen,
+  result: v.variant('kind', [
+    v.strictObject({ kind: v.literal('advice'), ...adviceSchema.entries }),
+    v.strictObject({
+      kind: v.literal('product'),
+      /** Первый видимый, в наличии и не запрещённый excludeIf; нет такого — следующее правило. */
+      productIds: items(id),
+      /** Фасовка, штук; у товара её нет — фасовка по умолчанию. */
+      pack: v.optional(count),
+      /** Честная пометка, например «на бороду — не по инструкции». */
+      note: v.optional(text),
+      reasons: items(text),
+    }),
+  ]),
+});
+
+export const quizSchema = v.strictObject({
+  seo: v.strictObject({ title: text, description: text }),
+  /** Первый вопрос — вход по ?cel=. */
+  questions: items(quizQuestionSchema),
+  rules: items(quizRuleSchema),
+  /** Добавка галочкой к товару. */
+  addons: v.array(v.strictObject({ when: quizWhen, productId: id, checked: v.boolean() })),
+  /** Ни одно правило не дало товар (всё скрыто или нет в наличии). */
+  fallback: adviceSchema,
+});
+
 export type Pack = v.InferOutput<typeof packSchema>;
 export type Promo = v.InferOutput<typeof promoSchema>;
 export type Messages = v.InferOutput<typeof messagesSchema>;
@@ -260,5 +322,8 @@ export type AnalyticsConfig = v.InferOutput<typeof analyticsSchema>;
 /** Блок одного вида: `BlockOf<'faq'>`. */
 export type BlockOf<T extends Block['type']> = Extract<Block, { type: T }>;
 export type Product = v.InferOutput<typeof productSchema>;
+export type Quiz = v.InferOutput<typeof quizSchema>;
+export type QuizQuestion = v.InferOutput<typeof quizQuestionSchema>;
+export type QuizOption = v.InferOutput<typeof quizOptionSchema>;
 export type Site = v.InferOutput<typeof siteSchema>;
 export type Delivery = v.InferOutput<typeof deliverySchema>;

@@ -14,6 +14,7 @@ import {
   pagesSchema,
   productsSchema,
   promosSchema,
+  quizSchema,
   siteSchema,
   type AnalyticsConfig,
   type Delivery,
@@ -26,6 +27,7 @@ import {
   type Messages,
   type Product,
   type Promo,
+  type Quiz,
   type Site,
 } from './schema';
 import { ORDER_VARS, placeholdersIn, textVars } from './text';
@@ -42,6 +44,7 @@ export interface ContentInput {
   home: Home;
   pages: InfoPage[];
   analytics: AnalyticsConfig;
+  quiz: Quiz;
 }
 
 /** Стоп-слова D53: обещания результата и «врач рекомендует». */
@@ -254,6 +257,68 @@ const checkCollections = ({ collections, landings, site }: ContentInput): string
   return errors;
 };
 
+/** Подбор: ссылки на вопросы, варианты, товары и флаги; showIf — только назад; последнее правило — для всех. */
+const checkQuiz = ({ quiz, products, features }: ContentInput): string[] => {
+  const errors: string[] = [];
+  const productIds = new Set(products.map((p) => p.id));
+  const options = new Map(quiz.questions.map((q) => [q.id, new Set(q.options.map((o) => o.id))]));
+  const checkWhen = (
+    when: Readonly<Record<string, readonly string[]>>,
+    at: string,
+    earlier?: ReadonlySet<string>,
+  ) => {
+    for (const [q, opts] of Object.entries(when)) {
+      const known = options.get(q);
+      if (!known) errors.push(`${at}: нет вопроса «${q}»`);
+      else if (earlier && !earlier.has(q))
+        errors.push(`${at}: showIf — только на более ранний вопрос («${q}»)`);
+      for (const o of known ? opts : []) {
+        if (!known?.has(o)) errors.push(`${at}: у вопроса «${q}» нет варианта «${o}»`);
+      }
+    }
+  };
+
+  for (const id of duplicates(quiz.questions.map((q) => q.id)))
+    errors.push(`quiz: Дубль вопроса ${id}`);
+  for (const id of duplicates(quiz.rules.map((r) => r.id)))
+    errors.push(`quiz: Дубль правила ${id}`);
+  const earlier = new Set<string>();
+  quiz.questions.forEach((q, i) => {
+    const at = `quiz.questions.${String(i)} (${q.id})`;
+    for (const id of duplicates(q.options.map((o) => o.id)))
+      errors.push(`${at}: Дубль варианта ${id}`);
+    if (q.showIf) checkWhen(q.showIf, at, earlier);
+    for (const o of q.options) {
+      if (o.feature !== undefined && !(o.feature in features)) {
+        errors.push(`${at}: флага «${o.feature}» нет в features.json`);
+      }
+    }
+    earlier.add(q.id);
+  });
+  quiz.rules.forEach((rule, i) => {
+    const at = `quiz.rules.${String(i)} (${rule.id})`;
+    checkWhen(rule.when, at);
+    if (rule.result.kind === 'product') {
+      for (const id of rule.result.productIds) {
+        if (!productIds.has(id)) errors.push(`${at}: нет товара «${id}»`);
+      }
+    }
+  });
+  const last = quiz.rules.at(-1);
+  if (last && Object.keys(last.when).length > 0) {
+    errors.push('quiz: последнее правило должно подходить всем (when: {})');
+  }
+  quiz.addons.forEach((addon, i) => {
+    const at = `quiz.addons.${String(i)}`;
+    checkWhen(addon.when, at);
+    if (!productIds.has(addon.productId)) errors.push(`${at}: нет товара «${addon.productId}»`);
+  });
+  products.forEach((p, i) => {
+    checkWhen(p.excludeIf, `products.${String(i)} (${p.id}).excludeIf`);
+  });
+  return errors;
+};
+
 export const validateContent = (content: ContentInput): string[] => {
   const schemaErrors = [
     ...issuesOf('products', v.safeParse(productsSchema, content.products)),
@@ -267,6 +332,7 @@ export const validateContent = (content: ContentInput): string[] => {
     ...issuesOf('home', v.safeParse(homeSchema, content.home)),
     ...issuesOf('pages', v.safeParse(pagesSchema, content.pages)),
     ...issuesOf('analytics', v.safeParse(analyticsSchema, content.analytics)),
+    ...issuesOf('quiz', v.safeParse(quizSchema, content.quiz)),
   ];
   if (schemaErrors.length > 0) return schemaErrors;
 
@@ -281,7 +347,12 @@ export const validateContent = (content: ContentInput): string[] => {
     errors.push(`Дубль id раздела в site.json: ${id}`);
   }
   products.forEach((p, i) => errors.push(...checkProduct(p, i, products, site)));
-  errors.push(...checkLandings(content), ...checkCollections(content), ...checkSitePages(content));
+  errors.push(
+    ...checkLandings(content),
+    ...checkCollections(content),
+    ...checkSitePages(content),
+    ...checkQuiz(content),
+  );
   for (const code of duplicates(promos.map((p) => p.code))) errors.push(`Дубль промокода: ${code}`);
 
   const known = new Set(Object.keys(textVars(delivery)));
