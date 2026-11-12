@@ -5,6 +5,7 @@ const valid = (): ContentInput => ({
   site: {
     name: 'Магазин',
     domain: 'https://example.by',
+    about: 'Средства для волос.',
     sections: [{ id: 'vypadenie', title: 'Против выпадения', path: '/protiv-vypadeniya' }],
     payLine: 'Оплата на почте при получении. Доставка {delivery.price} BYN.',
     catalog: {
@@ -832,3 +833,87 @@ describe('validateContent — страницы из блоков (задача 1
     expect(all(c)).toContain('site.nav.header.1: нет страницы «/tovar/losyon-x»');
   });
 });
+
+describe('validateContent: блоки главной (задача 15)', () => {
+  const all = (c: ContentInput) => validateContent(c).join('\n');
+  const intro = {
+    type: 'intro' as const,
+    headline: 'Волосы выпадают сильнее обычного?',
+    action: { title: 'Подобрать средство за 1 минуту', path: '/podbor' },
+    checks: [{ title: 'Оплата при получении.', text: 'Платите на почте.' }],
+    photo: { src: 'home-hero', alt: '' },
+  };
+  const chips = () => ({
+    type: 'quizChips' as const,
+    title: 'Чего хотите добиться?',
+    items: [
+      { cel: 'vypadenie', label: 'Остановить выпадение' },
+      { cel: 'boroda', label: 'Бороду', feature: 'boroda' },
+    ],
+  });
+  const withHome = (...blocks: unknown[]) => {
+    const c = valid();
+    c.home.blocks = blocks as ContentInput['home']['blocks'];
+    return c;
+  };
+
+  it('intro даёт h1 — только первым; кнопка ведёт на существующую страницу', () => {
+    expect(validateContent(withHome(intro, chips()))).toEqual([]);
+    expect(all(withHome(chips(), intro))).toContain('home.blocks.1: intro — только первым блоком');
+    expect(all(withHome({ ...intro, action: { title: 'Куда', path: '/nigde' } }))).toContain(
+      'home.blocks.0: нет страницы «/nigde»',
+    );
+  });
+
+  it('чипы совпадают с вопросом 1 подбора: тот же вопрос, варианты и подписи — человек узнаёт его в подборе', () => {
+    const title = chips();
+    title.title = 'Что вас беспокоит?';
+    expect(all(withHome(intro, title))).toContain(
+      'home.blocks.1: заголовок «Что вас беспокоит?» ≠ вопросу 1 подбора «Чего хотите добиться?»',
+    );
+
+    const unknown = chips();
+    unknown.items[0]!.cel = 'lysina';
+    expect(all(withHome(intro, unknown))).toContain(
+      'home.blocks.1.items.0: в вопросе 1 подбора нет варианта «lysina» — ?cel= не примет',
+    );
+
+    const label = chips();
+    label.items[0]!.label = 'Выпадают';
+    expect(all(withHome(intro, label))).toContain(
+      'home.blocks.1.items.0: подпись и пояснение — как у варианта «vypadenie» в подборе',
+    );
+
+    const hint = chips();
+    raw(hint.items[1])['hint'] = 'Редкая';
+    expect(all(withHome(intro, hint))).toContain(
+      'home.blocks.1.items.1: подпись и пояснение — как у варианта «boroda» в подборе',
+    );
+
+    const feature = chips();
+    delete raw(feature.items[1])['feature'];
+    expect(all(withHome(intro, feature))).toContain(
+      'home.blocks.1.items.1: флаг — как у варианта «boroda» в подборе (boroda)',
+    );
+  });
+
+  it('товары карточками или списком; курс — с пояснением и «Кому это может не помочь»', () => {
+    const c = withHome(
+      intro,
+      { type: 'products', layout: 'cards', productIds: ['lotion-x-100'] },
+      {
+        type: 'timeline',
+        title: 'Как идёт курс',
+        text: 'Волосы растут медленно.',
+        items: [{ when: '1-й месяц', text: 'Изменений обычно нет.' }],
+        note: 'Сроки примерные.',
+        caution: { title: 'Кому это может не помочь', items: ['Круглые проплешины — к врачу.'] },
+      },
+    );
+    expect(validateContent(c)).toEqual([]);
+    raw(c.home.blocks[1])['layout'] = 'grid';
+    expect(all(c)).toContain('home.blocks.1.layout');
+  });
+});
+
+const raw = (value: unknown) => value as Record<string, unknown>;

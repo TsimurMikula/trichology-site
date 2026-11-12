@@ -1,0 +1,94 @@
+/* Ход курса линией: на телефоне — сверху вниз, на компьютере — слева направо */
+app-timeline-block ol {
+  display: grid;
+  gap: var(--space-6);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+app-timeline-block ol > li {
+  position: relative;
+  padding-left: var(--space-8);
+}
+
+app-timeline-block ol > li::before {
+  content: '';
+  position: absolute;
+  top: 0.35rem;
+  left: 0.3rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 4px var(--soft);
+}
+
+app-timeline-block ol > li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 1.25rem;
+  bottom: calc(-1 * var(--space-6));
+  left: 0.6875rem;
+  width: 2px;
+  background: var(--line);
+}
+
+app-timeline-block .when {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+app-timeline-block .what {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--muted);
+}
+
+app-timeline-block .note {
+  margin-top: var(--space-6);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+app-timeline-block .caution {
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
+}
+
+app-timeline-block .caution h3 {
+  margin-bottom: var(--space-2);
+  font-size: var(--fs-subtitle);
+}
+
+app-timeline-block .caution ul {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 44rem;
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--muted);
+}
+
+@media (width >= 900px) {
+  app-timeline-block ol {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  app-timeline-block ol > li {
+    padding: var(--space-8) 0 0;
+  }
+
+  app-timeline-block ol > li::before {
+    top: 0;
+    left: 0;
+  }
+
+  app-timeline-block ol > li:not(:last-child)::after {
+    inset: 0.3125rem calc(-1 * var(--space-6)) auto var(--space-4);
+    width: auto;
+    height: 2px;
+  }
+}

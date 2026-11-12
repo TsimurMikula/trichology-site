@@ -11,6 +11,8 @@ const days = v.pipe(v.number(), v.integer(), v.minValue(0));
 const seo = v.strictObject({ title: text, description: text });
 const qa = v.strictObject({ q: text, a: text });
 const titledText = v.strictObject({ title: text, text });
+/** id вопроса и варианта подбора: только латиница и цифры — «-», «_» и «.» заняты в ?o=. */
+const quizId = v.pipe(text, v.regex(/^[a-z0-9]+$/, 'только латиница и цифры'));
 const slashPath = v.pipe(text, v.startsWith('/'));
 
 export const PRODUCT_TYPES = [
@@ -67,6 +69,8 @@ export const siteSchema = v.strictObject({
     v.url(),
     v.regex(/^https:\/\/[^/]+$/, 'домен с https:// и без «/» на конце'),
   ),
+  /** О магазине одной строкой — в подвале, рядом со строкой оплаты. */
+  about: text,
   sections: v.array(v.strictObject({ id, title: text, path: slashPath })),
   payLine: text,
   /** Страница /tovary: все товары и цены. */
@@ -180,6 +184,37 @@ const blockBase = {
  * Новый вид блока — компонент в ui/blocks/ и схема здесь.
  */
 const blockSchema = v.variant('type', [
+  /**
+   * Первый экран-проблема (главная): заголовок, кнопка, строки доверия, фото 4:5 (scripts/images.ts берёт photo.src).
+   * Даёт странице h1 — только первым; на телефоне кнопка после первого экрана прилипает к низу (block-list).
+   */
+  v.strictObject({
+    type: v.literal('intro'),
+    ...blockBase,
+    headline: text,
+    text: v.optional(text),
+    action: linkSchema,
+    checks: v.pipe(v.array(titledText), v.minLength(1), v.maxLength(3)),
+    photo: v.optional(v.strictObject({ src: id, alt: v.string() })),
+  }),
+  /**
+   * Первый вопрос подбора чипами: ссылки `/podbor?cel=…&ot=…` (без скриптов).
+   * Заголовок, варианты, подписи и флаги — как у вопроса 1 в quiz.json (validateContent); quiz.json сюда не тянем — это JS главной.
+   */
+  v.strictObject({
+    type: v.literal('quizChips'),
+    ...blockBase,
+    title: text,
+    text: v.optional(text),
+    items: items(
+      v.strictObject({
+        cel: quizId,
+        label: text,
+        hint: v.optional(text),
+        feature: v.optional(key),
+      }),
+    ),
+  }),
   /** Первый экран с товаром; даёт странице h1 — только первым блоком. */
   v.strictObject({
     type: v.literal('hero'),
@@ -192,6 +227,8 @@ const blockSchema = v.variant('type', [
     type: v.literal('products'),
     ...blockBase,
     title: blockTitle,
+    /** Списком с «В заказ» (по умолчанию) или карточками с фото и «Подробнее». */
+    layout: v.optional(v.picklist(['list', 'cards'])),
     productIds: items(id),
   }),
   v.strictObject({
@@ -204,7 +241,12 @@ const blockSchema = v.variant('type', [
     type: v.literal('timeline'),
     ...blockBase,
     title: blockTitle,
+    text: v.optional(text),
     items: items(v.strictObject({ when: text, text })),
+    /** «Сроки примерные…» — под линией. */
+    note: v.optional(text),
+    /** «Кому это может не помочь»: честно, вместо обещаний (D53). */
+    caution: v.optional(v.strictObject({ title: text, items: items(text) })),
   }),
   v.strictObject({
     type: v.literal('why'),
@@ -232,7 +274,7 @@ const blockSchema = v.variant('type', [
 ]);
 
 /** Блоки, которые дают странице h1: только первым и только если у страницы нет поля h1. */
-export const H1_BLOCKS: readonly Block['type'][] = ['hero'];
+export const H1_BLOCKS: readonly Block['type'][] = ['intro', 'hero'];
 
 /**
  * Страница из блоков — витрина под рекламу (landings.json) или служебная (pages.json): схема одна.
@@ -305,8 +347,6 @@ const collectionSchema = v.strictObject({
 
 export const collectionsSchema = v.array(collectionSchema);
 
-/** id вопроса и варианта подбора: только латиница и цифры — «-», «_» и «.» заняты в ?o=. */
-const quizId = v.pipe(text, v.regex(/^[a-z0-9]+$/, 'только латиница и цифры'));
 /** Условие: { вопрос: [варианты] } — все вопросы совпадают, внутри — любой из вариантов. */
 const quizWhen = v.record(quizId, v.pipe(v.array(quizId), v.minLength(1)));
 

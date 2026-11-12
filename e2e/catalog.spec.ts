@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openMenu } from './helpers';
 
 const ldTypes = (page: Page) =>
   page
@@ -32,8 +33,13 @@ test.describe('каталог /tovary', () => {
 
   test('ссылка «Товары» в шапке ведёт в каталог', async ({ page }) => {
     await page.goto('/minoksidil');
-    await page.locator('header').getByRole('link', { name: 'Товары' }).click();
+    const link = page.locator('header').getByRole('link', { name: 'Товары' });
+    await expect(link).toBeHidden(); // телефон: меню свёрнуто
+    await openMenu(page);
+    await link.click();
     await expect(page).toHaveURL(/\/tovary$/);
+    // Меню на <details> закрывается после перехода (приложение не перезагружает страницу)
+    await expect(link).toBeHidden();
   });
 });
 

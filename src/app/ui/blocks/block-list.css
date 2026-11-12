@@ -1,26 +1,76 @@
-/* Тон: фон и отступы на обёртке; тёмный тон — роли --dark / --on-dark из tokens.css (контраст проверяет content/contrast.test.ts) */
-.block[data-tone] {
+/* Расстояние между блоками; первый блок (первый экран) — ближе к шапке */
+app-block-list .block {
+  margin-top: var(--space-section);
+}
+
+app-block-list .block:first-child {
   margin-top: var(--space-6);
-  padding: var(--space-5);
+}
+
+app-block-list .block > * {
+  display: block;
+}
+
+/* Тон: фон и отступы на обёртке; тёмный тон — роли --dark / --on-dark из tokens.css (контраст проверяет content/contrast.test.ts) */
+app-block-list .block[data-tone] {
+  padding: var(--space-8) var(--space-5);
   border-radius: var(--radius-card);
 }
 
-.block[data-tone] > * {
-  margin-top: 0;
-}
-
-.block[data-tone='soft'] {
+app-block-list .block[data-tone='soft'] {
   background: var(--soft);
 }
 
-.block[data-tone='dark'] {
+app-block-list .block[data-tone='dark'] {
   /* Роли переопределены на обёртке: блоки внутри читают --ink / --muted / --primary как обычно */
   --ink: var(--on-dark);
   --muted: var(--on-dark-muted);
   --primary: var(--on-dark);
   --line: var(--on-dark-muted);
   --surface: transparent;
+  --soft: var(--dark);
 
   background: var(--dark);
   color: var(--on-dark);
+}
+
+@media (width >= 900px) {
+  app-block-list .block[data-tone] {
+    padding: var(--space-section) var(--space-section);
+  }
+}
+
+/*
+ * Липкая кнопка первого экрана (телефон): держатель высотой 0 сразу после intro.
+ * sticky + top: 100% — кнопка выезжает у низа окна, когда первый экран прокручен, и уходит вместе со списком блоков. Без JS и сдвигов.
+ */
+app-block-list .pin {
+  display: none;
+}
+
+@media (width < 900px) {
+  app-block-list .pin {
+    display: block;
+    position: sticky;
+    top: 100%;
+    z-index: 5;
+    height: 0;
+  }
+
+  app-block-list .pin .button {
+    position: absolute;
+    right: calc(-1 * var(--gutter));
+    bottom: 0;
+    left: calc(-1 * var(--gutter));
+    width: auto;
+    border-radius: 0;
+    box-shadow: 0 -1px 0 var(--line);
+    padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+  }
+
+  /* Место под кнопку в конце списка: последний блок не закрыт */
+  app-block-list.has-pin {
+    display: block;
+    padding-bottom: var(--control-height);
+  }
 }

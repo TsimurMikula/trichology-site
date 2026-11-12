@@ -22,6 +22,7 @@ import {
   type Delivery,
   type Home,
   type Block,
+  type BlockOf,
   type Collection,
   type Features,
   type NavLink,
@@ -198,24 +199,75 @@ const linkProblem = (href: string, links: Links): string | null => {
  * Блоки страницы: товары и ссылки существуют, якоря не повторяются,
  * h1 ровно один — поле h1 страницы или первый блок из H1_BLOCKS.
  */
+interface BlockContext {
+  productIds: ReadonlySet<string>;
+  links: Links;
+  /** Вопрос 1 подбора — с ним сверяются чипы. */
+  firstQuestion: Quiz['questions'][number] | undefined;
+}
+
+const blockContext = (content: ContentInput): BlockContext => ({
+  productIds: new Set(content.products.map((p) => p.id)),
+  links: linksOf(content),
+  firstQuestion: content.quiz.questions[0],
+});
+
+/** Чипы = вопрос 1 подбора: тот же текст, варианты, подписи и флаги — иначе человек не узнает вопрос в подборе. */
+const checkQuizChips = (
+  block: BlockOf<'quizChips'>,
+  where: string,
+  first: BlockContext['firstQuestion'],
+): string[] => {
+  if (!first) return [`${where}: в подборе нет вопросов`];
+  const errors: string[] = [];
+  if (block.title !== first.text) {
+    errors.push(`${where}: заголовок «${block.title}» ≠ вопросу 1 подбора «${first.text}»`);
+  }
+  block.items.forEach((item, k) => {
+    const at = `${where}.items.${String(k)}`;
+    const option = first.options.find((o) => o.id === item.cel);
+    if (!option) {
+      errors.push(`${at}: в вопросе 1 подбора нет варианта «${item.cel}» — ?cel= не примет`);
+      return;
+    }
+    if (item.label !== option.label || item.hint !== option.hint) {
+      errors.push(`${at}: подпись и пояснение — как у варианта «${option.id}» в подборе`);
+    }
+    if (item.feature !== option.feature) {
+      errors.push(
+        `${at}: флаг — как у варианта «${option.id}» в подборе (${option.feature ?? 'без флага'})`,
+      );
+    }
+  });
+  return errors;
+};
+
 const checkBlocks = (
   blocks: readonly Block[],
   at: string,
-  productIds: ReadonlySet<string>,
-  links: Links,
+  ctx: BlockContext,
   hasH1Field: boolean,
 ): string[] => {
   const errors: string[] = [];
+  const linkErrors = (where: string, paths: readonly string[]) => {
+    for (const path of paths) {
+      const problem = linkProblem(path, ctx.links);
+      if (problem) errors.push(`${where}: ${problem}`);
+    }
+  };
   blocks.forEach((block, j) => {
     const where = `${at}.blocks.${String(j)}`;
     for (const productId of blockProductIds(block)) {
-      if (!productIds.has(productId)) errors.push(`${where}: нет товара «${productId}»`);
+      if (!ctx.productIds.has(productId)) errors.push(`${where}: нет товара «${productId}»`);
     }
-    if (block.type === 'links') {
-      for (const { path } of block.items) {
-        const problem = linkProblem(path, links);
-        if (problem) errors.push(`${where}: ${problem}`);
-      }
+    if (block.type === 'links')
+      linkErrors(
+        where,
+        block.items.map((item) => item.path),
+      );
+    if (block.type === 'intro') linkErrors(where, [block.action.path]);
+    if (block.type === 'quizChips') {
+      errors.push(...checkQuizChips(block, where, ctx.firstQuestion));
     }
     if (j > 0 && H1_BLOCKS.includes(block.type)) {
       errors.push(`${where}: ${block.type} — только первым блоком (он даёт странице h1)`);
@@ -234,10 +286,9 @@ const checkBlocks = (
 
 /** Страницы из блоков (landings.json + pages.json): адреса, блоки, «/_» только закрытые, служебные на месте. */
 const checkPages = (content: ContentInput): string[] => {
-  const { site, products } = content;
+  const { site } = content;
   const errors: string[] = [];
-  const ids = new Set(products.map((p) => p.id));
-  const links = linksOf(content);
+  const ctx = blockContext(content);
   const taken = new Set([...RESERVED_PATHS, ...site.sections.map((s) => s.path)]);
   const all = blockPages(content);
   errors.push(
@@ -253,7 +304,7 @@ const checkPages = (content: ContentInput): string[] => {
     if (page.path.startsWith('/_') && page.noindex !== true) {
       errors.push(`${at}: адрес на «/_» — только с noindex: true`);
     }
-    errors.push(...checkBlocks(page.blocks, at, ids, links, page.h1 !== undefined));
+    errors.push(...checkBlocks(page.blocks, at, ctx, page.h1 !== undefined));
   }
   for (const path of INFO_PATHS) {
     if (!content.pages.some((p) => p.path === path)) errors.push(`pages: нет страницы «${path}»`);
@@ -296,8 +347,7 @@ const checkNav = (content: ContentInput): string[] => {
 
 /** Главная и аналитика: товары и ссылки главной существуют, номера счётчиков заполнены. */
 const checkHomeAndAnalytics = (content: ContentInput): string[] => {
-  const ids = new Set(content.products.map((p) => p.id));
-  const errors = checkBlocks(content.home.blocks, 'home', ids, linksOf(content), false);
+  const errors = checkBlocks(content.home.blocks, 'home', blockContext(content), false);
   const { enabled, counterId } = content.analytics.metrika;
   if (enabled && counterId === 0)
     errors.push('analytics.metrika: включена, но нет номера счётчика');

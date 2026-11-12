@@ -1,0 +1,49 @@
+app-steps-block ol {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+app-steps-block li {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  gap: var(--space-3);
+  counter-increment: step;
+}
+
+app-steps-block li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--primary);
+  font-weight: 800;
+}
+
+app-steps-block b {
+  display: block;
+  font-size: var(--fs-button);
+}
+
+app-steps-block li > span > span {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+@media (width >= 900px) {
+  app-steps-block ol {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-8);
+  }
+}
+
+/* В тоне soft фон блока — --soft: кружки белые, иначе сливаются */
+[data-tone='soft'] app-steps-block li::before {
+  background: var(--surface);
+}

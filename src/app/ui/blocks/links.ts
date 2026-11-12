@@ -20,7 +20,6 @@ import type { BlockOf } from '../../../../domain/schema';
         </li>
       }
     </ul>`,
-  styleUrl: './blocks.css',
 })
 export class LinksBlock {
   readonly block = input.required<BlockOf<'links'>>();

@@ -9,7 +9,6 @@ import { Photo } from '../photo';
   selector: 'app-hero-block',
   imports: [Photo, RouterLink],
   templateUrl: './hero.html',
-  styleUrl: './blocks.css',
 })
 export class HeroBlock {
   readonly block = input.required<BlockOf<'hero'>>();

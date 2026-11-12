@@ -12,13 +12,13 @@ const pick = (page: Page, label: string) => page.getByRole('button', { name: lab
 test.describe('подбор', () => {
   test('в HTML — первый вопрос и метаданные страницы', async ({ page }) => {
     await page.goto('/podbor');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Чего хотите добиться?');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Что вас беспокоит?');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/podbor$/);
   });
 
   test('подбор → рекомендация → заказ', async ({ page }) => {
     await open(page, '/podbor');
-    await pick(page, 'Отрастить волосы, где их стало меньше');
+    await pick(page, 'Волос стало меньше');
     await pick(page, 'Для мужчины');
     await pick(page, 'Пробор и макушка');
     await pick(page, 'Постепенно, несколько лет');
@@ -46,9 +46,10 @@ test.describe('подбор', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Для кого подбираем?');
     await expect(page.locator('.count')).toHaveText('2 из 5');
     await page.getByRole('button', { name: 'Назад' }).click();
-    await expect(
-      page.getByRole('button', { name: 'Отрастить волосы, где их стало меньше' }),
-    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'Волос стало меньше' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   });
 
   test('?o= — сразу итог; женщине при беременности — совет без товара', async ({ page }) => {
@@ -62,6 +63,6 @@ test.describe('подбор', () => {
 
   test('битый ?o= — подбор с начала', async ({ page }) => {
     await open(page, '/podbor?o=cel-luna');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Чего хотите добиться?');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Что вас беспокоит?');
   });
 });

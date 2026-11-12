@@ -1,0 +1,203 @@
+/* Шапка и подвал: один раз на сайт — глобальным CSS, а не стилем компонента App (он едет в стартовом JS). Классы с site-, чтобы не задеть страницы. */
+.site-wrap {
+  max-width: var(--wide-width);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* Шапка: логотип, меню, кнопка подбора (компьютер) / меню на <details> (телефон) */
+.site-top {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.site-top .site-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-height: 4rem;
+}
+
+.site-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink);
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+  text-transform: lowercase;
+}
+
+.site-mark {
+  width: 1.5rem;
+  height: 1.5rem;
+  background: var(--primary);
+  mask: url('/decor/mark.svg') center / contain no-repeat;
+}
+
+.site-nav,
+.site-top .site-cta {
+  display: none;
+}
+
+.nav-link {
+  color: var(--ink);
+  white-space: nowrap;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav-link:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.site-ask {
+  margin-left: auto;
+  font-weight: 700;
+}
+
+.site-menu {
+  margin-left: auto;
+}
+
+.site-menu summary {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.site-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Три полоски — тенями одной линии, без SVG */
+.site-burger {
+  width: 1.25rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ink);
+  box-shadow:
+    0 -6px 0 var(--ink),
+    0 6px 0 var(--ink);
+}
+
+.site-menu[open] .site-burger {
+  box-shadow: none;
+  transform: rotate(45deg);
+}
+
+.site-menu[open] .site-burger::after {
+  content: '';
+  display: block;
+  height: 2px;
+  background: var(--ink);
+  transform: rotate(90deg);
+}
+
+/* Телефон: открытое меню — список под шапкой */
+@media (width < 900px) {
+  .site-menu[open] + .site-nav {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: 10;
+    display: grid;
+    padding: var(--space-2) var(--gutter) var(--space-4);
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  .site-menu + .site-nav .nav-link {
+    padding: var(--space-3) 0;
+    font-size: 1.125rem;
+  }
+}
+
+@media (width >= 900px) {
+  .site-nav {
+    display: flex;
+    gap: var(--space-6);
+    margin: 0 auto 0 var(--space-4);
+    font-size: 0.9375rem;
+  }
+
+  .site-top .site-cta {
+    display: block;
+    width: auto;
+    min-height: 2.75rem;
+    padding: var(--space-3) var(--space-5);
+    font-size: 0.9375rem;
+  }
+
+  .site-menu {
+    display: none;
+  }
+}
+
+/* Подвал: тёмный, ссылки из site.json → nav, контакты и реквизиты из site.json → contacts */
+.site-foot {
+  --primary: var(--on-dark);
+
+  margin-top: var(--space-section);
+  padding: var(--space-section) 0 var(--space-8);
+  background: var(--ink);
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+.site-cols {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.site-foot .site-logo {
+  color: var(--on-dark);
+}
+
+.site-about p {
+  max-width: 22rem;
+  margin-top: var(--space-3);
+}
+
+.site-foot h2 {
+  margin-bottom: var(--space-3);
+  color: var(--on-dark);
+  font-size: var(--fs-body);
+}
+
+.site-foot ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-foot a {
+  color: var(--soft);
+}
+
+.requisites {
+  white-space: pre-line;
+}
+
+.site-legal {
+  margin-top: var(--space-8);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--muted);
+  font-size: var(--fs-small);
+}
+
+@media (width >= 900px) {
+  .site-cols {
+    grid-template-columns: 1.4fr repeat(4, 1fr);
+  }
+}

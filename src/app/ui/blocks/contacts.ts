@@ -28,7 +28,6 @@ import { Content } from '../../core/content';
     @if (contacts.requisites; as requisites) {
       <p class="requisites">{{ requisites }}</p>
     }`,
-  styleUrl: './blocks.css',
 })
 export class ContactsBlock {
   readonly block = input.required<BlockOf<'contacts'>>();

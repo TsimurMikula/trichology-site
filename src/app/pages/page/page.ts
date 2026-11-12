@@ -16,7 +16,7 @@ import { Crumbs } from '../../ui/crumbs';
 @Component({
   selector: 'app-page',
   imports: [BlockList, Crumbs],
-  template: `<main class="page">
+  template: `<main class="page narrow">
     @if (page().h1; as h1) {
       <app-crumbs [items]="crumbs()" />
       <h1>{{ h1 }}</h1>

@@ -1,4 +1,18 @@
 @import url('./styles/tokens.css');
+@import url('./styles/layout.css');
+
+/* Блоки страниц: файл у каждого блока, правила привязаны к тегу блока (app-intro-block …).
+   Глобальным CSS, а не стилем компонента: стиль компонента Angular кладёт в JS (стартовый JS ≤ 93 КБ) */
+@import url('./app/ui/blocks/block-list.css');
+@import url('./app/ui/blocks/intro.css');
+@import url('./app/ui/blocks/quiz-chips.css');
+@import url('./app/ui/blocks/products.css');
+@import url('./app/ui/product-card.css');
+@import url('./app/ui/blocks/timeline.css');
+@import url('./app/ui/blocks/steps.css');
+@import url('./app/ui/blocks/faq.css');
+@import url('./app/ui/blocks/hero.css');
+@import url('./app/ui/blocks/links.css');
 
 /* Golos Text со своего домена: кириллица и латиница (цифры, BYN), 3 веса, swap */
 @font-face {
@@ -128,10 +142,21 @@ img {
   outline-offset: 2px;
 }
 
+/* Ширина: по умолчанию 1120 (главная); узкие страницы (подбор, заказ, «Спасибо», информация) — класс narrow, 640 */
 main {
-  max-width: var(--content-width);
+  max-width: var(--wide-width);
   margin: 0 auto;
-  padding: 0 var(--space-5) var(--space-8);
+  padding: 0 var(--gutter) var(--space-8);
+}
+
+main.narrow {
+  max-width: calc(var(--content-width) + 2 * var(--gutter));
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
 /* Главная кнопка: <button class="button"> и ссылки-кнопки (работают и до загрузки скриптов) */
@@ -165,4 +190,93 @@ a.button {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* Общее для блоков страниц из блоков (ui/blocks): один раз здесь, а не копией в каждом блоке */
+.block-title {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-section);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  max-width: 36rem;
+  margin: calc(-1 * var(--space-2)) 0 var(--space-5);
+  color: var(--muted);
+  font-size: var(--fs-button);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.item-title {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: 700;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* Длина строки ≤ 70 знаков на широкой странице */
+.measure {
+  max-width: 44rem;
+}
+
+.out {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+/* Строки доверия с галочкой: первый экран, карточка */
+.checks {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checks li {
+  position: relative;
+  padding-left: 1.875rem;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.checks li::before {
+  content: '';
+  position: absolute;
+  top: 0.05rem;
+  left: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--soft);
+}
+
+.checks li::after {
+  content: '';
+  position: absolute;
+  top: 0.4rem;
+  left: 0.42rem;
+  width: 0.375rem;
+  height: 0.625rem;
+  border: solid var(--primary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
 }

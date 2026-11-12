@@ -80,3 +80,23 @@ describe('подбор: перебор всех сочетаний ответо�
     });
   }
 });
+
+describe('чипы подбора на главной (home.json → quizChips)', () => {
+  const quiz = read('quiz') as Quiz;
+  const features = read('features') as QuizFeatures;
+  const home = read('home') as { blocks: { type: string; items?: { cel: string }[] }[] };
+  const chips = home.blocks.filter((b) => b.type === 'quizChips').flatMap((b) => b.items ?? []);
+
+  it('на главной есть чипы', () => {
+    expect(chips.length).toBeGreaterThan(0);
+  });
+
+  it.each(chips.map((c) => c.cel))(
+    '?cel=%s принимается подбором: первый ответ уже выбран',
+    (cel) => {
+      const flags = { ...features, boroda: true };
+      const state = startQuiz(quiz, { cel, o: null }, flags);
+      expect(state.answers).toEqual({ [quiz.questions[0]!.id]: cel });
+    },
+  );
+});

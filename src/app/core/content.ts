@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { telegramUrl, viberUrl } from '../../../domain/links';
 import { fill, textVars } from '../../../domain/text';
 import { delivery, site } from './site-data';
 
@@ -15,9 +16,7 @@ export class Content {
   }
 
   /** «Вопрос по заказу»: чат магазина в Telegram. */
-  readonly telegramUrl = `https://t.me/${site.contacts.telegram}`;
+  readonly telegramUrl = telegramUrl(site.contacts.telegram);
   /** Чат в Viber; null — номер ещё не заполнен. */
-  readonly viberUrl = site.contacts.viber
-    ? `viber://chat?number=${encodeURIComponent(site.contacts.viber)}`
-    : null;
+  readonly viberUrl = viberUrl(site.contacts.viber);
 }

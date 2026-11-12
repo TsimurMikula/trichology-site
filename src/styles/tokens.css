@@ -21,6 +21,7 @@
   --font: 'Golos Text', 'Golos Fallback', system-ui, sans-serif;
   --fs-hero: 1.875rem; /* 30 — цена */
   --fs-display: 2.375rem; /* 38 — заголовок первого экрана (макет A); от 900 px — 56 */
+  --fs-section: 1.75rem; /* 28 — заголовок блока на странице из блоков; от 900 px — 36 */
   --fs-title: 1.5rem; /* 24 */
   --fs-subtitle: 1.25rem; /* 20 */
   --fs-body: 1rem; /* 16 */
@@ -35,6 +36,8 @@
   --space-5: 1.25rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
+  --space-section: 3rem; /* между блоками страницы; от 900 px — 72 */
+  --gutter: 1.25rem; /* поля по бокам; от 900 px — 32 */
 
   /* Скругления: поля и кнопки / карточки / чипы */
   --radius-control: 0.75rem;
@@ -51,5 +54,8 @@
 @media (width >= 900px) {
   :root {
     --fs-display: 3.5rem; /* 56 */
+    --fs-section: 2.25rem; /* 36 */
+    --space-section: 4.5rem;
+    --gutter: 2rem;
   }
 }

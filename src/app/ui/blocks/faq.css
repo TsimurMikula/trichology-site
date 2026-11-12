@@ -1,0 +1,39 @@
+app-faq-block .faq {
+  border-top: 1px solid var(--line);
+}
+
+app-faq-block details {
+  border-bottom: 1px solid var(--line);
+}
+
+app-faq-block summary {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+app-faq-block summary::-webkit-details-marker {
+  display: none;
+}
+
+app-faq-block summary::after {
+  content: '+';
+  color: var(--primary);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+app-faq-block details[open] summary::after {
+  content: '−';
+}
+
+app-faq-block details p {
+  max-width: 40rem;
+  padding-bottom: var(--space-4);
+  color: var(--muted);
+}

@@ -1,11 +1,15 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { splitLink } from '../../../../domain/links';
 import type { Block, Product } from '../../../../domain/schema';
 import { Catalog } from '../../core/catalog';
 import { ContactsBlock } from './contacts';
 import { FaqBlock } from './faq';
 import { HeroBlock } from './hero';
+import { IntroBlock } from './intro';
 import { LinksBlock } from './links';
 import { ProductsBlock } from './products';
+import { QuizChipsBlock } from './quiz-chips';
 import { StepsBlock } from './steps';
 import { TextBlock } from './text';
 import { TimelineBlock } from './timeline';
@@ -13,6 +17,7 @@ import { WhyBlock } from './why';
 
 /**
  * Страница из блоков: общий вывод для главной и страниц из блоков. Новый вид блока — здесь одна строка.
+ * После intro — держатель липкой кнопки (CSS, без JS): на телефоне она выезжает, когда первый экран прокручен.
  * Каждый блок — в обёртке: `data-tone` переопределяет цвета (блок о тонах не знает), `id` — якорь для «/#kak-zakazat».
  */
 @Component({
@@ -21,8 +26,11 @@ import { WhyBlock } from './why';
     ContactsBlock,
     FaqBlock,
     HeroBlock,
+    IntroBlock,
     LinksBlock,
     ProductsBlock,
+    QuizChipsBlock,
+    RouterLink,
     StepsBlock,
     TextBlock,
     TimelineBlock,
@@ -31,6 +39,12 @@ import { WhyBlock } from './why';
   template: `@for (block of blocks(); track $index) {
     <section class="block" [attr.data-tone]="block.tone" [attr.id]="block.anchor">
       @switch (block.type) {
+        @case ('intro') {
+          <app-intro-block [block]="block" />
+        }
+        @case ('quizChips') {
+          <app-quiz-chips-block [block]="block" [page]="entry()" />
+        }
         @case ('hero') {
           <app-hero-block [block]="block" [product]="product(block.productId)" [kol]="kol()" />
         }
@@ -64,8 +78,16 @@ import { WhyBlock } from './why';
         }
       }
     </section>
+    @if (block.type === 'intro') {
+      @let to = split(block.action.path);
+      <div class="pin">
+        <a class="button" [routerLink]="to.path" [fragment]="to.fragment">{{
+          block.action.title
+        }}</a>
+      </div>
+    }
   }`,
-  styleUrl: './block-list.css',
+  host: { '[class.has-pin]': 'hasPin()' },
 })
 export class BlockList {
   readonly blocks = input.required<readonly Block[]>();
@@ -75,6 +97,9 @@ export class BlockList {
   readonly kol = input<number | null>(null);
 
   private readonly catalog = inject(Catalog);
+  protected readonly split = splitLink;
+  /** Кнопка первого экрана прилипает к низу на телефоне — в конце списка нужно место под неё. */
+  protected readonly hasPin = computed(() => this.blocks().some((b) => b.type === 'intro'));
 
   protected product(id: string): Product {
     const found = this.catalog.byId(id);

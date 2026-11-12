@@ -5,7 +5,6 @@ import type { BlockOf } from '../../../../domain/schema';
 @Component({
   selector: 'app-why-block',
   templateUrl: './why.html',
-  styleUrl: './blocks.css',
 })
 export class WhyBlock {
   readonly block = input.required<BlockOf<'why'>>();

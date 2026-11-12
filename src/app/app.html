@@ -1,0 +1,67 @@
+<header class="site-top">
+  <div class="site-wrap">
+    <a class="site-logo" routerLink="/"
+      ><span class="site-mark" aria-hidden="true"></span>{{ site.name }}</a
+    >
+    @if (kind() === 'checkout') {
+    <a class="site-ask" [href]="telegramUrl">Вопрос по заказу</a>
+    } @else {
+    <!-- Меню: на телефоне — кнопка <details> раскрывает список ниже (CSS: [open] + nav), на компьютере список виден всегда -->
+    <details class="site-menu" #menu>
+      <summary aria-label="Меню"><span class="site-burger" aria-hidden="true"></span></summary>
+    </details>
+    <nav class="site-nav" aria-label="Разделы">
+      @for (link of site.nav.header; track link.path) { @let to = split(link.path);
+      <a class="nav-link" [routerLink]="to.path" [fragment]="to.fragment">{{ link.title }}</a>
+      }
+    </nav>
+    <a class="button site-cta" [class.outline]="kind() === 'product'" routerLink="/podbor"
+      >Подобрать средство</a
+    >
+    }
+  </div>
+</header>
+<router-outlet />
+<footer class="site-foot">
+  <div class="site-wrap">
+    <div class="site-cols">
+      <div class="site-about">
+        <a class="site-logo" routerLink="/"
+          ><span class="site-mark" aria-hidden="true"></span>{{ site.name }}</a
+        >
+        <p>{{ site.about }}</p>
+      </div>
+      @for (group of site.nav.footer; track group.title) {
+      <nav [attr.aria-label]="group.title">
+        <h2>{{ group.title }}</h2>
+        <ul>
+          @for (link of group.links; track link.path) { @let to = split(link.path);
+          <li><a [routerLink]="to.path" [fragment]="to.fragment">{{ link.title }}</a></li>
+          }
+        </ul>
+      </nav>
+      }
+      <div>
+        <h2>Связаться</h2>
+        <ul>
+          <li>Вопрос по заказу или доставке:</li>
+          @for (line of contactLines; track line.text) {
+          <li>
+            @if (line.href; as href) {
+            <a [href]="href">{{ line.text }}</a>
+            } @else { {{ line.text }} }
+          </li>
+          }
+        </ul>
+      </div>
+      <div>
+        <h2>Продавец</h2>
+        <!-- Реквизиты ИП — до запуска (check-dist предупреждает, пока пусто) -->
+        <p class="requisites">
+          {{ site.contacts.requisites || 'Реквизиты ИП появятся до запуска' }}
+        </p>
+      </div>
+    </div>
+    <p class="site-legal">© {{ year }} {{ site.name }}</p>
+  </div>
+</footer>

@@ -1,0 +1,50 @@
+import { Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { courseMonths, formatPrice, forUnits, packView, pickPack } from '../../../domain/pricing';
+import type { Product } from '../../../domain/schema';
+import { Photo } from './photo';
+
+/** Товар карточкой (главная): фото, название, для чего, цена штуки и курса, «Подробнее» — на карточку. */
+@Component({
+  selector: 'app-product-card',
+  imports: [Photo, RouterLink],
+  template: `@if (product().images[0]; as photo) {
+      <app-photo class="photo" [src]="photo.src" [alt]="photo.alt" [sizes]="sizes" />
+    }
+    <div class="in">
+      <h3>
+        <a [routerLink]="link()">{{ product().name }}</a>
+      </h3>
+      <p class="for">{{ product().purpose }}</p>
+      @if (product().inStock) {
+        <p class="price">
+          {{ price() }} <small>{{ note() }}</small>
+        </p>
+      } @else {
+        <p class="out">Сейчас нет в наличии</p>
+      }
+      <a
+        class="button outline"
+        [routerLink]="link()"
+        [attr.aria-label]="'Подробнее: ' + product().name"
+        >Подробнее</a
+      >
+    </div>`,
+})
+export class ProductCard {
+  readonly product = input.required<Product>();
+
+  protected readonly sizes = '(min-width: 900px) 352px, (min-width: 640px) 50vw, 7rem';
+  protected readonly link = computed(() => ['/tovar', this.product().slug]);
+  protected readonly price = computed(() =>
+    formatPrice(packView(this.product(), pickPack(this.product(), 1)).price),
+  );
+  /** «курс 3 мес. — 270 BYN», если фасовка по умолчанию — курс; иначе «за 1 упаковку». */
+  protected readonly note = computed(() => {
+    const product = this.product();
+    const course = packView(product, pickPack(product, null));
+    return course.units > 1 && course.courseDays !== null
+      ? `курс ${String(courseMonths(course.courseDays))} мес. — ${formatPrice(course.price)}`
+      : forUnits(1, product);
+  });
+}

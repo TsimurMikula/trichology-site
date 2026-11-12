@@ -5,8 +5,9 @@ import { watchCsp } from './helpers';
 test('главная открывается', async ({ page }) => {
   const response = await page.goto('/');
   expect(response?.status()).toBe(200);
+  const first = home.blocks[0];
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    home.blocks.find((b) => b.type === 'hero')?.headline ?? '',
+    (first && 'headline' in first ? first.headline : undefined) ?? '',
   );
 });
 
@@ -51,11 +52,33 @@ test('служебные страницы открываются, в подва�
   await expect(page.getByRole('link', { name: 'Доставка и оплата' }).last()).toBeVisible();
 });
 
-test('с главной есть ссылки на подборки и витрины', async ({ page }) => {
+test('подвал ведёт на подборки и витрины («Средства по задаче»)', async ({ page }) => {
   await page.goto('/');
-  for (const href of ['/protiv-vypadeniya', '/minoksidil', '/boroda']) {
-    await expect(page.locator(`main a[href="${href}"]`)).toHaveCount(1);
+  for (const href of ['/protiv-vypadeniya', '/dlya-rosta', '/uhod', '/minoksidil', '/boroda']) {
+    await expect(page.locator(`footer a[href="${href}"]`)).toHaveCount(1);
   }
+});
+
+test('чипы на главной — первый вопрос подбора: ссылка с ответом и ot=glavnaya, подбор продолжает со 2-го вопроса', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const chip = page.getByRole('link', { name: /Волос стало меньше/ });
+  await expect(chip).toHaveAttribute('href', '/podbor?cel=rost&ot=glavnaya');
+  await chip.click();
+  await expect(page).toHaveURL(/\/podbor\?cel=rost&ot=glavnaya/);
+  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Что вас беспокоит?');
+});
+
+test('телефон: кнопка подбора прилипает к низу только после первого экрана', async ({ page }) => {
+  await page.goto('/');
+  const pin = page.locator('.pin a');
+  const top = () => pin.evaluate((el) => el.getBoundingClientRect().top);
+  const height = page.viewportSize()?.height ?? 0;
+  expect(await top()).toBeGreaterThanOrEqual(height); // первый экран: кнопки внизу нет
+  await page.mouse.wheel(0, 1200);
+  await expect.poll(top).toBeLessThan(height);
+  await expect(pin).toHaveAttribute('href', '/podbor');
 });
 
 test('/_bloki: все виды блоков, закрыта от поиска, якорь ведёт к блоку', async ({
@@ -67,6 +90,7 @@ test('/_bloki: все виды блоков, закрыта от поиска, �
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   for (const type of [
     'hero',
+    'quiz-chips',
     'products',
     'steps',
     'timeline',
@@ -78,6 +102,7 @@ test('/_bloki: все виды блоков, закрыта от поиска, �
   ]) {
     await expect(page.locator(`app-${type}-block`).first(), type).toBeAttached();
   }
+  await expect(page.locator('app-product-card')).toHaveCount(3);
   await expect(page.locator('section.block[data-tone="soft"]')).toHaveCount(1);
   await page.getByRole('link', { name: 'К вопросам ниже' }).click();
   await expect(page).toHaveURL(/\/_bloki#voprosy$/);

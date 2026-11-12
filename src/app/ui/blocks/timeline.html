@@ -1,11 +1,25 @@
 @if (block().title; as title) {
 <h2 class="block-title">{{ title }}</h2>
+} @if (block().text; as text) {
+<p class="lead">{{ text }}</p>
 }
-<ol class="list">
+<ol>
   @for (item of block().items; track item.when) {
-  <li class="item">
+  <li>
     <span class="when">{{ item.when }}</span>
-    <span class="muted">{{ item.text }}</span>
+    <span class="what">{{ item.text }}</span>
   </li>
   }
 </ol>
+@if (block().note; as note) {
+<p class="note">{{ note }}</p>
+} @if (block().caution; as caution) {
+<div class="caution">
+  <h3>{{ caution.title }}</h3>
+  <ul>
+    @for (line of caution.items; track line) {
+    <li>{{ line }}</li>
+    }
+  </ul>
+</div>
+}

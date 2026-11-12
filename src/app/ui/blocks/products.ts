@@ -1,13 +1,13 @@
 import { Component, computed, input } from '@angular/core';
 import type { BlockOf, Product } from '../../../../domain/schema';
+import { ProductCard } from '../product-card';
 import { ProductRow } from '../product-row';
 
-/** Список товаров. Скрытые не показываем — витрина не ломается, когда товар убрали из продажи. */
+/** Товары списком («В заказ») или карточками (главная). Скрытые не показываем — витрина не ломается, когда товар убрали из продажи. */
 @Component({
   selector: 'app-products-block',
-  imports: [ProductRow],
+  imports: [ProductCard, ProductRow],
   templateUrl: './products.html',
-  styleUrl: './blocks.css',
 })
 export class ProductsBlock {
   readonly block = input.required<BlockOf<'products'>>();

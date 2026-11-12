@@ -5,7 +5,6 @@ import type { BlockOf } from '../../../../domain/schema';
 @Component({
   selector: 'app-timeline-block',
   templateUrl: './timeline.html',
-  styleUrl: './blocks.css',
 })
 export class TimelineBlock {
   readonly block = input.required<BlockOf<'timeline'>>();

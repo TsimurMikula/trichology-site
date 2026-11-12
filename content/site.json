@@ -1,6 +1,7 @@
 {
   "name": "Густота",
   "domain": "https://gustota.by",
+  "about": "Средства против выпадения и для роста волос. Оплата при получении по всей Беларуси.",
   "sections": [
     {
       "id": "vypadenie",
@@ -40,12 +41,32 @@
       {
         "title": "Товары",
         "path": "/tovary"
+      },
+      {
+        "title": "Подбор",
+        "path": "/podbor"
+      },
+      {
+        "title": "Доставка и оплата",
+        "path": "/dostavka-oplata"
+      },
+      {
+        "title": "Контакты",
+        "path": "/kontakty"
       }
     ],
     "footer": [
       {
         "title": "Покупателям",
         "links": [
+          {
+            "title": "Подбор средства",
+            "path": "/podbor"
+          },
+          {
+            "title": "Все товары и цены",
+            "path": "/tovary"
+          },
           {
             "title": "Доставка и оплата",
             "path": "/dostavka-oplata"
@@ -61,6 +82,39 @@
           {
             "title": "Контакты",
             "path": "/kontakty"
+          }
+        ]
+      },
+      {
+        "title": "Средства по задаче",
+        "links": [
+          {
+            "title": "Против выпадения",
+            "path": "/protiv-vypadeniya"
+          },
+          {
+            "title": "Лосьоны против выпадения",
+            "path": "/protiv-vypadeniya/losony"
+          },
+          {
+            "title": "Сыворотки против выпадения",
+            "path": "/protiv-vypadeniya/syvorotki"
+          },
+          {
+            "title": "Для роста волос",
+            "path": "/dlya-rosta"
+          },
+          {
+            "title": "Уход за кожей головы",
+            "path": "/uhod"
+          },
+          {
+            "title": "Миноксидил для мужчин",
+            "path": "/minoksidil"
+          },
+          {
+            "title": "Средство для бороды",
+            "path": "/boroda"
           }
         ]
       }

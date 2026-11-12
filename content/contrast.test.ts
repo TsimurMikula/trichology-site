@@ -21,6 +21,8 @@ const TEXT_PAIRS: [text: string, background: string][] = [
   ['--on-primary', '--primary'], // главная кнопка
   ['--on-dark', '--dark'], // тёмный тон
   ['--on-dark-muted', '--dark'],
+  ['--soft', '--ink'], // подвал: текст и ссылки
+  ['--on-dark', '--ink'], // подвал: заголовки, логотип
   ['--honey', '--bg'],
   ['--honey', '--surface'],
   ['--honey', '--soft'],

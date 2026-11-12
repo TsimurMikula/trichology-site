@@ -45,14 +45,25 @@ const MARK_PARAMS: Readonly<Record<keyof Marks, { param: string; max: number }>>
 };
 const MARK_KEYS = Object.keys(MARK_PARAMS) as (keyof Marks)[];
 
-/** Все параметры адреса, которые не меняют страницу (для `Clean-param` в robots.txt): `cel` и `o` — подбор (задача 06). */
+/**
+ * Все параметры адреса, которые не меняют страницу (для `Clean-param` в robots.txt): `cel` и `o` — подбор (задача 06),
+ * `ot` — с какой страницы начали подбор (чипы, задача 15).
+ */
 export const LINK_PARAMS: readonly string[] = [
   'kol',
   'promo',
   'cel',
   'o',
+  'ot',
   ...MARK_KEYS.map((key) => MARK_PARAMS[key].param),
 ];
+
+/**
+ * Ссылка чипа подбора: первый ответ и откуда пришли — `/podbor?cel=rost&ot=glavnaya`. Работает без скриптов;
+ * `ot` — не `utm_*`, рекламный источник не затирается (N39). Начало подбора Метрика видит по адресу просмотра.
+ */
+export const quizHref = (cel: string, page: string): string =>
+  `/podbor?cel=${encodeURIComponent(cel)}&ot=${page === '/' ? 'glavnaya' : page.replace(/^\//, '')}`;
 
 const PROMO = /^[A-Z0-9]{2,20}$/;
 const MAX_KOL = 99;

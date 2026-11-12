@@ -5,7 +5,6 @@ import type { BlockOf } from '../../../../domain/schema';
 @Component({
   selector: 'app-steps-block',
   templateUrl: './steps.html',
-  styleUrl: './blocks.css',
 })
 export class StepsBlock {
   readonly block = input.required<BlockOf<'steps'>>();

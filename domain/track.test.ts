@@ -67,6 +67,10 @@ describe('pageUrl — адрес просмотра для аналитики', 
     expect(pageUrl('/podbor?o=abc123')).toBe('/podbor');
   });
 
+  it('откуда пришли в подбор (`ot`) остаётся: начало подбора с главной видно в Метрике', () => {
+    expect(pageUrl('/podbor?cel=rost&ot=glavnaya')).toBe('/podbor?cel=rost&ot=glavnaya');
+  });
+
   it('без параметров — путь как есть', () => {
     expect(pageUrl('/tovary')).toBe('/tovary');
     expect(pageUrl('/')).toBe('/');

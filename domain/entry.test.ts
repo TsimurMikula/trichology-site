@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { ENTRY_TTL_MS, mergeEntry, parseEntryParams, pickCookies, type StoredEntry } from './entry';
+import {
+  ENTRY_TTL_MS,
+  LINK_PARAMS,
+  mergeEntry,
+  parseEntryParams,
+  pickCookies,
+  quizHref,
+  type StoredEntry,
+} from './entry';
 
 describe('parseEntryParams', () => {
   it('utm_* и метки кликов → источник заказа', () => {
@@ -169,5 +177,20 @@ describe('mergeEntry', () => {
       entry: '/a',
       at: NOW,
     });
+  });
+});
+
+describe('quizHref — чип подбора на странице', () => {
+  it('с главной: первый ответ и откуда пришли (ot=glavnaya), работает без скриптов', () => {
+    expect(quizHref('rost', '/')).toBe('/podbor?cel=rost&ot=glavnaya');
+  });
+
+  it('с витрины: ot — адрес витрины без «/»', () => {
+    expect(quizHref('vypadenie', '/boroda')).toBe('/podbor?cel=vypadenie&ot=boroda');
+  });
+
+  it('ot — не utm: рекламный источник не затирается, Яндекс склеивает адреса (Clean-param)', () => {
+    expect(LINK_PARAMS).toContain('ot');
+    expect(parseEntryParams('?ot=glavnaya').marks).toEqual({});
   });
 });

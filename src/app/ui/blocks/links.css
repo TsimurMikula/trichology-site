@@ -1,0 +1,3 @@
+app-links-block .tiles {
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+}

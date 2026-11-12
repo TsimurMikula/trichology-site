@@ -1,12 +1,22 @@
 import { Component, afterNextRender, effect, inject, signal } from '@angular/core';
 import { parseEntryParams } from '../../../../domain/entry';
-import { imageUrl } from '../../../../domain/images';
+import { IMAGE_SHAPES, imageUrl } from '../../../../domain/images';
 import { organizationJsonLd } from '../../../../domain/jsonld';
 import { Catalog } from '../../core/catalog';
 import { Content } from '../../core/content';
 import { home } from '../../core/home-data';
 import { Seo } from '../../core/seo';
 import { BlockList } from '../../ui/blocks/block-list';
+
+/** Картинка для соцсетей: фото первого экрана (intro, 4:5) или товара (hero, 3:2) — самый крупный файл. */
+const shareImage = (catalog: Catalog): string | undefined => {
+  const first = home.blocks[0];
+  if (first?.type === 'intro' && first.photo) {
+    return imageUrl(first.photo.src, IMAGE_SHAPES.portrait.widths.at(-1) ?? 960, 'jpg');
+  }
+  const photo = first?.type === 'hero' ? catalog.byId(first.productId)?.images[0] : undefined;
+  return photo ? imageUrl(photo.src, IMAGE_SHAPES.product.widths.at(-1) ?? 1200, 'jpg') : undefined;
+};
 
 /** Главная: витрина из блоков `home.json`. */
 @Component({
@@ -26,13 +36,11 @@ export class Home {
     const catalog = inject(Catalog);
     const site = inject(Content).site;
     effect(() => {
-      const hero = home.blocks.find((block) => block.type === 'hero');
-      const photo = hero ? catalog.byId(hero.productId)?.images[0] : undefined;
       seo.set({
         title: home.seo.title,
         description: home.seo.description,
         path: '/',
-        image: photo ? imageUrl(photo.src, 1200, 'jpg') : undefined,
+        image: shareImage(catalog),
         jsonLd: [organizationJsonLd(site, site.contacts.phone)],
       });
     });

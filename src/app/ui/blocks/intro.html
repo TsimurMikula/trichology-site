@@ -1,0 +1,18 @@
+<div class="grid">
+  <div class="copy">
+    <h1>{{ block().headline }}</h1>
+    @if (block().text; as text) {
+    <p class="lead">{{ text }}</p>
+    } @let to = split(block().action.path);
+    <a class="button" [routerLink]="to.path" [fragment]="to.fragment">{{ block().action.title }}</a>
+    <ul class="checks">
+      @for (line of block().checks; track line.title) {
+      <li><b>{{ line.title }}</b> {{ line.text }}</li>
+      }
+    </ul>
+  </div>
+  @if (block().photo; as photo) {
+  <app-photo class="photo" [src]="photo.src" [alt]="photo.alt" shape="portrait" [priority]="true" />
+  }
+</div>
+<div class="hair" aria-hidden="true"></div>

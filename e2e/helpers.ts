@@ -38,3 +38,8 @@ export const submitOrder = async (page: Page) => {
     attribution: Record<string, string>;
   };
 };
+
+/** Меню шапки на телефоне — в <details>: открыть, чтобы ссылки стали видны. */
+export const openMenu = async (page: Page) => {
+  await page.locator('header details.site-menu summary').click();
+};

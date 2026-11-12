@@ -2,12 +2,20 @@
   display: block;
 }
 
+/* ‘орма кадра Ч по shape; родитель может помен€ть кадр переменными (--photo-ratio, --photo-height, --photo-position) */
+picture {
+  display: block;
+  height: var(--photo-height, auto);
+}
+
 img {
   width: 100%;
-  aspect-ratio: 3 / 2;
+  height: var(--photo-height, auto);
+  aspect-ratio: var(--photo-ratio, 3 / 2);
   object-fit: cover;
+  object-position: var(--photo-position, 50% 50%);
 }
 
 :host(.portrait) img {
-  aspect-ratio: 4 / 5;
+  aspect-ratio: var(--photo-ratio, 4 / 5);
 }
