@@ -1,5 +1,5 @@
 @if (product().images[0]; as photo) {
-<app-photo [src]="photo.src" [alt]="photo.alt" />
+<app-photo [src]="photo.src" [alt]="photo.alt" [priority]="true" />
 }
 <h1>{{ block().headline }}</h1>
 @if (block().text; as text) {

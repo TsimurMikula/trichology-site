@@ -38,7 +38,7 @@ for (const file of htmlFiles) {
 
 // Лимиты размера после сжатия Brotli (как на CDN). Замер задачи 02: стартовый JS ≈ 75 КБ, CSS ≈ 1 КБ;
 // ленивый кусок ≤ 60 КБ (ARCHITECTURE §8а). Ограничивают сырой размер ещё и budgets в angular.json.
-const LIMITS_KB = { initialJs: 90, css: 25, lazyJs: 60 };
+const LIMITS_KB = { initialJs: 93, /* было 90; N51, задача 15 */ css: 25, lazyJs: 60 };
 const kb = (file) => brotliCompressSync(readFileSync(file)).length / 1024;
 const indexHtml = readFileSync(`${dir}/index.html`, 'utf8');
 const initial = new Set(

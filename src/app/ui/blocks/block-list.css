@@ -1,4 +1,4 @@
-/* Тон: фон и отступы на обёртке; цвета тёмного тона — роли из tokens.css (задача 15, п. 3) */
+/* Тон: фон и отступы на обёртке; тёмный тон — роли --dark / --on-dark из tokens.css (контраст проверяет content/contrast.test.ts) */
 .block[data-tone] {
   margin-top: var(--space-6);
   padding: var(--space-5);
@@ -11,4 +11,16 @@
 
 .block[data-tone='soft'] {
   background: var(--soft);
+}
+
+.block[data-tone='dark'] {
+  /* Роли переопределены на обёртке: блоки внутри читают --ink / --muted / --primary как обычно */
+  --ink: var(--on-dark);
+  --muted: var(--on-dark-muted);
+  --primary: var(--on-dark);
+  --line: var(--on-dark-muted);
+  --surface: transparent;
+
+  background: var(--dark);
+  color: var(--on-dark);
 }

@@ -10,11 +10,17 @@
   --on-primary: #fff;
   --soft: #e2ebe4;
   --tint: #f3ead6;
-  --honey: #8a6a2a;
+  --honey: #7a5c20; /* было #8a6a2a: на --tint 4,2 < 4,5 */
+
+  /* Тёмный тон блока (data-tone='dark'): без новых цветов — из --primary (N50) */
+  --dark: var(--primary);
+  --on-dark: var(--on-primary);
+  --on-dark-muted: var(--soft);
 
   /* Шрифт: Golos Text; запасной подогнан под его ширину, чтобы текст не прыгал при загрузке */
   --font: 'Golos Text', 'Golos Fallback', system-ui, sans-serif;
-  --fs-hero: 1.875rem; /* 30 */
+  --fs-hero: 1.875rem; /* 30 — цена */
+  --fs-display: 2.375rem; /* 38 — заголовок первого экрана (макет A); от 900 px — 56 */
   --fs-title: 1.5rem; /* 24 */
   --fs-subtitle: 1.25rem; /* 20 */
   --fs-body: 1rem; /* 16 */
@@ -37,6 +43,13 @@
 
   /* Тени — только у выбранного сегмента переключателя и липкой панели */
   --shadow-segment: 0 1px 3px rgb(0 0 0 / 8%);
-  --content-width: 40rem; /* 640 */
+  --content-width: 40rem; /* 640 — подбор, заказ, «Спасибо», информация */
+  --wide-width: 70rem; /* 1120 — главная, каталог, карточка */
   --control-height: 3.25rem; /* 52 */
+}
+
+@media (width >= 900px) {
+  :root {
+    --fs-display: 3.5rem; /* 56 */
+  }
 }

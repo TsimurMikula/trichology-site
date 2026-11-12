@@ -21,6 +21,7 @@ const PAGES = [
   '/minoksidil',
   '/podbor',
   '/dostavka-oplata',
+  '/_bloki', // все блоки × все тона, в том числе dark
 ];
 
 test.describe('доступность (axe)', () => {

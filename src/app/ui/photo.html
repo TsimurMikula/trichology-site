@@ -1,22 +1,23 @@
 <picture>
   <source
     type="image/avif"
-    [attr.srcset]="imageSrcset(src(), 'avif')"
-    sizes="(min-width: 640px) 640px, 100vw"
+    [attr.srcset]="imageSrcset(src(), 'avif', shape())"
+    [attr.sizes]="sizesAttr()"
   />
   <source
     type="image/webp"
-    [attr.srcset]="imageSrcset(src(), 'webp')"
-    sizes="(min-width: 640px) 640px, 100vw"
+    [attr.srcset]="imageSrcset(src(), 'webp', shape())"
+    [attr.sizes]="sizesAttr()"
   />
   <img
-    [attr.srcset]="imageSrcset(src(), 'jpg')"
-    sizes="(min-width: 640px) 640px, 100vw"
-    [src]="imageUrl(src(), 800, 'jpg')"
+    [attr.srcset]="imageSrcset(src(), 'jpg', shape())"
+    [attr.sizes]="sizesAttr()"
+    [src]="fallback()"
     [alt]="alt()"
-    [width]="size.width"
-    [height]="size.height"
-    fetchpriority="high"
+    [width]="size().width"
+    [height]="size().height"
+    [attr.fetchpriority]="priority() ? 'high' : null"
+    [attr.loading]="priority() ? 'eager' : 'lazy'"
     decoding="async"
   />
 </picture>

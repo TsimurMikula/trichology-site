@@ -7,3 +7,7 @@ img {
   aspect-ratio: 3 / 2;
   object-fit: cover;
 }
+
+:host(.portrait) img {
+  aspect-ratio: 4 / 5;
+}

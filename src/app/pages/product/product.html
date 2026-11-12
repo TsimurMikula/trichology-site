@@ -5,7 +5,7 @@
   <h1>Сейчас нет</h1>
   <p class="lead">Этого товара сейчас нет в продаже: {{ product().name }}.</p>
   } @else { @if (product().images[0]; as photo) {
-  <app-photo class="photo" [src]="photo.src" [alt]="photo.alt" />
+  <app-photo class="photo" [src]="photo.src" [alt]="photo.alt" [priority]="true" />
   }
 
   <h1>{{ product().name }}</h1>
