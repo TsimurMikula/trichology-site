@@ -1,6 +1,6 @@
 // Что отправить в тег Google (GA4 и Google Ads) по событию сайта. Только известные поля:
 // телефон, имя и прочее личное в Google не уходит, даже если оно попало в данные события.
-import type { AnalyticsData, AnalyticsEvent } from './track';
+import { safeParams, type AnalyticsData, type AnalyticsEvent } from './track';
 
 export interface GtagCall {
   /** Имя события для `gtag('event', name, params)`. */
@@ -21,8 +21,6 @@ const EVENT_NAMES: Partial<Record<AnalyticsEvent, string>> = {
   quiz_start: 'quiz_start',
   quiz_complete: 'quiz_complete',
 };
-
-const SAFE_PARAMS = ['productId', 'units'] as const;
 
 export const gtagCalls = (
   event: AnalyticsEvent,
@@ -47,10 +45,5 @@ export const gtagCalls = (
   }
   const name = EVENT_NAMES[event];
   if (name === undefined) return [];
-  const params: Record<string, string | number> = {};
-  for (const key of SAFE_PARAMS) {
-    const value = data?.[key];
-    if (value !== undefined) params[key] = value;
-  }
-  return [{ name, params }];
+  return [{ name, params: safeParams(data) }];
 };

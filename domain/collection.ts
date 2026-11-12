@@ -2,7 +2,7 @@
 import type { Collection, Product } from './schema';
 
 /** Сколько видимых товаров нужно, чтобы подборка попала в индекс. */
-export const MIN_PRODUCTS_FOR_INDEX = 2;
+const MIN_PRODUCTS_FOR_INDEX = 2;
 
 export interface CollectionView {
   /** Видимые товары, подходящие под условие, в порядке файла. */

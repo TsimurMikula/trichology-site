@@ -11,14 +11,15 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { parseEntryParams } from '../../../../domain/entry';
 import { breadcrumbJsonLd, productJsonLd } from '../../../../domain/jsonld';
-import {
-  deliveryDays,
-  deliveryTotal,
-  deliveryWindow,
-  formatDeliveryWindow,
-} from '../../../../domain/delivery';
+import { deliveryDays, deliveryWindow, formatDeliveryWindow } from '../../../../domain/delivery';
 import { imageUrl } from '../../../../domain/images';
-import { formatPerDay, formatPrice, orderHref, packView } from '../../../../domain/pricing';
+import {
+  deliveryTotal,
+  formatPerDay,
+  formatPrice,
+  orderHref,
+  packView,
+} from '../../../../domain/pricing';
 import { Analytics } from '../../core/analytics';
 import { Catalog } from '../../core/catalog';
 import { Content } from '../../core/content';

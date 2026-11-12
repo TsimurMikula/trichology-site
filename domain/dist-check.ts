@@ -46,16 +46,16 @@ const linksOf = (html: string): Set<string> =>
     }),
   );
 
-const jsonLdProblem = (html: string): 'нет' | 'сломан' | null => {
+const jsonLdProblem = (html: string): string | null => {
   const blocks = [
     ...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
   ];
-  if (blocks.length === 0) return 'нет';
+  if (blocks.length === 0) return 'нет JSON-LD';
   for (const [, body = ''] of blocks) {
     try {
       JSON.parse(body);
     } catch {
-      return 'сломан';
+      return 'JSON-LD — не JSON';
     }
   }
   return null;
@@ -72,8 +72,7 @@ const metaErrors = (page: SitePage, html: string, site: Pick<Site, 'domain'>): s
   }
   if (!metaContent(html, 'property', 'og:title')) errors.push(`${page.path}: нет Open Graph`);
   const problem = jsonLdProblem(html);
-  if (problem === 'нет') errors.push(`${page.path}: нет JSON-LD`);
-  else if (problem === 'сломан') errors.push(`${page.path}: JSON-LD — не JSON`);
+  if (problem) errors.push(`${page.path}: ${problem}`);
   return errors;
 };
 
@@ -86,10 +85,10 @@ export const checkDist = ({
   orphanExempt = [],
 }: DistCheckInput): string[] => {
   const errors: string[] = [];
-  const linkedFrom = new Map<string, Set<string>>();
+  const linked = new Set<string>();
   for (const [path, html] of Object.entries(built)) {
     for (const target of linksOf(html)) {
-      if (target !== path) linkedFrom.set(target, (linkedFrom.get(target) ?? new Set()).add(path));
+      if (target !== path) linked.add(target);
     }
   }
 
@@ -106,7 +105,7 @@ export const checkDist = ({
     if (!page.indexable && !closed) errors.push(`${page.path}: должна быть noindex`);
 
     const needsLink = page.indexable && page.path !== '/' && !orphanExempt.includes(page.path);
-    if (needsLink && !linkedFrom.has(page.path)) {
+    if (needsLink && !linked.has(page.path)) {
       errors.push(`${page.path}: нет входящих ссылок с других страниц`);
     }
   }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { deliveryDays, deliveryTotal, deliveryWindow, formatDeliveryWindow } from './delivery';
+import { deliveryDays, deliveryWindow, formatDeliveryWindow } from './delivery';
+import { deliveryTotal } from './pricing';
 import type { Delivery } from './schema';
 
 const delivery: Delivery = {

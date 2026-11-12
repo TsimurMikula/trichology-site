@@ -13,6 +13,16 @@ export type AnalyticsEvent =
 
 export type AnalyticsData = Readonly<Record<string, string | number>>;
 
+/** Поля события, которые можно отдавать чужим сервисам: только эти, без личных данных. */
+export const safeParams = (data?: AnalyticsData): Record<string, string | number> => {
+  const params: Record<string, string | number> = {};
+  for (const key of ['productId', 'units']) {
+    const value = data?.[key];
+    if (value !== undefined) params[key] = value;
+  }
+  return params;
+};
+
 export interface TrackAdapter {
   name: string;
   handle: (event: AnalyticsEvent, data?: AnalyticsData) => void;

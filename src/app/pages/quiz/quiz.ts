@@ -10,13 +10,9 @@ import {
 import { Location } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { breadcrumbJsonLd } from '../../../../domain/jsonld';
+import { deliveryDays, deliveryWindow, formatDeliveryWindow } from '../../../../domain/delivery';
 import {
-  deliveryDays,
   deliveryTotal,
-  deliveryWindow,
-  formatDeliveryWindow,
-} from '../../../../domain/delivery';
-import {
   formatPerDay,
   formatPrice,
   orderHref,

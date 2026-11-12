@@ -77,8 +77,9 @@ const walkStrings = (value: unknown, path: string, visit: (text: string, path: s
   }
 };
 
-const duplicates = (values: readonly string[]): string[] =>
-  values.filter((value, i) => values.indexOf(value) !== i);
+/** Ошибка на каждый повтор значения: `message` получает повторившееся значение. */
+const duplicates = (values: readonly string[], message: (value: string) => string): string[] =>
+  values.filter((value, i) => values.indexOf(value) !== i).map(message);
 
 const checkProduct = (p: Product, i: number, products: Product[], site: Site): string[] => {
   const at = `products.${String(i)} (${p.id})`;
@@ -106,9 +107,12 @@ const checkProduct = (p: Product, i: number, products: Product[], site: Site): s
   if (defaults !== 1) {
     errors.push(`${at}: фасовок по умолчанию ${String(defaults)}, нужна ровно одна`);
   }
-  for (const units of duplicates(p.packs.map((pack) => String(pack.units)))) {
-    errors.push(`${at}: фасовка units=${units} повторяется`);
-  }
+  errors.push(
+    ...duplicates(
+      p.packs.map((pack) => String(pack.units)),
+      (units) => `${at}: фасовка units=${units} повторяется`,
+    ),
+  );
   for (const pack of p.packs) {
     if (pack.price !== undefined && toKopecks(pack.price) > toKopecks(p.price) * pack.units) {
       errors.push(
@@ -137,7 +141,7 @@ const RESERVED_PATHS = [
 ];
 
 /** Товары, на которые ссылается блок. Скрытые не ошибка: страница покажет «Сейчас нет». */
-export const blockProductIds = (block: Block): string[] => {
+const blockProductIds = (block: Block): string[] => {
   switch (block.type) {
     case 'hero':
       return [block.productId];
@@ -188,9 +192,12 @@ const checkLandings = (content: ContentInput): string[] => {
   const ids = new Set(products.map((p) => p.id));
   const paths = linkablePaths(content);
   const taken = new Set([...RESERVED_PATHS, ...site.sections.map((s) => s.path)]);
-  for (const path of duplicates(landings.map((l) => l.path))) {
-    errors.push(`Дубль адреса витрины: ${path}`);
-  }
+  errors.push(
+    ...duplicates(
+      landings.map((l) => l.path),
+      (path) => `Дубль адреса витрины: ${path}`,
+    ),
+  );
   landings.forEach((landing, i) => {
     if (taken.has(landing.path)) {
       errors.push(
@@ -210,9 +217,12 @@ const checkSitePages = (content: ContentInput): string[] => {
   content.pages.forEach((page, i) => {
     errors.push(...checkBlocks(page.blocks, `pages.${String(i)}`, ids, paths));
   });
-  for (const path of duplicates(content.pages.map((p) => p.path))) {
-    errors.push(`Дубль адреса служебной страницы: ${path}`);
-  }
+  errors.push(
+    ...duplicates(
+      content.pages.map((p) => p.path),
+      (path) => `Дубль адреса служебной страницы: ${path}`,
+    ),
+  );
   for (const path of INFO_PATHS) {
     if (!content.pages.some((p) => p.path === path)) errors.push(`pages: нет страницы «${path}»`);
   }
@@ -235,9 +245,12 @@ const checkCollections = ({ collections, landings, site }: ContentInput): string
   const paths = new Set(collections.map((c) => c.path));
   const taken = new Set([...RESERVED_PATHS, ...landings.map((l) => l.path)]);
   const sections = new Set(site.sections.map((s) => s.id));
-  for (const path of duplicates(collections.map((c) => c.path))) {
-    errors.push(`Дубль адреса подборки: ${path}`);
-  }
+  errors.push(
+    ...duplicates(
+      collections.map((c) => c.path),
+      (path) => `Дубль адреса подборки: ${path}`,
+    ),
+  );
   collections.forEach((c, i) => {
     const at = `collections.${String(i)} (${c.path})`;
     if (taken.has(c.path)) errors.push(`${at}: адрес занят витриной или служебной страницей`);
@@ -279,15 +292,27 @@ const checkQuiz = ({ quiz, products, features }: ContentInput): string[] => {
     }
   };
 
-  for (const id of duplicates(quiz.questions.map((q) => q.id)))
-    errors.push(`quiz: Дубль вопроса ${id}`);
-  for (const id of duplicates(quiz.rules.map((r) => r.id)))
-    errors.push(`quiz: Дубль правила ${id}`);
+  errors.push(
+    ...duplicates(
+      quiz.questions.map((q) => q.id),
+      (id) => `quiz: Дубль вопроса ${id}`,
+    ),
+  );
+  errors.push(
+    ...duplicates(
+      quiz.rules.map((r) => r.id),
+      (id) => `quiz: Дубль правила ${id}`,
+    ),
+  );
   const earlier = new Set<string>();
   quiz.questions.forEach((q, i) => {
     const at = `quiz.questions.${String(i)} (${q.id})`;
-    for (const id of duplicates(q.options.map((o) => o.id)))
-      errors.push(`${at}: Дубль варианта ${id}`);
+    errors.push(
+      ...duplicates(
+        q.options.map((o) => o.id),
+        (id) => `${at}: Дубль варианта ${id}`,
+      ),
+    );
     if (q.showIf) checkWhen(q.showIf, at, earlier);
     for (const o of q.options) {
       if (o.feature !== undefined && !(o.feature in features)) {
@@ -340,13 +365,24 @@ export const validateContent = (content: ContentInput): string[] => {
   const { products, site, delivery, promos } = content;
   const errors: string[] = [];
 
-  for (const id of duplicates(products.map((p) => p.id))) errors.push(`Дубль id товара: ${id}`);
-  for (const slug of duplicates(products.map((p) => p.slug))) {
-    errors.push(`Дубль slug товара: ${slug}`);
-  }
-  for (const id of duplicates(site.sections.map((s) => s.id))) {
-    errors.push(`Дубль id раздела в site.json: ${id}`);
-  }
+  errors.push(
+    ...duplicates(
+      products.map((p) => p.id),
+      (id) => `Дубль id товара: ${id}`,
+    ),
+  );
+  errors.push(
+    ...duplicates(
+      products.map((p) => p.slug),
+      (slug) => `Дубль slug товара: ${slug}`,
+    ),
+  );
+  errors.push(
+    ...duplicates(
+      site.sections.map((s) => s.id),
+      (id) => `Дубль id раздела в site.json: ${id}`,
+    ),
+  );
   products.forEach((p, i) => errors.push(...checkProduct(p, i, products, site)));
   errors.push(
     ...checkLandings(content),
@@ -354,7 +390,12 @@ export const validateContent = (content: ContentInput): string[] => {
     ...checkSitePages(content),
     ...checkQuiz(content),
   );
-  for (const code of duplicates(promos.map((p) => p.code))) errors.push(`Дубль промокода: ${code}`);
+  errors.push(
+    ...duplicates(
+      promos.map((p) => p.code),
+      (code) => `Дубль промокода: ${code}`,
+    ),
+  );
 
   const known = new Set(Object.keys(textVars(delivery)));
   const knownInMessages = new Set([...known, ...ORDER_VARS]);

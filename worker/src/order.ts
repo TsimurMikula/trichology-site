@@ -3,6 +3,7 @@
 // сумма → сохранить → уведомить. В журнал — номер и событие, без телефона, имени и адреса.
 import { validateOrder } from '../../domain/order';
 import { orderable, orderTotal, type Shop } from '../../domain/pricing';
+import { MINSK_OFFSET_MS } from '../../domain/time';
 import type { Captcha, NewOrder, Notifier, OrderStorage, PlacedOrder } from './ports';
 
 export interface OrderDeps {
@@ -20,7 +21,6 @@ export interface OrderDeps {
 const MAX_BODY_BYTES = 10 * 1024;
 const LIMIT_ORDERS = 5;
 const LIMIT_WINDOW_MS = 10 * 60 * 1000;
-const MINSK_OFFSET_MS = 3 * 60 * 60 * 1000;
 
 const reply = (status: number, data: unknown): Response =>
   Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });

@@ -23,10 +23,14 @@ export type Recommendation =
 
 type When = Readonly<Record<string, readonly string[]>>;
 
-const matches = (when: When, a: Answers): boolean =>
-  Object.entries(when).every(([q, opts]) => a[q] !== undefined && opts.includes(a[q]));
+/** Ответ на вопрос `q` есть и входит в `opts`. */
+const answered = (a: Answers, [q, opts]: [string, readonly string[]]): boolean =>
+  a[q] !== undefined && opts.includes(a[q]);
 
-export const optionsOf = (q: QuizQuestion, features: QuizFeatures): QuizOption[] =>
+const matches = (when: When, a: Answers): boolean =>
+  Object.entries(when).every((entry) => answered(a, entry));
+
+const optionsOf = (q: QuizQuestion, features: QuizFeatures): QuizOption[] =>
   q.options.filter((o) => o.feature === undefined || features[o.feature] === true);
 
 const shown = (q: QuizQuestion, a: Answers): boolean => !q.showIf || matches(q.showIf, a);
@@ -46,7 +50,7 @@ const usable = (p: QuizProduct | undefined, a: Answers): p is QuizProduct =>
   p !== undefined &&
   p.visible &&
   p.inStock &&
-  !Object.entries(p.excludeIf).some(([q, opts]) => a[q] !== undefined && opts.includes(a[q]));
+  !Object.entries(p.excludeIf).some((entry) => answered(a, entry));
 
 const defaultPack = (p: QuizProduct): number =>
   (p.packs.find((k) => k.default === true) ?? p.packs[0])?.units ?? 1;

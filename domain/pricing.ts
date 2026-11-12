@@ -1,4 +1,3 @@
-import { deliveryTotal } from './delivery';
 import type { Delivery, Pack, Product, Promo } from './schema';
 
 /** Деньги в domain — копейки (целые): без ошибок плавающей запятой. */
@@ -53,11 +52,11 @@ export const pickPack = (product: Product, kol: number | null): Pack => {
 const decimal = (value: number, digits: number): string =>
   Number.isInteger(value) ? String(value) : value.toFixed(digits).replace('.', ',');
 
-/** «270 BYN», «95,50 BYN». */
-export const formatPrice = (kopecks: number): string => `${decimal(kopecks / 100, 2)} BYN`;
-
 /** Сумма без валюты — для шаблонов, где «BYN» уже в тексте: «274,50». */
-export const formatAmount = (kopecks: number): string => formatPrice(kopecks).replace(' BYN', '');
+export const formatAmount = (kopecks: number): string => decimal(kopecks / 100, 2);
+
+/** «270 BYN», «95,50 BYN». */
+export const formatPrice = (kopecks: number): string => `${formatAmount(kopecks)} BYN`;
 
 /** «≈ 3,2 BYN в день» — до десятых, запятая. */
 export const formatPerDay = (kopecksPerDay: number): string =>
@@ -185,3 +184,9 @@ export const itemsText = (lines: readonly PricedLine[]): string =>
   lines
     .map((l) => `${l.name} ×${String(l.units)}${l.gift ? ` + подарок: ${l.gift}` : ''}`)
     .join('; ');
+
+/** Стоимость доставки для суммы товаров, копейки. */
+export const deliveryTotal = (
+  goodsKopecks: number,
+  d: Pick<Delivery, 'price' | 'freeFrom'>,
+): number => (goodsKopecks >= toKopecks(d.freeFrom) ? 0 : toKopecks(d.price));

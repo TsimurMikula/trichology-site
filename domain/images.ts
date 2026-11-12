@@ -3,7 +3,7 @@ export const IMAGE_WIDTHS = [480, 800, 1200] as const;
 export const IMAGE_FORMATS = ['avif', 'webp', 'jpg'] as const;
 /** Исходник и результат — 3:2. */
 export const IMAGE_SIZE = { width: 1200, height: 800 } as const;
-export const IMAGE_DIR = '/img';
+const IMAGE_DIR = '/img';
 
 export type ImageFormat = (typeof IMAGE_FORMATS)[number];
 

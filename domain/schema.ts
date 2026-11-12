@@ -8,6 +8,10 @@ const key = v.pipe(text, v.regex(/^[a-zA-Z][a-zA-Z0-9]*$/, 'латиница и 
 const money = v.pipe(v.number(), v.minValue(0.01, 'цена должна быть больше нуля'));
 const count = v.pipe(v.number(), v.integer(), v.minValue(1));
 const days = v.pipe(v.number(), v.integer(), v.minValue(0));
+const seo = v.strictObject({ title: text, description: text });
+const qa = v.strictObject({ q: text, a: text });
+const titledText = v.strictObject({ title: text, text });
+const slashPath = v.pipe(text, v.startsWith('/'));
 
 export const PRODUCT_TYPES = [
   'lotion',
@@ -18,7 +22,7 @@ export const PRODUCT_TYPES = [
   'roller',
 ] as const;
 
-export const packSchema = v.strictObject({
+const packSchema = v.strictObject({
   units: count,
   price: v.optional(money), // нет — штуки × цена
   default: v.optional(v.boolean()),
@@ -26,7 +30,7 @@ export const packSchema = v.strictObject({
   badge: v.optional(text),
 });
 
-export const productSchema = v.strictObject({
+const productSchema = v.strictObject({
   id,
   slug: id,
   kind: v.picklist(['single', 'bundle']),
@@ -45,9 +49,9 @@ export const productSchema = v.strictObject({
   similar: v.array(id),
   excludeIf: v.record(v.string(), v.array(v.string())),
   sections: v.array(v.strictObject({ id: key, title: text, text })),
-  faq: v.array(v.strictObject({ q: text, a: text })),
+  faq: v.array(qa),
   images: v.pipe(v.array(v.strictObject({ src: id, alt: text })), v.minLength(1)),
-  seo: v.strictObject({ title: text, description: text }),
+  seo,
 });
 
 export const productsSchema = v.array(productSchema);
@@ -60,13 +64,13 @@ export const siteSchema = v.strictObject({
     v.regex(/^https:\/\/[^/]+$/, 'домен с https:// и без «/» на конце'),
   ),
   consultant: v.strictObject({ name: text, telegram: text }),
-  sections: v.array(v.strictObject({ id, title: text, path: v.pipe(text, v.startsWith('/')) })),
+  sections: v.array(v.strictObject({ id, title: text, path: slashPath })),
   payLine: text,
   /** Страница /tovary: все товары и цены. */
   catalog: v.strictObject({
     h1: text,
     intro: text,
-    seo: v.strictObject({ title: text, description: text }),
+    seo,
   }),
   /** Публичный ключ Turnstile (сайт). Секрет — только в секретах Worker. */
   turnstileSiteKey: text,
@@ -95,12 +99,12 @@ export const deliverySchema = v.pipe(
 );
 
 /** Код партнёра или блогера: латиница и цифры, хранится в верхнем регистре. */
-export const promoCode = v.pipe(
+const promoCode = v.pipe(
   text,
   v.regex(/^[A-Z0-9]{2,20}$/, 'код: 2–20 заглавных латинских букв и цифр'),
 );
 
-export const promoSchema = v.strictObject({
+const promoSchema = v.strictObject({
   code: promoCode,
   partner: text, // кто привёл: видит друг в сообщении
   discount: v.variant('type', [
@@ -142,7 +146,7 @@ const blockTitle = v.optional(text);
  * Блоки витрин (landings.json, позже home.json). Строгие: лишнее поле или неизвестный вид роняют сборку.
  * Новый вид блока — компонент в ui/blocks/ и схема здесь.
  */
-export const blockSchema = v.variant('type', [
+const blockSchema = v.variant('type', [
   v.strictObject({
     type: v.literal('hero'),
     headline: text,
@@ -153,7 +157,7 @@ export const blockSchema = v.variant('type', [
   v.strictObject({
     type: v.literal('steps'),
     title: blockTitle,
-    items: items(v.strictObject({ title: text, text })),
+    items: items(titledText),
   }),
   v.strictObject({
     type: v.literal('timeline'),
@@ -163,30 +167,30 @@ export const blockSchema = v.variant('type', [
   v.strictObject({
     type: v.literal('why'),
     title: blockTitle,
-    items: items(v.strictObject({ title: text, text })),
+    items: items(titledText),
   }),
   v.strictObject({ type: v.literal('consultant'), text: v.optional(text) }),
   v.strictObject({
     type: v.literal('faq'),
     title: blockTitle,
-    items: items(v.strictObject({ q: text, a: text })),
+    items: items(qa),
   }),
   v.strictObject({ type: v.literal('text'), title: blockTitle, text }),
   /** Ссылки на другие страницы сайта: так на подборки и витрины ведёт главная. */
   v.strictObject({
     type: v.literal('links'),
     title: blockTitle,
-    items: items(v.strictObject({ title: text, path: v.pipe(text, v.startsWith('/')) })),
+    items: items(v.strictObject({ title: text, path: slashPath })),
   }),
 ]);
 
 /** Посадочная под рекламу: адрес из одного слова, страница собирается из блоков. */
-export const landingSchema = v.strictObject({
+const landingSchema = v.strictObject({
   path: v.pipe(
     text,
     v.regex(/^\/[a-z0-9]+(?:-[a-z0-9]+)*$/, 'адрес вида /boroda: латиница, один уровень'),
   ),
-  seo: v.strictObject({ title: text, description: text }),
+  seo,
   blocks: v.pipe(v.array(blockSchema), v.minLength(1)),
 });
 
@@ -194,17 +198,17 @@ export const landingsSchema = v.array(landingSchema);
 
 /** Главная: блоки те же, что у витрины. */
 export const homeSchema = v.strictObject({
-  seo: v.strictObject({ title: text, description: text }),
+  seo,
   blocks: v.pipe(v.array(blockSchema), v.minLength(1)),
 });
 
 /** Адреса служебных страниц — все четыре обязательны (на них ведёт подвал и строка согласия). */
 export const INFO_PATHS = ['/dostavka-oplata', '/vozvrat', '/politika', '/kontakty'] as const;
 
-export const infoPageSchema = v.strictObject({
+const infoPageSchema = v.strictObject({
   path: v.picklist(INFO_PATHS),
   h1: text,
-  seo: v.strictObject({ title: text, description: text }),
+  seo,
   blocks: v.pipe(v.array(blockSchema), v.minLength(1)),
 });
 
@@ -224,7 +228,7 @@ export const analyticsSchema = v.strictObject({
 const slugPart = '[a-z0-9]+(?:-[a-z0-9]+)*';
 
 /** Подборка — страница под группу поисковых фраз; шаблон один для всех. Товары берутся по условию. */
-export const collectionSchema = v.strictObject({
+const collectionSchema = v.strictObject({
   path: v.pipe(
     text,
     v.regex(
@@ -245,8 +249,8 @@ export const collectionSchema = v.strictObject({
   intro: text,
   /** Без текста подборка не попадает в индекс. */
   text: v.optional(text),
-  faq: v.array(v.strictObject({ q: text, a: text })),
-  seo: v.strictObject({ title: text, description: text }),
+  faq: v.array(qa),
+  seo,
 });
 
 export const collectionsSchema = v.array(collectionSchema);
@@ -256,7 +260,7 @@ const quizId = v.pipe(text, v.regex(/^[a-z0-9]+$/, 'только латиниц�
 /** Условие: { вопрос: [варианты] } — все вопросы совпадают, внутри — любой из вариантов. */
 const quizWhen = v.record(quizId, v.pipe(v.array(quizId), v.minLength(1)));
 
-export const quizOptionSchema = v.strictObject({
+const quizOptionSchema = v.strictObject({
   id: quizId,
   label: text,
   hint: v.optional(text),
@@ -266,7 +270,7 @@ export const quizOptionSchema = v.strictObject({
   feature: v.optional(key),
 });
 
-export const quizQuestionSchema = v.strictObject({
+const quizQuestionSchema = v.strictObject({
   id: quizId,
   text,
   /** «Зачем спрашиваем». */
@@ -277,9 +281,9 @@ export const quizQuestionSchema = v.strictObject({
 });
 
 /** Итог без товара: текст и кнопка «Написать консультанту». */
-const adviceSchema = v.strictObject({ title: text, text });
+const adviceSchema = titledText;
 
-export const quizRuleSchema = v.strictObject({
+const quizRuleSchema = v.strictObject({
   id,
   /** Пусто — подходит всем (последнее правило). */
   when: quizWhen,
@@ -299,7 +303,7 @@ export const quizRuleSchema = v.strictObject({
 });
 
 export const quizSchema = v.strictObject({
-  seo: v.strictObject({ title: text, description: text }),
+  seo,
   /** Первый вопрос — вход по ?cel=. */
   questions: items(quizQuestionSchema),
   rules: items(quizRuleSchema),

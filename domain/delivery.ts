@@ -1,8 +1,6 @@
-import { plural, toKopecks } from './pricing';
+import { plural } from './pricing';
 import type { Delivery } from './schema';
-
-const MINSK_OFFSET_MS = 3 * 60 * 60 * 1000; // UTC+3 круглый год
-const DAY_MS = 24 * 60 * 60 * 1000;
+import { DAY_MS, MINSK_OFFSET_MS } from './time';
 
 export interface DayMonth {
   /** 1–12 */
@@ -59,11 +57,11 @@ const MONTHS = [
 
 const monthName = (month: number): string => MONTHS[month - 1] ?? '';
 
-/** «13–15 ноября», «27 ноября – 2 декабря». */
 /** Срок доставки словами: «2–4 дня». В HTML до показа — точные даты считает браузер. */
 export const deliveryDays = ({ daysMin, daysMax }: Pick<Delivery, 'daysMin' | 'daysMax'>): string =>
   `${String(daysMin)}–${String(daysMax)} ${plural(daysMax, ['день', 'дня', 'дней'])}`;
 
+/** «13–15 ноября», «27 ноября – 2 декабря». */
 export const formatDeliveryWindow = ({ from, to }: DeliveryWindow): string => {
   if (from.month === to.month) {
     const days = from.day === to.day ? String(from.day) : `${String(from.day)}–${String(to.day)}`;
@@ -71,9 +69,3 @@ export const formatDeliveryWindow = ({ from, to }: DeliveryWindow): string => {
   }
   return `${String(from.day)} ${monthName(from.month)} – ${String(to.day)} ${monthName(to.month)}`;
 };
-
-/** Стоимость доставки для суммы товаров, копейки. */
-export const deliveryTotal = (
-  goodsKopecks: number,
-  d: Pick<Delivery, 'price' | 'freeFrom'>,
-): number => (goodsKopecks >= toKopecks(d.freeFrom) ? 0 : toKopecks(d.price));

@@ -1,6 +1,6 @@
 // Когда напомнить о докупке (N26): день выкупа + дни курса − 7. День — по Минску (UTC+3).
-const MINSK_OFFSET_MS = 3 * 60 * 60 * 1000;
-const DAY_MS = 24 * 60 * 60 * 1000;
+import { DAY_MS, MINSK_OFFSET_MS } from './time';
+
 const LEAD_DAYS = 7;
 
 export type Reminder = { kind: 'date'; date: string } | { kind: 'manual' };
