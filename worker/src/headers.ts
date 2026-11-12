@@ -25,7 +25,7 @@ const GOOGLE_IMG =
 const GOOGLE_CONNECT =
   'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://stats.g.doubleclick.net https://www.google.com';
 
-export const CSP = [
+const CSP = [
   "default-src 'self'",
   `script-src ${SCRIPT_SRC.join(' ')}`,
   "style-src 'self' 'unsafe-inline'", // Angular вставляет критический CSS в <style>

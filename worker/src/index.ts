@@ -40,11 +40,14 @@ const shop = {
 };
 
 /** Секретов Telegram нет (локальный запуск) — уведомление «не ушло»; заказ держится на базе. */
+const notConfiguredError = (): Promise<never> =>
+  Promise.reject(new Error('telegram not configured'));
+
 const notConfigured: Notifier = {
-  orderPlaced: () => Promise.reject(new Error('telegram not configured')),
-  alert: () => Promise.reject(new Error('telegram not configured')),
-  statusChanged: () => Promise.reject(new Error('telegram not configured')),
-  answerCallback: () => Promise.reject(new Error('telegram not configured')),
+  orderPlaced: notConfiguredError,
+  alert: notConfiguredError,
+  statusChanged: notConfiguredError,
+  answerCallback: notConfiguredError,
 };
 
 const log = (entry: Record<string, string | number | boolean>): void => {

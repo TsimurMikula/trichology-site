@@ -1,10 +1,10 @@
 // Хранилище заказов в D1 (миграции — worker/migrations).
-import type { NewOrder, OrderStatus, OrderStorage, StoredOrder } from '../ports';
+import type { ButtonStatus, NewOrder, OrderStatus, OrderStorage, StoredOrder } from '../ports';
 
 const NUMBER_OFFSET = 1000; // номер заказа = id + 1000: первый — 1001
 
 // Колонка времени статуса; список закрытый — в запрос подставляются только эти имена.
-const STATUS_TIME: Record<Exclude<OrderStatus, 'new'>, string> = {
+const STATUS_TIME: Record<ButtonStatus, string> = {
   confirmed: 'confirmed_at',
   sent: 'sent_at',
   redeemed: 'redeemed_at',
@@ -97,18 +97,17 @@ export class D1Storage implements OrderStorage {
 
   async setStatus(
     number: string,
-    status: OrderStatus,
+    status: ButtonStatus,
     at: Date,
     remindAt: string | null,
   ): Promise<void> {
     const id = idOf(number);
     if (id === null) throw new Error('order number is not stored');
-    const column = status === 'new' ? null : STATUS_TIME[status];
     await this.db
       .prepare(
-        `UPDATE orders SET status = ?, remind_at = ?${column ? `, ${column} = ?` : ''} WHERE id = ?`,
+        `UPDATE orders SET status = ?, remind_at = ?, ${STATUS_TIME[status]} = ? WHERE id = ?`,
       )
-      .bind(...[status, remindAt, ...(column ? [at.toISOString()] : []), id])
+      .bind(status, remindAt, at.toISOString(), id)
       .run();
   }
 }

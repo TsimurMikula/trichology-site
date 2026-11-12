@@ -31,25 +31,19 @@ const readLimited = async (request: Request): Promise<string | null> => {
   if (declared > MAX_BODY_BYTES) return null;
   if (!request.body) return '';
   const reader = (request.body as ReadableStream<Uint8Array>).getReader();
-  const chunks: Uint8Array[] = [];
+  const decoder = new TextDecoder();
+  let text = '';
   let size = 0;
   for (;;) {
     const { done, value } = await reader.read();
-    if (done) break;
+    if (done) return text + decoder.decode();
     size += value.byteLength;
     if (size > MAX_BODY_BYTES) {
       await reader.cancel();
       return null;
     }
-    chunks.push(value);
+    text += decoder.decode(value, { stream: true });
   }
-  const bytes = new Uint8Array(size);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return new TextDecoder().decode(bytes);
 };
 
 const sha256Hex = async (text: string): Promise<string> => {
@@ -136,17 +130,6 @@ export async function handleOrder(request: Request, deps: OrderDeps): Promise<Re
   }
   const order = checked.order;
 
-  const captcha = await attempt(
-    () =>
-      order.captchaToken === null
-        ? Promise.resolve(false)
-        : deps.captcha.verify(order.captchaToken, ip),
-    false,
-    () => {
-      log({ event: 'captcha_error' });
-    },
-  );
-
   const unavailable = order.lines
     .filter((line) => !orderable(line, deps.shop.products))
     .map((line) => line.productId);
@@ -160,6 +143,27 @@ export async function handleOrder(request: Request, deps: OrderDeps): Promise<Re
     log({ event: 'order_rejected', reason: 'total_mismatch' });
     return reply(409, { total: total.total });
   }
+
+  // Капча и прошлые отказы — только для заказа, который примем; оба запроса сразу.
+  const [captcha, refusals] = await Promise.all([
+    attempt(
+      () =>
+        order.captchaToken === null
+          ? Promise.resolve(false)
+          : deps.captcha.verify(order.captchaToken, ip),
+      false,
+      () => {
+        log({ event: 'captcha_error' });
+      },
+    ),
+    attempt(
+      () => storage.refusalsByPhone(order.recipient.phone),
+      0,
+      () => {
+        log({ event: 'storage_error', step: 'refusals' });
+      },
+    ),
+  ]);
 
   const newOrder: NewOrder = {
     clientOrderId: order.clientOrderId,
@@ -178,13 +182,6 @@ export async function handleOrder(request: Request, deps: OrderDeps): Promise<Re
     captchaOk: captcha.value,
   };
 
-  const refusals = await attempt(
-    () => storage.refusalsByPhone(order.recipient.phone),
-    0,
-    () => {
-      log({ event: 'storage_error', step: 'refusals' });
-    },
-  );
   const saved = await attempt(
     () => storage.save(newOrder),
     { number: fallbackNumber(now), created: true },

@@ -5,6 +5,9 @@ import type { AppliedPromo, PricedLine } from '../../domain/pricing';
 
 export type OrderStatus = 'new' | 'confirmed' | 'sent' | 'redeemed' | 'refused' | 'cancelled';
 
+/** Статусы, которые ставятся кнопкой («new» — начальный, кнопки у него нет). */
+export type ButtonStatus = Exclude<OrderStatus, 'new'>;
+
 /** Заказ после проверки и пересчёта, до сохранения. Суммы — копейки. */
 export interface NewOrder {
   clientOrderId: string;
@@ -41,7 +44,7 @@ export interface OrderStorage {
   /** Заказ по номеру из сообщения; null — в базе его нет (например, «T143205»). */
   find(number: string): Promise<StoredOrder | null>;
   /** Меняет статус, ставит время статуса и дату напоминания (null — снять). */
-  setStatus(number: string, status: OrderStatus, at: Date, remindAt: string | null): Promise<void>;
+  setStatus(number: string, status: ButtonStatus, at: Date, remindAt: string | null): Promise<void>;
 }
 
 /** Что нужно знать о сохранённом заказе, чтобы сменить статус. */

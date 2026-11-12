@@ -1,10 +1,7 @@
 // Статусы заказа в Telegram: кнопки, строка статуса, правка текста (server.md §6).
 import type { Reminder } from '../../domain/remind';
 import { MINSK_OFFSET_MS } from '../../domain/time';
-import type { MessageEntity, OrderStatus } from './ports';
-
-/** Статусы, которые ставятся кнопкой («new» — начальный, кнопки у него нет). */
-export type ButtonStatus = Exclude<OrderStatus, 'new'>;
+import type { ButtonStatus, MessageEntity } from './ports';
 
 const ACTIONS: readonly { status: ButtonStatus; button: string; mark: string }[] = [
   { status: 'confirmed', button: 'Подтверждён', mark: '✅' },

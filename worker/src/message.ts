@@ -10,7 +10,7 @@ import type { Messages } from '../../domain/schema';
 import { fill } from '../../domain/text';
 import type { PlacedOrder } from './ports';
 
-export interface UrlButton {
+interface UrlButton {
   text: string;
   url: string;
 }

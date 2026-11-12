@@ -3,6 +3,7 @@ import type {
   Captcha,
   NewOrder,
   Notifier,
+  ButtonStatus,
   OrderStatus,
   OrderStorage,
   PlacedOrder,
@@ -63,7 +64,12 @@ export class MemoryStorage implements OrderStorage {
     );
   }
 
-  setStatus(number: string, status: OrderStatus, at: Date, remindAt: string | null): Promise<void> {
+  setStatus(
+    number: string,
+    status: ButtonStatus,
+    at: Date,
+    remindAt: string | null,
+  ): Promise<void> {
     this.check();
     const order = this.orders.find((o) => o.number === number);
     if (order) Object.assign(order, { status, statusAt: at, remindAt });
@@ -78,28 +84,26 @@ export class MemoryNotifier implements Notifier {
   readonly answers: string[] = [];
   failing = false;
 
-  orderPlaced(order: PlacedOrder): Promise<void> {
+  private record<T>(list: T[], item: T): Promise<void> {
     if (this.failing) return Promise.reject(new Error('notifier unavailable'));
-    this.placed.push(order);
+    list.push(item);
     return Promise.resolve();
+  }
+
+  orderPlaced(order: PlacedOrder): Promise<void> {
+    return this.record(this.placed, order);
   }
 
   alert(text: string): Promise<void> {
-    if (this.failing) return Promise.reject(new Error('notifier unavailable'));
-    this.alerts.push(text);
-    return Promise.resolve();
+    return this.record(this.alerts, text);
   }
 
   statusChanged(edit: StatusEdit): Promise<void> {
-    if (this.failing) return Promise.reject(new Error('notifier unavailable'));
-    this.edits.push(edit);
-    return Promise.resolve();
+    return this.record(this.edits, edit);
   }
 
   answerCallback(_callbackId: string, text: string): Promise<void> {
-    if (this.failing) return Promise.reject(new Error('notifier unavailable'));
-    this.answers.push(text);
-    return Promise.resolve();
+    return this.record(this.answers, text);
   }
 }
 
