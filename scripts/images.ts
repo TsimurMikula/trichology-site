@@ -78,7 +78,10 @@ for (const { src, shape } of jobs) {
     for (const format of IMAGE_FORMATS) {
       const target = join(OUT_DIR, `${src}-${String(width)}.${format}`);
       if (existsSync(target) && statSync(target).mtimeMs > stale) continue;
-      const resized = sharp(source).resize(width, height, { fit: 'cover' });
+      const resized = sharp(source).resize(width, height, {
+        fit: 'cover',
+        position: sharp.strategy.attention,
+      });
       await encode(resized, format).toFile(target);
       made++;
     }
