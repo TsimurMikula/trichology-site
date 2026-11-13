@@ -1,12 +1,12 @@
 // Доделывает dist/browser после ng build:
 // 1. 404.html — Cloudflare ищет страницу 404 именно в этом файле, Angular кладёт её в 404/index.html;
 // 2. _headers — заголовки защиты для статики (в рабочем окружении Worker статику не трогает);
-// 3. лимиты размера после сжатия (Brotli, как на CDN): стартовый JS, CSS, каждый ленивый кусок;
+// 3. лимиты размера после сжатия (Brotli, как на CDN): стартовый JS каждой страницы, CSS, каждый кусок;
 // 4. проверка: у каждого встроенного <script> хеш есть в CSP, иначе браузер его заблокирует.
 import { createHash } from 'node:crypto';
 import { brotliCompressSync } from 'node:zlib';
 import { copyFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { INLINE_SCRIPT_HASHES, SECURITY_HEADERS } from '../worker/src/headers.ts';
 
 const dir = 'dist/browser';
@@ -38,27 +38,54 @@ for (const file of htmlFiles) {
 
 // Лимиты размера после сжатия Brotli (как на CDN). Замер задачи 02: стартовый JS ≈ 75 КБ, CSS ≈ 1 КБ;
 // ленивый кусок ≤ 60 КБ (ARCHITECTURE §8а). Ограничивают сырой размер ещё и budgets в angular.json.
-const LIMITS_KB = { initialJs: 93, /* было 90; N51, задача 15 */ css: 25, lazyJs: 60 };
-const kb = (file) => brotliCompressSync(readFileSync(file)).length / 1024;
-const indexHtml = readFileSync(`${dir}/index.html`, 'utf8');
-const initial = new Set(
-  [...indexHtml.matchAll(/(?:src|href)="\/?([^"]+\.(?:js|css))"/g)].map((m) => m[1]),
-);
-let initialJs = 0;
+const LIMITS_KB = {
+  initialJs: 95,
+  /* 90 → 93 (N51) → 95 (N56): шапка и подвал в main */ css: 25,
+  lazyJs: 60,
+};
+const sizes = new Map();
+const kb = (file) => {
+  if (!sizes.has(file)) sizes.set(file, brotliCompressSync(readFileSync(file)).length / 1024);
+  return sizes.get(file);
+};
+
 for (const file of readdirSync(dir)) {
-  if (file.endsWith('.js')) {
-    const size = kb(join(dir, file));
-    if (initial.has(file)) initialJs += size;
-    else if (size > LIMITS_KB.lazyJs) {
-      fail(`ленивый кусок ${file}: ${size.toFixed(1)} КБ > ${String(LIMITS_KB.lazyJs)} КБ`);
-    }
+  if (file.endsWith('.js') && kb(join(dir, file)) > LIMITS_KB.lazyJs) {
+    fail(`кусок ${file}: ${kb(join(dir, file)).toFixed(1)} КБ > ${String(LIMITS_KB.lazyJs)} КБ`);
   } else if (file.endsWith('.css') && kb(join(dir, file)) > LIMITS_KB.css) {
     fail(`CSS ${file} больше ${String(LIMITS_KB.css)} КБ`);
   }
 }
-if (initialJs > LIMITS_KB.initialJs) {
-  fail(`стартовый JS ${initialJs.toFixed(1)} КБ > ${String(LIMITS_KB.initialJs)} КБ (сжатый)`);
+
+// Стартовый JS — на каждой странице (N51): скрипты и modulepreload из её HTML
+const pages = [];
+const walk = (folder) => {
+  for (const entry of readdirSync(folder, { withFileTypes: true })) {
+    const path = join(folder, entry.name);
+    if (entry.isDirectory()) walk(path);
+    else if (entry.name === 'index.html') pages.push(path);
+  }
+};
+walk(dir);
+const initialJsOf = (html) =>
+  [...new Set([...html.matchAll(/(?:src|href)="\/?([^"]+\.js)"/g)].map((m) => m[1]))].reduce(
+    (sum, file) => sum + kb(join(dir, file)),
+    0,
+  );
+const measured = pages
+  .map((page) => ({
+    page: `/${relative(dir, dirname(page)).replaceAll('\\', '/')}`,
+    size: initialJsOf(readFileSync(page, 'utf8')),
+  }))
+  .sort((x, y) => y.size - x.size);
+const over = measured.filter((m) => m.size > LIMITS_KB.initialJs);
+if (over.length > 0) {
+  fail(
+    `стартовый JS > ${String(LIMITS_KB.initialJs)} КБ (сжатый): ` +
+      over.map((m) => `${m.page} ${m.size.toFixed(1)}`).join(', '),
+  );
 }
+const home = measured.find((m) => m.page === '/');
 console.log(
-  `finish-dist: стартовый JS ${initialJs.toFixed(1)} КБ (лимит ${String(LIMITS_KB.initialJs)}), лимиты размера ок`,
+  `finish-dist: стартовый JS — главная ${home?.size.toFixed(1) ?? '?'} КБ, больше всех ${measured[0]?.page ?? '?'} ${measured[0]?.size.toFixed(1) ?? '?'} КБ (лимит ${String(LIMITS_KB.initialJs)} на каждой из ${String(measured.length)} страниц), лимиты размера ок`,
 );
