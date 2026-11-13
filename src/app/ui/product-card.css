@@ -8,7 +8,12 @@ app-product-card {
 }
 
 app-product-card .photo {
+  display: block;
   background: var(--soft);
+}
+
+app-product-card .photo app-photo {
+  height: 100%;
 }
 
 app-product-card .in {

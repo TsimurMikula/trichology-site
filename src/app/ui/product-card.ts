@@ -4,12 +4,15 @@ import { courseMonths, formatPrice, forUnits, packView, pickPack } from '../../.
 import type { Product } from '../../../domain/schema';
 import { Photo } from './photo';
 
-/** Товар карточкой (главная): фото, название, для чего, цена штуки и курса, «Подробнее» — на карточку. */
+/** Товар карточкой (главная, каталог, подборки, совет подбора): фото, название, для чего, цена штуки и курса, «Подробнее»; фото, название и кнопка ведут на карточку. */
 @Component({
   selector: 'app-product-card',
   imports: [Photo, RouterLink],
+  // Фото — тоже ссылка на карточку (люди жмут на картинку); для экранного диктора и Tab — дубль, скрыт
   template: `@if (product().images[0]; as photo) {
-      <app-photo class="photo" [src]="photo.src" [alt]="photo.alt" [sizes]="sizes" />
+      <a class="photo" [routerLink]="link()" tabindex="-1" aria-hidden="true">
+        <app-photo [src]="photo.src" [alt]="photo.alt" [sizes]="sizes" />
+      </a>
     }
     <div class="in">
       <h3>
