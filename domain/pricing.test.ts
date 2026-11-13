@@ -9,6 +9,7 @@ import {
   plural,
   unitsLabel,
   forUnits,
+  toFreeDelivery,
 } from './pricing';
 import type { Product, Promo } from './schema';
 
@@ -106,6 +107,39 @@ describe('packView', () => {
   it('цена с копейками не теряется из-за плавающей запятой', () => {
     const p = product({ price: 19.9, packs: [{ units: 3, default: true }] });
     expect(packView(p, p.packs[0]!).price).toBe(5970);
+  });
+});
+
+describe('packView — экономия курса', () => {
+  it('курс дешевле штук по отдельности: цена без скидки и экономия', () => {
+    const p = product();
+    expect(packView(p, p.packs[1]!)).toMatchObject({ fullPrice: 28500, saving: 1500 });
+    expect(packView(p, p.packs[2]!)).toMatchObject({ fullPrice: 57000, saving: 6000 });
+  });
+
+  it('одна штука или фасовка без своей цены — экономии нет', () => {
+    const p = product({ packs: [{ units: 1 }, { units: 2 }] });
+    expect(packView(p, p.packs[0]!).saving).toBe(0);
+    expect(packView(p, p.packs[1]!).saving).toBe(0);
+  });
+
+  it('фасовка дороже штук (ошибка в данных) — экономия не отрицательная', () => {
+    const p = product({ packs: [{ units: 2, price: 200 }] });
+    expect(packView(p, p.packs[0]!).saving).toBe(0);
+  });
+});
+
+describe('toFreeDelivery — «до бесплатной доставки N BYN»', () => {
+  const d = { price: 5, freeFrom: 300 };
+  it('сколько добавить до порога, копейки', () => {
+    expect(toFreeDelivery(27000, d)).toBe(3000);
+  });
+  it('порог достигнут или порога нет (0) — 0', () => {
+    expect(toFreeDelivery(30000, d)).toBe(0);
+    expect(toFreeDelivery(1000, { price: 5, freeFrom: 0 })).toBe(0);
+  });
+  it('доставка и так бесплатная — 0', () => {
+    expect(toFreeDelivery(1000, { price: 0, freeFrom: 300 })).toBe(0);
   });
 });
 

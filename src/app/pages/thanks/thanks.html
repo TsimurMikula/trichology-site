@@ -2,8 +2,8 @@
   <div class="done" aria-hidden="true">✓</div>
   <h1>Заказ принят</h1>
   <p class="lead">
-    @if (number(); as n) { Заказ № {{ n }}. } Напишем вам в Telegram, чтобы подтвердить заказ, и
-    отправим Белпочтой.
+    @if (number(); as n) { Заказ № {{ n }}. } Сейчас ничего не платите — оплата на почте, когда
+    заберёте посылку.
   </p>
 
   <div class="total">
@@ -13,8 +13,12 @@
     <div class="row"><span>Доставка</span><span>{{ when() }}</span></div>
   </div>
 
+  <app-steps-block class="next" [block]="steps()" />
+
   <p class="under">
-    Трек-номер пришлём туда же, в Telegram. Не пришло сообщение за день?
-    <a [href]="telegramUrl" rel="noopener">Напишите нам в Telegram</a>
+    Не пришло сообщение за день? Напишите нам —
+    <a [href]="telegramUrl" rel="noopener">Telegram</a>
+    @if (viberUrl; as viber) { или <a [href]="viber" rel="noopener">Viber</a> }
   </p>
+  <a class="button outline cta" [href]="telegramUrl" rel="noopener">Написать нам в Telegram</a>
 </main>

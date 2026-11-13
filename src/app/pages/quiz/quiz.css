@@ -1,13 +1,13 @@
-.quiz {
+app-quiz .quiz {
   display: block;
   padding-top: var(--space-4);
 }
 
-.has-bar {
+app-quiz .has-bar {
   padding-bottom: 7rem; /* место под липкую панель */
 }
 
-.top {
+app-quiz .top {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -16,7 +16,7 @@
   font-size: var(--fs-small);
 }
 
-.link {
+app-quiz .link {
   min-height: 2.75rem;
   padding: 0;
   border: 0;
@@ -27,7 +27,7 @@
   cursor: pointer;
 }
 
-.progress {
+app-quiz .progress {
   display: block;
   width: 100%;
   height: 4px;
@@ -39,33 +39,33 @@
   appearance: none;
 }
 
-.progress::-webkit-progress-bar {
+app-quiz .progress::-webkit-progress-bar {
   border-radius: inherit;
   background: var(--tint);
 }
 
-.progress::-webkit-progress-value {
+app-quiz .progress::-webkit-progress-value {
   border-radius: inherit;
   background: var(--primary);
 }
 
-.progress::-moz-progress-bar {
+app-quiz .progress::-moz-progress-bar {
   border-radius: inherit;
   background: var(--primary);
 }
 
-.question {
+app-quiz .question {
   margin: 0 0 var(--space-4);
   font-size: var(--fs-title);
   line-height: 1.2;
 }
 
-.options {
+app-quiz .options {
   display: grid;
   gap: var(--space-2);
 }
 
-.option {
+app-quiz .options .option {
   display: grid;
   gap: var(--space-1);
   width: 100%;
@@ -80,53 +80,53 @@
   cursor: pointer;
 }
 
-.option small {
+app-quiz .options .option small {
   color: var(--muted);
   font-size: var(--fs-small);
 }
 
-.option.selected {
+app-quiz .options .option.selected {
   border-color: var(--primary);
   background: var(--tint);
 }
 
-.why {
+app-quiz .why {
   margin-top: var(--space-4);
   color: var(--muted);
   font-size: var(--fs-small);
 }
 
-.why summary {
+app-quiz .why summary {
   color: var(--primary);
   font-weight: 700;
   cursor: pointer;
 }
 
-.said {
+app-quiz .said {
   margin: 0 0 var(--space-4);
   color: var(--muted);
   font-size: var(--fs-small);
 }
 
-.thinking {
+app-quiz .thinking {
   color: var(--primary);
   font-weight: 700;
 }
 
-.note,
-.advice {
+app-quiz .note,
+app-quiz .advice {
   margin: 0 0 var(--space-4);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-control);
   background: var(--tint);
 }
 
-.course {
+app-quiz .course {
   display: grid;
   gap: var(--space-3);
 }
 
-.gift {
+app-quiz .gift {
   min-height: 2.25rem;
   margin: 0;
   padding: var(--space-2) var(--space-3);
@@ -135,18 +135,18 @@
   font-size: 0.875rem;
 }
 
-.gift.empty {
+app-quiz .gift.empty {
   visibility: hidden;
 }
 
-.stock {
+app-quiz .stock {
   margin-top: var(--space-2);
   color: var(--primary);
   font-size: var(--fs-small);
   font-weight: 700;
 }
 
-.addon {
+app-quiz .addon {
   display: flex;
   gap: var(--space-3);
   align-items: center;
@@ -157,37 +157,55 @@
   font-size: 0.875rem;
 }
 
-.addon input {
+app-quiz .addon input {
   width: 1.25rem;
   height: 1.25rem;
   accent-color: var(--primary);
 }
 
-.addon span {
+app-quiz .addon span {
   flex: 1;
 }
 
-.block-title {
+app-quiz .block-title {
   margin: var(--space-6) 0 var(--space-2);
   font-size: var(--fs-body);
 }
 
-.reasons {
+app-quiz .reasons {
   margin: 0;
   padding-left: var(--space-5);
 }
 
-.pay {
+app-quiz .pay {
   margin-top: var(--space-4);
   padding-left: var(--space-3);
   border-left: 3px solid var(--primary);
   font-size: 0.875rem;
 }
 
-.more {
+app-quiz .more {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4);
   margin-top: var(--space-4);
   font-size: var(--fs-small);
+}
+
+app-quiz .disclaimer {
+  margin-top: var(--space-3);
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+app-quiz .cards {
+  margin-bottom: var(--space-4);
+}
+
+/* Оговорка над товарами совета: заметно, но не второй цветной блок подряд */
+app-quiz .caveat {
+  margin-bottom: var(--space-4);
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--honey);
+  font-size: 0.9375rem;
 }

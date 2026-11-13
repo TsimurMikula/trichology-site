@@ -37,7 +37,7 @@
   <div class="top">
     <button type="button" class="link" (click)="back()">Назад</button>
   </div>
-  <h1 class="question">Ваш профиль</h1>
+  <h1 class="question">Ваши ответы</h1>
   <p class="said">Вы ответили: {{ summary() }}.</p>
   <p class="thinking" role="status">Подбираем средство…</p>
   } @case ('result') {
@@ -46,7 +46,7 @@
     <button type="button" class="link" (click)="restart()">Пройти заново</button>
   </div>
   @if (offer(); as o) {
-  <h1 class="question">Вам подойдёт: {{ o.product.name }}</h1>
+  <h1 class="question">По вашим ответам подходит: {{ o.product.name }}</h1>
   <p class="said">Вы ответили: {{ summary() }}.</p>
   @if (o.rec.note) {
   <p class="note">{{ o.rec.note }}</p>
@@ -73,6 +73,7 @@
     <li>{{ reason }}</li>
     }
   </ul>
+  <p class="disclaimer">{{ quiz.disclaimer }}</p>
   <p class="pay">{{ payLine }}</p>
   <p class="more">
     <a [routerLink]="['/tovar', o.product.slug]">Подробнее о средстве</a>
@@ -91,6 +92,18 @@
   <h1 class="question">{{ advice.title }}</h1>
   <p class="said">Вы ответили: {{ summary() }}.</p>
   <p class="advice">{{ advice.text }}</p>
+  @if (adviceProducts().length > 0) {
+  <h2 class="block-title">Что можно сейчас</h2>
+  <p class="caveat">{{ quiz.adviceNote }}</p>
+  <div class="cards">
+    @for (product of adviceProducts(); track product.id) {
+    <app-product-card [product]="product" (click)="openAdviceProduct()" />
+    }
+  </div>
+  <p class="disclaimer">{{ quiz.disclaimer }}</p>
+  <p class="more"><a routerLink="/tovary">Все товары и цены</a></p>
+  } @else {
+  <p class="disclaimer">{{ quiz.disclaimer }}</p>
   <a class="button" routerLink="/tovary">Посмотреть все товары и цены</a>
-  } } } }
+  } } } } }
 </main>

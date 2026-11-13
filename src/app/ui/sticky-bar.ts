@@ -10,7 +10,6 @@ import { Component, input } from '@angular/core';
     </div>
     <div class="action"><ng-content /></div>
   </div>`,
-  styleUrl: './sticky-bar.css',
 })
 export class StickyBar {
   readonly label = input.required<string>();

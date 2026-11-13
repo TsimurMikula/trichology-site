@@ -14,7 +14,7 @@ test.describe('каталог /tovary', () => {
   }) => {
     await page.goto('/tovary');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Все товары и цены');
-    await expect(page.locator('app-product-row')).toHaveCount(3);
+    await expect(page.locator('app-product-card')).toHaveCount(3);
     await expect(page.getByText('Шампунь для жирной кожи')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Средства против выпадения волос' })).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
@@ -24,10 +24,14 @@ test.describe('каталог /tovary', () => {
     expect(await ldTypes(page)).toEqual(['BreadcrumbList', 'ItemList']);
   });
 
-  test('«В заказ» работает и в каталоге', async ({ page }) => {
+  test('каталог сеткой карточек: «Подробнее» → карточка → заказ; оплата — один раз над сеткой', async ({
+    page,
+  }) => {
     await page.goto('/tovary');
-    await page.getByRole('link', { name: 'В заказ' }).first().click();
-    await page.getByRole('link', { name: 'В заказе — оформить' }).first().click();
+    await expect(page.getByText('Оплата на почте при получении.')).toHaveCount(1);
+    await page.getByRole('link', { name: 'Подробнее: Лосьон против выпадения, 100 мл' }).click();
+    await expect(page).toHaveURL(/\/tovar\//);
+    await page.getByRole('link', { name: 'Заказать' }).first().click();
     await expect(page).toHaveURL(/\/zakaz$/);
   });
 
@@ -51,7 +55,7 @@ test.describe('подборки', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Средства против выпадения волос',
     );
-    await expect(page.locator('app-product-row')).toHaveCount(2);
+    await expect(page.locator('app-product-card')).toHaveCount(2);
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
@@ -69,7 +73,7 @@ test.describe('подборки', () => {
     page,
   }) => {
     await page.goto('/protiv-vypadeniya/syvorotki');
-    await expect(page.locator('app-product-row')).toHaveCount(1);
+    await expect(page.locator('app-product-card')).toHaveCount(1);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     await page
       .getByRole('navigation', { name: 'Навигация' })

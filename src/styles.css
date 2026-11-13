@@ -6,13 +6,24 @@
 @import url('./app/ui/blocks/block-list.css');
 @import url('./app/ui/blocks/intro.css');
 @import url('./app/ui/blocks/quiz-chips.css');
-@import url('./app/ui/blocks/products.css');
 @import url('./app/ui/product-card.css');
 @import url('./app/ui/blocks/timeline.css');
 @import url('./app/ui/blocks/steps.css');
 @import url('./app/ui/blocks/faq.css');
 @import url('./app/ui/blocks/hero.css');
 @import url('./app/ui/blocks/links.css');
+
+/* Страницы-код и общие части покупки: так же глобально, правила с тегом (стартовый JS ≤ 95 КБ, N56) */
+@import url('./app/pages/product/product.css');
+@import url('./app/pages/catalog/catalog.css');
+@import url('./app/pages/quiz/quiz.css');
+@import url('./app/pages/order/order.css');
+@import url('./app/pages/thanks/thanks.css');
+@import url('./app/ui/pack-switch.css');
+@import url('./app/ui/price-line.css');
+@import url('./app/ui/sticky-bar.css');
+@import url('./app/ui/photo.css');
+@import url('./app/ui/crumbs.css');
 
 /* Golos Text со своего домена: кириллица и латиница (цифры, BYN), 3 веса, swap */
 @font-face {
@@ -240,6 +251,24 @@ a.button {
 .out {
   color: var(--muted);
   font-weight: 700;
+}
+
+/* Сетка товаров карточками (ui/product-card): главная, каталог, подборки, итог подбора */
+.cards {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (width >= 640px) {
+  .cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (width >= 900px) {
+  main:not(.narrow) .cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 /* Строки доверия с галочкой: первый экран, карточка */

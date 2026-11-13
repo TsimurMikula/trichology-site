@@ -77,10 +77,14 @@
         (input)="edit('phone', phone, $event)"
         (blur)="tidyPhone()"
         [attr.aria-invalid]="errors().phone ? true : null"
+        aria-describedby="order-phone-hint"
       />
       @if (errors().phone; as error) {
       <p class="error" role="alert">{{ error }}</p>
       }
+      <p class="hint" id="order-phone-hint">
+        На этот номер напишем в Telegram, чтобы подтвердить заказ
+      </p>
     </div>
 
     <h2 class="group">Куда отправить</h2>
@@ -182,9 +186,24 @@
       <div class="row sum">
         <span>К оплате на почте</span><span>{{ formatPrice(toPay()) }}</span>
       </div>
+      @if (toFree() > 0) {
+      <p class="to-free">
+        До бесплатной доставки {{ formatPrice(toFree()) }} —
+        <a [href]="addMoreHref()">добавить товар</a>
+      </p>
+      }
+      <p class="when">Доставим Белпочтой {{ when() }}. Посылка без надписей.</p>
     </div>
+    <ul class="checks calm">
+      <li><b>Сейчас ничего не платите.</b> Оплата на почте, когда заберёте посылку.</li>
+      <li>
+        <b>Перед отправкой напишем в Telegram.</b> Без вашего подтверждения заказ не отправим.
+      </li>
+    </ul>
     <p class="small">
-      Сейчас ничего не платите. Перед отправкой напишем в Telegram — без подтверждения не отправим.
+      Вопрос по заказу?
+      <a [href]="telegramUrl" rel="noopener">Напишите нам в Telegram</a>
+      @if (viberUrl; as viber) { или <a [href]="viber" rel="noopener">Viber</a> }
     </p>
 
     <div class="problem" aria-live="polite">

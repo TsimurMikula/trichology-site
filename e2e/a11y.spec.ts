@@ -51,7 +51,9 @@ test.describe('доступность (axe)', () => {
     expect(await audit(page)).toEqual([]);
     await page.goto('/podbor?o=cel-rost_pol-muzh_gde-makushka_kak-gody_kozha-normalnaya');
     await page.waitForLoadState('networkidle');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Вам подойдёт');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'По вашим ответам подходит',
+    );
     expect(await audit(page)).toEqual([]);
   });
 });

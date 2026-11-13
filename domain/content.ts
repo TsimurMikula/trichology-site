@@ -5,6 +5,7 @@ import { splitLink } from './links';
 import { toKopecks } from './pricing';
 import {
   analyticsSchema,
+  cardSchema,
   collectionsSchema,
   deliverySchema,
   featuresSchema,
@@ -19,6 +20,7 @@ import {
   quizSchema,
   siteSchema,
   type AnalyticsConfig,
+  type Card,
   type Delivery,
   type Home,
   type Block,
@@ -49,6 +51,7 @@ export interface ContentInput {
   pages: Page[];
   analytics: AnalyticsConfig;
   quiz: Quiz;
+  card: Card;
 }
 
 /** Стоп-слова D53: обещания результата и «врач рекомендует». */
@@ -117,6 +120,15 @@ const checkProduct = (p: Product, i: number, products: Product[], site: Site): s
       (units) => `${at}: фасовка units=${units} повторяется`,
     ),
   );
+  if (p.sections.some((part) => part.id === 'result')) {
+    errors.push(
+      `${at}: «Когда ждать результат» — один график card.json → course, раздел result не нужен`,
+    );
+  }
+  const reviews = p.reviews?.length ?? 0;
+  if (reviews > 0 && reviews < 3) {
+    errors.push(`${at}: отзывов ${String(reviews)} — нужно от трёх настоящих или ни одного`);
+  }
   for (const pack of p.packs) {
     if (pack.price !== undefined && toKopecks(pack.price) > toKopecks(p.price) * pack.units) {
       errors.push(
@@ -447,12 +459,11 @@ const checkQuiz = ({ quiz, products, features }: ContentInput): string[] => {
   quiz.rules.forEach((rule, i) => {
     const at = `quiz.rules.${String(i)} (${rule.id})`;
     checkWhen(rule.when, at);
-    if (rule.result.kind === 'product') {
-      for (const id of rule.result.productIds) {
-        if (!productIds.has(id)) errors.push(`${at}: нет товара «${id}»`);
-      }
+    for (const id of rule.result.productIds ?? []) {
+      if (!productIds.has(id)) errors.push(`${at}: нет товара «${id}»`);
     }
   });
+  if (quiz.pregnancyIf) checkWhen(quiz.pregnancyIf, 'quiz.pregnancyIf');
   const last = quiz.rules.at(-1);
   if (last && Object.keys(last.when).length > 0) {
     errors.push('quiz: последнее правило должно подходить всем (when: {})');
@@ -482,6 +493,7 @@ export const validateContent = (content: ContentInput): string[] => {
     ...issuesOf('pages', v.safeParse(pagesSchema, content.pages)),
     ...issuesOf('analytics', v.safeParse(analyticsSchema, content.analytics)),
     ...issuesOf('quiz', v.safeParse(quizSchema, content.quiz)),
+    ...issuesOf('card', v.safeParse(cardSchema, content.card)),
   ];
   if (schemaErrors.length > 0) return schemaErrors;
 

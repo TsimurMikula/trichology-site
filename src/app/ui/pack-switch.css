@@ -1,4 +1,4 @@
-.switch {
+app-pack-switch .switch {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
@@ -10,7 +10,7 @@
   background: var(--soft);
 }
 
-.visually-hidden {
+app-pack-switch .visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -19,7 +19,7 @@
   white-space: nowrap;
 }
 
-.option {
+app-pack-switch .option {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -35,18 +35,18 @@
   cursor: pointer;
 }
 
-.caption {
+app-pack-switch .caption {
   font-size: 0.6875rem;
   font-weight: 400;
 }
 
-.option:has(:checked) {
+app-pack-switch .option:has(:checked) {
   background: var(--surface);
   color: var(--ink);
   box-shadow: var(--shadow-segment);
 }
 
-.option:has(:focus-visible) {
+app-pack-switch .option:has(:focus-visible) {
   outline: 3px solid var(--primary);
   outline-offset: 2px;
 }

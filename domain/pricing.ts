@@ -27,6 +27,10 @@ export interface PackView {
   units: number;
   /** Цена фасовки, копейки. */
   price: number;
+  /** Те же штуки по цене одной, копейки: зачёркнутая цена у курса. */
+  fullPrice: number;
+  /** Экономия курса против штук по отдельности, копейки; 0 — нет. */
+  saving: number;
   /** Время применения, дней; null — нет данных с упаковки. */
   courseDays: number | null;
   /** Копейки в день (дробные); null — нет данных. */
@@ -35,10 +39,13 @@ export interface PackView {
 
 export const packView = (product: Product, pack: Pack): PackView => {
   const kopecks = toKopecks(pack.price ?? product.price * pack.units);
+  const fullPrice = toKopecks(product.price * pack.units);
   const courseDays = product.daysPerUnit === null ? null : product.daysPerUnit * pack.units;
   return {
     units: pack.units,
     price: kopecks,
+    fullPrice,
+    saving: Math.max(0, fullPrice - kopecks),
     courseDays,
     perDay: courseDays === null ? null : kopecks / courseDays,
   };
@@ -199,3 +206,9 @@ export const deliveryTotal = (
   goodsKopecks: number,
   d: Pick<Delivery, 'price' | 'freeFrom'>,
 ): number => (goodsKopecks >= toKopecks(d.freeFrom) ? 0 : toKopecks(d.price));
+
+/** Сколько добавить до бесплатной доставки, копейки (сумма товаров после скидки); 0 — уже бесплатно. */
+export const toFreeDelivery = (
+  goodsKopecks: number,
+  d: Pick<Delivery, 'price' | 'freeFrom'>,
+): number => (deliveryTotal(goodsKopecks, d) === 0 ? 0 : toKopecks(d.freeFrom) - goodsKopecks);

@@ -4,14 +4,14 @@
 <p class="lead">{{ text }}</p>
 }
 <ol>
-  @for (item of block().items; track item.when) {
+  @for (item of items(); track item.when) {
   <li>
     <span class="when">{{ item.when }}</span>
     <span class="what">{{ item.text }}</span>
   </li>
   }
 </ol>
-@if (block().note; as note) {
+@if (note(); as note) {
 <p class="note">{{ note }}</p>
 } @if (block().caution; as caution) {
 <div class="caution">

@@ -11,6 +11,7 @@ const days = v.pipe(v.number(), v.integer(), v.minValue(0));
 const seo = v.strictObject({ title: text, description: text });
 const qa = v.strictObject({ q: text, a: text });
 const titledText = v.strictObject({ title: text, text });
+const items = <T extends v.GenericSchema>(item: T) => v.pipe(v.array(item), v.minLength(1));
 /** id вопроса и варианта подбора: только латиница и цифры — «-», «_» и «.» заняты в ?o=. */
 const quizId = v.pipe(text, v.regex(/^[a-z0-9]+$/, 'только латиница и цифры'));
 const slashPath = v.pipe(text, v.startsWith('/'));
@@ -51,8 +52,15 @@ const productSchema = v.strictObject({
   components: v.array(v.strictObject({ productId: id, units: count })),
   similar: v.array(id),
   excludeIf: v.record(v.string(), v.array(v.string())),
+  /** «Можно при беременности и кормлении» — только по инструкции с упаковки; нет — нельзя (подбор не предложит). */
+  pregnancySafe: v.optional(v.boolean()),
+  /** Разделы карточки: «Кому подходит», «Как применять», «Состав»… Срок результата — не здесь, а общий график card.json → course. */
   sections: v.array(v.strictObject({ id: key, title: text, text })),
+  /** Под графиком курса — особенность этого средства («в первые недели волосы могут выпадать сильнее»). */
+  courseNote: v.optional(text),
   faq: v.array(qa),
+  /** Только настоящие отзывы (D51); на карточке — от трёх, иначе блока нет. */
+  reviews: v.optional(v.array(v.strictObject({ name: text, city: v.optional(text), text }))),
   images: v.pipe(v.array(v.strictObject({ src: id, alt: text })), v.minLength(1)),
   seo,
 });
@@ -103,6 +111,22 @@ export const siteSchema = v.strictObject({
     footer: v.array(
       v.strictObject({ title: text, links: v.pipe(v.array(linkSchema), v.minLength(1)) }),
     ),
+  }),
+});
+
+/**
+ * Общее для карточек товара (content/card.json; грузится только карточкой и блоком курса, не стартовым кодом).
+ */
+export const cardSchema = v.strictObject({
+  /** Три строки доверия у кнопки «Заказать» (класс .checks). */
+  trust: v.pipe(v.array(titledText), v.minLength(1), v.maxLength(3)),
+  /**
+   * Как идёт курс по месяцам — один график для главной (блок timeline без items) и карточки
+   * («Когда ждать результат»): тексты не спорят (7r-15-ux). Сроки — со словами «обычно» (D53).
+   */
+  course: v.strictObject({
+    items: items(v.strictObject({ when: text, text })),
+    note: v.optional(text),
   }),
 });
 
@@ -167,7 +191,6 @@ export const featuresSchema = v.strictObject({
   saveQuizToTelegram: v.boolean(),
 });
 
-const items = <T extends v.GenericSchema>(item: T) => v.pipe(v.array(item), v.minLength(1));
 const blockTitle = v.optional(text);
 
 /** Тон блока: фон и цвета текста переопределяет обёртка в block-list (`data-tone`); блок о тонах не знает. */
@@ -242,8 +265,9 @@ const blockSchema = v.variant('type', [
     ...blockBase,
     title: blockTitle,
     text: v.optional(text),
-    items: items(v.strictObject({ when: text, text })),
-    /** «Сроки примерные…» — под линией. */
+    /** Нет — общий график курса из card.json → course (главная и карточка не спорят). */
+    items: v.optional(items(v.strictObject({ when: text, text }))),
+    /** «Сроки примерные…» — под линией; нет — из card.json → course. */
     note: v.optional(text),
     /** «Кому это может не помочь»: честно, вместо обещаний (D53). */
     caution: v.optional(v.strictObject({ title: text, items: items(text) })),
@@ -373,12 +397,19 @@ const quizQuestionSchema = v.strictObject({
 /** Итог без товара: честный совет и ссылка на каталог. */
 const adviceSchema = titledText;
 
+/** Совет из правила: честный текст и что можно сейчас — товары (N51); доступные покажет подбор, нет — каталог. */
+const ruleAdviceSchema = v.strictObject({
+  kind: v.literal('advice'),
+  ...adviceSchema.entries,
+  productIds: v.optional(items(id)),
+});
+
 const quizRuleSchema = v.strictObject({
   id,
   /** Пусто — подходит всем (последнее правило). */
   when: quizWhen,
   result: v.variant('kind', [
-    v.strictObject({ kind: v.literal('advice'), ...adviceSchema.entries }),
+    ruleAdviceSchema,
     v.strictObject({
       kind: v.literal('product'),
       /** Первый видимый, в наличии и не запрещённый excludeIf; нет такого — следующее правило. */
@@ -399,6 +430,12 @@ export const quizSchema = v.strictObject({
   rules: items(quizRuleSchema),
   /** Добавка галочкой к товару. */
   addons: v.array(v.strictObject({ when: quizWhen, productId: id, checked: v.boolean() })),
+  /** Ответы «беременность или кормление»: тогда — только товары с pregnancySafe (и в советах, и в правилах с товаром). */
+  pregnancyIf: v.optional(quizWhen),
+  /** Над товарами совета: «решение о применении принимаете вы…» (N51). */
+  adviceNote: text,
+  /** Под итогом: «Подбор — по инструкциям производителя, это не диагноз». */
+  disclaimer: text,
   /** Ни одно правило не дало товар (всё скрыто или нет в наличии). */
   fallback: adviceSchema,
 });
@@ -420,4 +457,5 @@ export type Quiz = v.InferOutput<typeof quizSchema>;
 export type QuizQuestion = v.InferOutput<typeof quizQuestionSchema>;
 export type QuizOption = v.InferOutput<typeof quizOptionSchema>;
 export type Site = v.InferOutput<typeof siteSchema>;
+export type Card = v.InferOutput<typeof cardSchema>;
 export type Delivery = v.InferOutput<typeof deliverySchema>;

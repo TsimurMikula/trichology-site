@@ -24,10 +24,10 @@ test.describe('подбор', () => {
     await pick(page, 'Постепенно, несколько лет');
     await expect(page.locator('.count')).toHaveText('5 из 5');
     await pick(page, 'Обычная');
-    await expect(page.getByRole('heading', { name: 'Ваш профиль' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Ваши ответы' })).toBeVisible();
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Вам подойдёт: Миноксидил 5 % Kirkland, 60 мл',
+      'По вашим ответам подходит: Миноксидил 5 % Kirkland, 60 мл',
     );
     await expect(page).toHaveURL(/\?o=cel-rost_pol-muzh_gde-makushka_kak-gody_kozha-normalnaya$/);
     await page.getByRole('link', { name: 'Заказать' }).click();
@@ -39,6 +39,20 @@ test.describe('подбор', () => {
     await fillRecipient(page);
     const order = await submitOrder(page);
     expect(order.attribution['quiz']).toBe('rost-muzh');
+  });
+
+  test('совет с товарами (N51): проплешины — честный текст, что можно сейчас и оговорка', async ({
+    page,
+  }) => {
+    await open(page, '/podbor?o=cel-vypadenie_pol-zhen_beremennost-net_gde-pleshi');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Сначала — к трихологу или дерматологу',
+    );
+    await expect(page.getByRole('heading', { name: 'Что можно сейчас' })).toBeVisible();
+    await expect(page.getByText('Решение о применении принимаете вы')).toBeVisible();
+    await expect(page.locator('app-product-card')).toHaveCount(2);
+    await page.getByRole('link', { name: 'Подробнее: Лосьон против выпадения, 100 мл' }).click();
+    await expect(page).toHaveURL(/\/tovar\/losyon-protiv-vypadeniya-x$/);
   });
 
   test('?cel=rost — первый ответ выбран, начинаем со второго вопроса', async ({ page }) => {

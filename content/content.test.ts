@@ -29,6 +29,7 @@ describe('настоящий content/', () => {
       pages: read('pages'),
       analytics: read('analytics'),
       quiz: read('quiz'),
+      card: read('card'),
     } as ContentInput;
     expect(validateContent(content)).toEqual([]);
   });
@@ -57,6 +58,11 @@ describe('подбор: перебор всех сочетаний ответо�
   for (const [name, products, flags] of [
     ['товары и флаги как в content/', real, features],
     ['все товары видимы и в наличии, все флаги включены', allOn, { ...features, boroda: true }],
+    [
+      'у всех товаров пометка «можно при беременности»: миноксидил всё равно не женщине',
+      allOn.map((p) => ({ ...p, pregnancySafe: true })),
+      { ...features, boroda: true },
+    ],
   ] as const) {
     it(name, () => {
       const sets = allAnswerSets(quiz, flags);
@@ -67,10 +73,17 @@ describe('подбор: перебор всех сочетаний ответо�
         // ?o= открывает тот же итог
         const o = encodeAnswers(quiz, answers, flags);
         expect(startQuiz(quiz, { cel: null, o }, flags).answers, said).toEqual(answers);
-        if (rec.kind === 'advice') continue;
-        for (const id of [rec.productId, ...rec.addons.map((a) => a.productId)]) {
+        // Все товары итога: товар правила, добавки и «что можно сейчас» у совета (N51)
+        const shown =
+          rec.kind === 'advice'
+            ? rec.productIds
+            : [rec.productId, ...rec.addons.map((a) => a.productId)];
+        for (const id of shown) {
           const p = products.find((x) => x.id === id);
           expect(p?.visible && p.inStock, `${id} скрыт или нет в наличии: ${said}`).toBe(true);
+          if (answers['beremennost'] === 'da') {
+            expect(p?.pregnancySafe, `${id} без пометки при беременности: ${said}`).toBe(true);
+          }
           if (p?.type === 'minoxidil') {
             expect(answers['pol'], `миноксидил женщине: ${said}`).not.toBe('zhen');
             expect(answers['beremennost'], `миноксидил при беременности: ${said}`).not.toBe('da');
@@ -79,6 +92,13 @@ describe('подбор: перебор всех сочетаний ответо�
       }
     });
   }
+});
+
+describe('подбор: беременность в данных', () => {
+  const quiz = read('quiz') as Quiz;
+  it('ответ «беременность» включает только товары с пометкой (pregnancyIf)', () => {
+    expect(quiz.pregnancyIf).toEqual({ beremennost: ['da'] });
+  });
 });
 
 describe('чипы подбора на главной (home.json → quizChips)', () => {

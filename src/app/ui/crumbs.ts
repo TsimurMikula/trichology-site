@@ -16,7 +16,6 @@ import type { Crumb } from '../../../domain/jsonld';
       }
     }
   </nav>`,
-  styleUrl: './crumbs.css',
 })
 export class Crumbs {
   readonly items = input.required<readonly Crumb[]>();

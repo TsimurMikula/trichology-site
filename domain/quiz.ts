@@ -7,7 +7,10 @@ export type Answers = Readonly<Record<string, string>>;
 /** Флаги из features.json, от которых зависят варианты. */
 export type QuizFeatures = Readonly<Record<string, boolean>>;
 /** Что подбору нужно знать о товаре. */
-export type QuizProduct = Pick<Product, 'id' | 'visible' | 'inStock' | 'excludeIf' | 'packs'>;
+export type QuizProduct = Pick<
+  Product,
+  'id' | 'visible' | 'inStock' | 'excludeIf' | 'packs' | 'pregnancySafe'
+>;
 
 export type Recommendation =
   | {
@@ -21,7 +24,15 @@ export type Recommendation =
       note: string | null;
       addons: { productId: string; checked: boolean }[];
     }
-  | { kind: 'advice'; title: string; text: string };
+  | {
+      kind: 'advice';
+      /** id правила; null — запасной совет (ни одно правило не дало товар). */
+      rule: string | null;
+      title: string;
+      text: string;
+      /** Что можно сейчас: доступные товары совета (N51); пусто — ссылка на каталог. */
+      productIds: string[];
+    };
 
 type When = Readonly<Record<string, readonly string[]>>;
 
@@ -48,11 +59,13 @@ const prune = (quiz: Quiz, answers: Answers, features: QuizFeatures): Answers =>
   return kept;
 };
 
-const usable = (p: QuizProduct | undefined, a: Answers): p is QuizProduct =>
+/** Товар можно предложить: виден, в наличии, не запрещён ответами; при беременности — только с пометкой. */
+const usable = (quiz: Quiz, p: QuizProduct | undefined, a: Answers): p is QuizProduct =>
   p !== undefined &&
   p.visible &&
   p.inStock &&
-  !Object.entries(p.excludeIf).some((entry) => answered(a, entry));
+  !Object.entries(p.excludeIf).some((entry) => answered(a, entry)) &&
+  (p.pregnancySafe === true || quiz.pregnancyIf === undefined || !matches(quiz.pregnancyIf, a));
 
 const defaultPack = (p: QuizProduct): number =>
   (p.packs.find((k) => k.default === true) ?? p.packs[0])?.units ?? 1;
@@ -248,8 +261,16 @@ export const recommend = (
   const byId = (id: string) => products.find((p) => p.id === id);
   for (const { id, when, result } of quiz.rules) {
     if (!matches(when, a)) continue;
-    if (result.kind === 'advice') return { kind: 'advice', title: result.title, text: result.text };
-    const product = result.productIds.map(byId).find((p) => usable(p, a));
+    if (result.kind === 'advice') {
+      return {
+        kind: 'advice',
+        rule: id,
+        title: result.title,
+        text: result.text,
+        productIds: (result.productIds ?? []).filter((pid) => usable(quiz, byId(pid), a)),
+      };
+    }
+    const product = result.productIds.map(byId).find((p) => usable(quiz, p, a));
     if (!product) continue;
     return {
       kind: 'product',
@@ -264,10 +285,12 @@ export const recommend = (
       addons: quiz.addons
         .filter(
           (ad) =>
-            ad.productId !== product.id && matches(ad.when, a) && usable(byId(ad.productId), a),
+            ad.productId !== product.id &&
+            matches(ad.when, a) &&
+            usable(quiz, byId(ad.productId), a),
         )
         .map(({ productId, checked }) => ({ productId, checked })),
     };
   }
-  return { kind: 'advice', ...quiz.fallback };
+  return { kind: 'advice', rule: null, ...quiz.fallback, productIds: [] };
 };

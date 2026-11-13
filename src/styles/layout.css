@@ -201,3 +201,18 @@
     grid-template-columns: 1.4fr repeat(4, 1fr);
   }
 }
+
+/* 404 */
+.not-found {
+  padding-top: var(--space-8);
+}
+
+.not-found .lead {
+  margin: var(--space-3) 0 var(--space-6);
+}
+
+.not-found .actions {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}

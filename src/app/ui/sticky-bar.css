@@ -1,4 +1,4 @@
-:host {
+app-sticky-bar {
   position: fixed;
   right: 0;
   bottom: 0;
@@ -7,7 +7,7 @@
   background: var(--bg);
 }
 
-.bar {
+app-sticky-bar .bar {
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -16,19 +16,19 @@
   padding: var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
 }
 
-.sum {
+app-sticky-bar .sum {
   color: var(--muted);
   font-size: var(--fs-small);
   line-height: 1.25;
   white-space: nowrap;
 }
 
-.sum b {
+app-sticky-bar .sum b {
   display: block;
   color: var(--ink);
   font-size: 1.125rem;
 }
 
-.action {
+app-sticky-bar .action {
   flex: 1;
 }

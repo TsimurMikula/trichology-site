@@ -9,7 +9,6 @@ import type { ImageShape } from '../../../domain/images';
 @Component({
   selector: 'app-photo',
   templateUrl: './photo.html',
-  styleUrl: './photo.css',
   host: { '[class.portrait]': "shape() === 'portrait'" },
 })
 export class Photo {

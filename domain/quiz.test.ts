@@ -74,7 +74,12 @@ const quiz: Quiz = {
     {
       id: 'beremennost',
       when: { beremennost: ['da'] },
-      result: { kind: 'advice', title: 'Подберём вместе', text: 'Часть средств нельзя.' },
+      result: {
+        kind: 'advice',
+        title: 'Подберём вместе',
+        text: 'Часть средств нельзя.',
+        productIds: ['lotion', 'serum'],
+      },
     },
     {
       id: 'pleshi',
@@ -95,7 +100,12 @@ const quiz: Quiz = {
     {
       id: 'rost-zhen',
       when: { cel: ['rost'], pol: ['zhen'] },
-      result: { kind: 'advice', title: 'Подберём вместе', text: 'Для женщин — отдельно.' },
+      result: {
+        kind: 'advice',
+        title: 'Подберём вместе',
+        text: 'Для женщин — отдельно.',
+        productIds: ['minox', 'lotion', 'serum'],
+      },
     },
     {
       id: 'rost-muzh',
@@ -114,6 +124,9 @@ const quiz: Quiz = {
     },
   ],
   addons: [{ when: { kozha: ['zhirnaya'] }, productId: 'shampoo', checked: true }],
+  pregnancyIf: { beremennost: ['da'] },
+  adviceNote: 'Решение — ваше.',
+  disclaimer: 'Это не диагноз.',
   fallback: { title: 'Напишите нам', text: 'Подберём вручную.' },
 };
 
@@ -202,8 +215,10 @@ describe('recommend', () => {
     );
     expect(rec).toEqual({
       kind: 'advice',
+      rule: 'rost-zhen',
       title: 'Подберём вместе',
       text: 'Для женщин — отдельно.',
+      productIds: ['lotion', 'serum'],
     });
   });
 
@@ -237,9 +252,75 @@ describe('recommend', () => {
     );
     expect(recommend(quiz, { ...man, gde: 'vsya' }, none, on)).toEqual({
       kind: 'advice',
+      rule: null,
       title: 'Напишите нам',
       text: 'Подберём вручную.',
+      productIds: [],
     });
+  });
+});
+
+describe('совет с товарами (N51): честный текст + что можно сейчас', () => {
+  const woman = { cel: 'rost', pol: 'zhen', beremennost: 'net', gde: 'vsya' };
+  const pregnant = { cel: 'vypadenie', pol: 'zhen', beremennost: 'da' };
+
+  it('товары совета — только доступные: скрытые, нет в наличии и запрещённые ответами убраны', () => {
+    // minox запрещён женщине (excludeIf), serum нет в наличии
+    const rec = recommend(quiz, woman, products(['serum', { inStock: false }]), on);
+    expect(rec).toMatchObject({ kind: 'advice', rule: 'rost-zhen', productIds: ['lotion'] });
+  });
+
+  it('совет без списка товаров — без товаров', () => {
+    const rec = recommend(quiz, { ...woman, cel: 'vypadenie', gde: 'pleshi' }, products(), on);
+    expect(rec).toMatchObject({ kind: 'advice', rule: 'pleshi', productIds: [] });
+  });
+
+  it('при беременности — только товары с пометкой «можно при беременности»', () => {
+    expect(recommend(quiz, pregnant, products(), on)).toMatchObject({
+      kind: 'advice',
+      productIds: [],
+    });
+    expect(
+      recommend(quiz, pregnant, products(['serum', { pregnancySafe: true }]), on),
+    ).toMatchObject({ kind: 'advice', productIds: ['serum'] });
+  });
+
+  it('при беременности товар без пометки не предлагается, даже если правило с товаром совпало', () => {
+    const wrongRule: Quiz = {
+      ...quiz,
+      rules: [
+        {
+          id: 'oshibka',
+          when: { pol: ['zhen'] },
+          result: { kind: 'product', productIds: ['lotion'], reasons: ['Ошибка в правиле'] },
+        },
+        ...quiz.rules,
+      ],
+    };
+    expect(recommend(wrongRule, pregnant, products(), on)).toMatchObject({
+      kind: 'advice',
+      rule: 'beremennost',
+    });
+    expect(
+      recommend(wrongRule, pregnant, products(['lotion', { pregnancySafe: true }]), on),
+    ).toMatchObject({ kind: 'product', productId: 'lotion' });
+  });
+
+  it('добавка при беременности — тоже только с пометкой', () => {
+    const safeOnlyLotion = products(['lotion', { pregnancySafe: true }]);
+    const wrongRule: Quiz = {
+      ...quiz,
+      rules: [
+        {
+          id: 'oshibka',
+          when: { pol: ['zhen'] },
+          result: { kind: 'product', productIds: ['lotion'], reasons: ['Ошибка в правиле'] },
+        },
+        ...quiz.rules,
+      ],
+    };
+    const rec = recommend(wrongRule, { ...pregnant, kozha: 'zhirnaya' }, safeOnlyLotion, on);
+    expect(rec).toMatchObject({ kind: 'product', addons: [] });
   });
 });
 

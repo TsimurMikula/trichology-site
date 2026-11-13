@@ -39,8 +39,9 @@ for (const file of htmlFiles) {
 // Лимиты размера после сжатия Brotli (как на CDN). Замер задачи 02: стартовый JS ≈ 75 КБ, CSS ≈ 1 КБ;
 // ленивый кусок ≤ 60 КБ (ARCHITECTURE §8а). Ограничивают сырой размер ещё и budgets в angular.json.
 const LIMITS_KB = {
-  initialJs: 95,
-  /* 90 → 93 (N51) → 95 (N56): шапка и подвал в main */ css: 25,
+  /* 90 → 93 (N51) → 95 (N56): шапка и подвал в main → 97 (N57): не урезать вид ради 1–2 КБ */
+  initialJs: 97,
+  css: 25,
   lazyJs: 60,
 };
 const sizes = new Map();

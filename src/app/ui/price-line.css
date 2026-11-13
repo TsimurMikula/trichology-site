@@ -1,4 +1,4 @@
-:host {
+app-price-line {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -6,14 +6,14 @@
   min-height: 2.25rem;
 }
 
-.price {
+app-price-line .price {
   font-size: var(--fs-hero);
   font-weight: 800;
   letter-spacing: -0.6px;
   line-height: 1.2;
 }
 
-.per-day {
+app-price-line .per-day {
   color: var(--primary);
   font-size: 0.9375rem;
   font-weight: 700;

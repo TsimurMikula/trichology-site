@@ -8,6 +8,7 @@ import {
   linkedSignal,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import type { BlockOf } from '../../../../domain/schema';
 import { parseEntryParams } from '../../../../domain/entry';
 import { breadcrumbJsonLd, productJsonLd } from '../../../../domain/jsonld';
 import { imageUrl } from '../../../../domain/images';
@@ -18,8 +19,10 @@ import {
   formatPrice,
   orderHref,
   packView,
+  toKopecks,
 } from '../../../../domain/pricing';
 import { Analytics } from '../../core/analytics';
+import { card } from '../../core/card-data';
 import { Catalog } from '../../core/catalog';
 import { Content } from '../../core/content';
 import { deliveryWhen } from '../../core/delivery-when';
@@ -29,14 +32,29 @@ import { Crumbs } from '../../ui/crumbs';
 import { PackSwitch, packOptions } from '../../ui/pack-switch';
 import { Photo } from '../../ui/photo';
 import { PriceLine } from '../../ui/price-line';
+import { ProductCard } from '../../ui/product-card';
 import { StickyBar } from '../../ui/sticky-bar';
+import { FaqBlock } from '../../ui/blocks/faq';
+import { TimelineBlock } from '../../ui/blocks/timeline';
 
-/** Карточка товара /tovar/<slug>. Сборка знает все товары; скрытый показывает «Сейчас нет». */
+/**
+ * Карточка товара /tovar/<slug>: две колонки на компьютере (фото липкое слева, покупка справа), на телефоне — одна.
+ * Сборка знает все товары; скрытый показывает «Сейчас нет». Стили — глобальные (product.css, N55).
+ */
 @Component({
   selector: 'app-product',
-  imports: [RouterLink, Crumbs, PackSwitch, Photo, PriceLine, StickyBar],
+  imports: [
+    RouterLink,
+    Crumbs,
+    PackSwitch,
+    Photo,
+    PriceLine,
+    ProductCard,
+    StickyBar,
+    TimelineBlock,
+    FaqBlock,
+  ],
   templateUrl: './product.html',
-  styleUrl: './product.css',
 })
 export class Product {
   readonly slug = input.required<string>();
@@ -49,8 +67,17 @@ export class Product {
   private readonly router = inject(Router);
 
   protected readonly site = this.content.site;
-  protected readonly payLine = this.content.payLine;
   protected readonly telegramUrl = this.content.telegramUrl;
+  protected readonly viberUrl = this.content.viberUrl;
+  /** Строки доверия у «Заказать» (card.json). */
+  protected readonly trust = card.trust;
+  /** «Когда ждать результат» — общий график курса, как на главной. */
+  protected readonly course: BlockOf<'timeline'> = {
+    type: 'timeline',
+    title: 'Когда ждать результат',
+  };
+  /** «Не уверены?» → подбор; `ot` — откуда начали (не utm, N39). */
+  protected readonly quizParams = { ot: 'tovar' };
   protected readonly delivery = this.content.delivery;
 
   protected readonly product = computed(() => {
@@ -93,6 +120,22 @@ export class Product {
     return perDay === null ? null : formatPerDay(perDay);
   });
   protected readonly gift = computed(() => this.product().packs[this.selected()]?.gift);
+  /** Экономия курса против штук по отдельности: зачёркнутая цена и сумма; null — нет. */
+  protected readonly saving = computed(() => {
+    const { saving, fullPrice } = this.view();
+    return saving > 0 ? { full: formatPrice(fullPrice), amount: formatPrice(saving) } : null;
+  });
+  /** «Доставка 5 BYN, от 300 BYN — бесплатно» или «Доставка бесплатно», если фасовка дороже порога. */
+  protected readonly deliveryLine = computed(() =>
+    deliveryTotal(this.view().price, this.delivery) === 0
+      ? 'Доставка бесплатно'
+      : `Доставка ${formatPrice(toKopecks(this.delivery.price))}, от ${formatPrice(toKopecks(this.delivery.freeFrom))} — бесплатно`,
+  );
+  protected readonly reviews = computed(() => this.product().reviews ?? []);
+  protected readonly faq = computed((): BlockOf<'faq'> | null => {
+    const items = this.product().faq;
+    return items.length > 0 ? { type: 'faq', title: 'Вопросы', items } : null;
+  });
   protected readonly total = computed(() =>
     formatPrice(this.view().price + deliveryTotal(this.view().price, this.delivery)),
   );

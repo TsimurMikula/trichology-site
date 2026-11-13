@@ -13,7 +13,7 @@ test.describe('входы из рекламы: параметры ссылки',
     await expect(page.getByRole('radio', { name: /6 флаконов/ })).toBeChecked();
     await expect(page.locator('app-price-line')).toContainText('510 BYN');
 
-    await page.getByRole('link', { name: 'Заказать' }).click();
+    await page.getByRole('link', { name: 'Заказать' }).first().click();
     await expect(page).toHaveURL(/\/zakaz$/);
     // 510 − 10 % = 459, доставка бесплатно; код подставлен без ввода
     await expect(page.getByLabel('Промокод')).toHaveValue('ANNA10');
@@ -38,7 +38,7 @@ test.describe('входы из рекламы: параметры ссылки',
   test('неверные kol и promo не ломают страницу', async ({ page }) => {
     await page.goto(`${LOTION}?kol=77&promo=%3Cscript%3E`);
     await expect(page.getByRole('radio', { name: /3 флакона/ })).toBeChecked();
-    await page.getByRole('link', { name: 'Заказать' }).click();
+    await page.getByRole('link', { name: 'Заказать' }).first().click();
     await expect(
       page.getByRole('heading', { name: 'Лосьон против выпадения, 100 мл' }),
     ).toBeVisible();
@@ -48,7 +48,7 @@ test.describe('входы из рекламы: параметры ссылки',
   test('источник живёт между страницами; новый вход с меткой заменяет старый', async ({ page }) => {
     await page.goto('/boroda?utm_source=tiktok&utm_campaign=old');
     await page.goto(LOTION);
-    await page.getByRole('link', { name: 'Заказать' }).click();
+    await page.getByRole('link', { name: 'Заказать' }).first().click();
     await fillRecipient(page);
     const first = await submitOrder(page);
     expect(first.attribution).toMatchObject({
@@ -60,7 +60,7 @@ test.describe('входы из рекламы: параметры ссылки',
 
     await page.goto('/minoksidil?utm_source=meta');
     await page.goto(LOTION);
-    await page.getByRole('link', { name: 'Заказать' }).click();
+    await page.getByRole('link', { name: 'Заказать' }).first().click();
     await fillRecipient(page);
     const second = await submitOrder(page);
     expect(second.attribution['source']).toBe('meta');
@@ -69,7 +69,7 @@ test.describe('входы из рекламы: параметры ссылки',
 
   test('прямой заход: источника нет, вход — страница товара', async ({ page }) => {
     await page.goto(LOTION);
-    await page.getByRole('link', { name: 'Заказать' }).click();
+    await page.getByRole('link', { name: 'Заказать' }).first().click();
     await fillRecipient(page);
     const order = await submitOrder(page);
     expect(order.attribution).toEqual({ entry: LOTION });

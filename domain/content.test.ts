@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { validateContent, type ContentInput } from './content';
 
 const valid = (): ContentInput => ({
+  card: {
+    trust: [{ title: 'Оплата при получении.', text: 'Платите на почте.' }],
+    course: {
+      items: [{ when: '1-й месяц', text: 'Изменений обычно не видно.' }],
+      note: 'Сроки примерные.',
+    },
+  },
   site: {
     name: 'Магазин',
     domain: 'https://example.by',
@@ -87,6 +94,8 @@ const valid = (): ContentInput => ({
       },
     ],
     addons: [{ when: { pol: ['muzh'] }, productId: 'serum-x-12', checked: true }],
+    adviceNote: 'Решение — ваше.',
+    disclaimer: 'Это не диагноз.',
     fallback: { title: 'Напишите нам', text: 'Подберём вручную.' },
   },
   analytics: {
@@ -308,6 +317,28 @@ describe('validateContent', () => {
     expect(
       errorsOf((c) => {
         c.products[0]!.packs = [{ units: 1 }, { units: 3, price: 285, default: true }];
+      }),
+    ).toBe('');
+  });
+
+  it('карточка: срок результата — только общим графиком (card.json → course), не разделом товара', () => {
+    expect(
+      errorsOf((c) => {
+        c.products[0]!.sections.push({ id: 'result', title: 'Когда ждать', text: 'Через месяц.' });
+      }),
+    ).toContain('course');
+  });
+
+  it('карточка: отзывов нет или не меньше трёх (один-два выглядят подделкой)', () => {
+    const review = { name: 'Ольга', city: 'Минск', text: 'Пришло быстро.' };
+    expect(
+      errorsOf((c) => {
+        c.products[0]!.reviews = [review, review];
+      }),
+    ).toContain('отзыв');
+    expect(
+      errorsOf((c) => {
+        c.products[0]!.reviews = [review, review, review];
       }),
     ).toBe('');
   });

@@ -1,26 +1,71 @@
-.has-bar {
+/* Карточка товара (/tovar/…): глобальные правила с тегом app-product — стиль компонента Angular едет в JS (N55).
+   Телефон — одна колонка; от 900 px — фото липкое слева, покупка справа (макет A). */
+app-product .has-bar {
   padding-bottom: 7rem; /* место под липкую панель */
 }
 
-.photo {
+app-product .gallery {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 calc(-1 * var(--gutter)) var(--space-5);
+}
+
+app-product .photo {
   display: block;
-  margin: 0 calc(-1 * var(--space-5)) var(--space-4);
+  overflow: hidden;
   background: var(--soft);
 }
 
-.lead {
-  margin: var(--space-2) 0 var(--space-4);
+app-product .brand {
+  margin-bottom: var(--space-2);
   color: var(--muted);
+  font-size: var(--fs-small);
+  font-weight: 700;
 }
 
-.course {
+app-product h1 {
+  font-size: var(--fs-section);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+app-product .for {
+  margin: var(--space-3) 0 var(--space-5);
+  color: var(--muted);
+  font-size: var(--fs-button);
+}
+
+app-product .buy {
   display: grid;
   gap: var(--space-3);
+  align-content: start;
 }
 
-.gift {
-  min-height: 2.25rem;
+app-product .buy > * {
   margin: 0;
+}
+
+app-product .price-row {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* Строка экономии постоянной высоты: смена фасовки не двигает кнопку */
+app-product .saving {
+  min-height: 1.4rem;
+  color: var(--honey);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+app-product .saving s {
+  margin-right: var(--space-1);
+  color: var(--muted);
+  font-weight: 400;
+}
+
+app-product .gift {
+  min-height: 2.25rem;
   padding: var(--space-2) var(--space-3);
   border-radius: calc(var(--radius-control) - 2px);
   background: var(--tint);
@@ -29,64 +74,128 @@
   line-height: 1.25rem;
 }
 
-.gift.empty {
+app-product .gift.empty {
   visibility: hidden;
 }
 
-.stock {
-  margin-top: var(--space-2);
+app-product .stock {
   color: var(--primary);
   font-size: var(--fs-small);
   font-weight: 700;
 }
 
-.stock.out {
+app-product .stock.out {
   color: var(--muted);
 }
 
-.pay {
-  margin-top: var(--space-4);
-  padding-left: var(--space-3);
-  border-left: 3px solid var(--primary);
-  font-size: 0.875rem;
+app-product .delivery-line {
+  color: var(--muted);
+  font-size: var(--fs-small);
 }
 
-.block {
-  margin-top: var(--space-5);
+app-product .order {
+  margin: var(--space-2) 0;
 }
 
-.block-title {
-  margin: var(--space-6) 0 var(--space-2);
-  font-size: var(--fs-body);
+app-product .checks {
+  margin: var(--space-2) 0;
 }
 
-.block .block-title {
-  margin-top: 0;
-}
-
-.faq details {
-  padding: var(--space-3) 0;
+app-product .unsure {
+  padding-top: var(--space-3);
   border-top: 1px solid var(--line);
-  font-size: 0.875rem;
 }
 
-.faq summary {
-  cursor: pointer;
-  font-weight: 700;
+/* Описание: разделы по сетке; график курса, вопросы и отзывы — во всю ширину */
+app-product .info {
+  display: grid;
+  gap: var(--space-8);
+  margin-top: var(--space-section);
 }
 
-.faq details p {
+app-product .info h2,
+app-product .info .block-title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-subtitle);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+app-product .info p {
+  max-width: 40rem;
+}
+
+app-product .info app-timeline-block ol {
+  margin-top: var(--space-4);
+}
+
+app-product .course-note {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--tint);
+}
+
+app-product .reviews ul {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+app-product .reviews li {
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+app-product .reviews .who {
   margin-top: var(--space-2);
   color: var(--muted);
+  font-size: var(--fs-small);
 }
 
-.consultant {
-  display: block;
-  margin-top: var(--space-5);
-  font-weight: 700;
-  text-align: center;
+app-product .contact {
+  padding: var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--soft);
 }
 
-.similar {
-  padding-left: var(--space-5);
+@media (width >= 900px) {
+  app-product .pp {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-8) 3.5rem;
+    align-items: start;
+  }
+
+  app-product .gallery {
+    position: sticky;
+    top: var(--space-5);
+    margin: 0;
+  }
+
+  app-product .photo {
+    border-radius: var(--radius-card);
+  }
+
+  app-product .info {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-section) 3.5rem;
+  }
+
+  app-product .info .full {
+    grid-column: 1 / -1;
+  }
+
+  /* На компьютере кнопка «Заказать» видна в колонке покупки — липкая панель не нужна */
+  app-product .phone-only {
+    display: none;
+  }
+
+  app-product .has-bar {
+    padding-bottom: var(--space-8);
+  }
 }

@@ -10,14 +10,13 @@ import { Seo } from '../../core/seo';
 import { FaqBlock } from '../../ui/blocks/faq';
 import { TextBlock } from '../../ui/blocks/text';
 import { Crumbs } from '../../ui/crumbs';
-import { ProductRow } from '../../ui/product-row';
+import { ProductCard } from '../../ui/product-card';
 
 /** Подборка (/protiv-vypadeniya/syvorotki): один шаблон для всех, данные — `collections.json`. */
 @Component({
   selector: 'app-collection',
-  imports: [RouterLink, Crumbs, FaqBlock, ProductRow, TextBlock],
+  imports: [RouterLink, Crumbs, FaqBlock, ProductCard, TextBlock],
   templateUrl: './collection.html',
-  styleUrl: './collection.css',
 })
 export class CollectionPage {
   /** Части адреса из маршрута: `/:slug` или `/:slug/:sub`. */
@@ -27,6 +26,7 @@ export class CollectionPage {
   private readonly catalog = inject(Catalog);
   private readonly content = inject(Content);
   private readonly site = this.content.site;
+  protected readonly payLine = this.content.payLine;
 
   protected readonly path = computed(() =>
     this.sub() === undefined ? `/${this.slug()}` : `/${this.slug()}/${this.sub() ?? ''}`,

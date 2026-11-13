@@ -1,4 +1,4 @@
-nav {
+app-crumbs nav {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);

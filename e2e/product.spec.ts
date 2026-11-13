@@ -14,7 +14,15 @@ test.describe('карточка товара', () => {
     await expect(page.locator('app-price-line')).toContainText('270 BYN');
     await expect(page.getByText('≈ 3,2 BYN в день')).toBeVisible();
     await expect(page.getByText('Мерная пипетка и памятка по применению')).toBeVisible();
-    await expect(page.getByText('Оплата на почте при получении. Доставка 5 BYN.')).toBeVisible();
+    // Карточка в две колонки (задача 15): строки доверия, экономия курса и порог бесплатной доставки
+    await expect(page.locator('.checks')).toContainText('Оплата при получении.');
+    await expect(page.locator('.saving')).toHaveText('285 BYN экономия 15 BYN');
+    await expect(page.getByText('Доставка 5 BYN, от 300 BYN — бесплатно')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Когда ждать результат' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Подбор за 1 минуту' })).toHaveAttribute(
+      'href',
+      '/podbor?ot=tovar',
+    );
     // после показа вместо «за 2–4 дня» ставится дата
     await expect(page.getByText(/В наличии, доставим примерно \d/)).toBeVisible();
     await expect(page.getByRole('radio', { name: /3 флакона/ })).toBeChecked();
@@ -22,6 +30,7 @@ test.describe('карточка товара', () => {
 
   test('смена фасовки меняет цену и «в день» без прыжка вёрстки', async ({ page }) => {
     await page.goto(LOTION);
+    await page.waitForLoadState('networkidle'); // замер после шрифта и стилей: проверяем смену фасовки, а не загрузку
     const photoBox = await page.locator('picture').boundingBox();
     const pageHeight = () => page.evaluate(() => document.documentElement.scrollHeight);
     const before = await pageHeight();

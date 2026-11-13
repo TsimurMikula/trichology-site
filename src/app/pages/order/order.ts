@@ -26,6 +26,7 @@ import {
   orderTotal,
   packView,
   pickPack,
+  toFreeDelivery,
   unitsLabel,
 } from '../../../../domain/pricing';
 import { parseEntryParams } from '../../../../domain/entry';
@@ -35,6 +36,7 @@ import { Attribution } from '../../core/attribution';
 import { BrowserStorage } from '../../core/browser-storage';
 import { Catalog } from '../../core/catalog';
 import { Content } from '../../core/content';
+import { deliveryWhen } from '../../core/delivery-when';
 import { Draft, LAST_ORDER_KEY } from '../../core/draft';
 import { features, messages, promos } from '../../core/order-data';
 import { Seo } from '../../core/seo';
@@ -53,7 +55,6 @@ type Problem =
   selector: 'app-order',
   imports: [RouterLink, StickyBar],
   templateUrl: './order.html',
-  styleUrl: './order.css',
 })
 export class Order {
   private readonly content = inject(Content);
@@ -69,6 +70,9 @@ export class Order {
   protected readonly delivery = this.content.delivery;
   protected readonly features = features;
   protected readonly telegramUrl = this.content.telegramUrl;
+  protected readonly viberUrl = this.content.viberUrl;
+  /** В HTML — «за 2–4 дня»; точные даты — после показа (пререндер замораживает время). */
+  protected readonly when = deliveryWhen(this.delivery);
 
   /** Черновик читается после показа: в HTML пререндера его нет. */
   protected readonly ready = signal(false);
@@ -124,6 +128,12 @@ export class Order {
       };
     }),
   );
+
+  /** «До бесплатной доставки N BYN» — сумма товаров после скидки до порога. */
+  protected readonly toFree = computed(() => {
+    const { goods, discount } = this.total();
+    return toFreeDelivery(goods - discount, this.delivery);
+  });
 
   protected readonly empty = computed(() => this.ready() && this.lines().length === 0);
   protected readonly toPay = computed(() => {

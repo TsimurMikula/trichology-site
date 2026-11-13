@@ -7,7 +7,6 @@ import { Component, input } from '@angular/core';
     @if (perDay(); as text) {
       <span class="per-day">{{ text }}</span>
     }`,
-  styleUrl: './price-line.css',
 })
 export class PriceLine {
   readonly price = input.required<string>();

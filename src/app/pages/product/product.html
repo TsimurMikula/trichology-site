@@ -1,64 +1,117 @@
-<main class="page narrow" [class.has-bar]="available()">
+<main class="page" [class.has-bar]="available()">
   <app-crumbs [items]="breadcrumbs()" />
 
   @if (!shown()) {
   <h1>Сейчас нет</h1>
   <p class="lead">Этого товара сейчас нет в продаже: {{ product().name }}.</p>
-  } @else { @if (product().images[0]; as photo) {
-  <app-photo class="photo" [src]="photo.src" [alt]="photo.alt" [priority]="true" />
-  }
+  } @else {
+  <div class="pp">
+    <div class="gallery">
+      @if (product().images[0]; as photo) {
+      <app-photo
+        class="photo"
+        [src]="photo.src"
+        [alt]="photo.alt"
+        [priority]="true"
+        sizes="(min-width: 900px) 560px, 100vw"
+      />
+      } @for (photo of product().images.slice(1); track photo.src) {
+      <app-photo class="photo more-photo" [src]="photo.src" [alt]="photo.alt" />
+      }
+    </div>
 
-  <h1>{{ product().name }}</h1>
-  <p class="lead">{{ product().brand }}. {{ product().purpose }}</p>
+    <div class="buy">
+      <p class="brand">{{ product().brand }}</p>
+      <h1>{{ product().name }}</h1>
+      <p class="for">{{ product().purpose }}</p>
 
-  <div class="course">
-    <app-pack-switch [options]="options()" [(selected)]="selected" />
-    <app-price-line [price]="price()" [perDay]="perDay()" />
-    <p class="gift" [class.empty]="!gift()">{{ gift() }}</p>
+      <app-pack-switch [options]="options()" [(selected)]="selected" />
+      <div class="price-row">
+        <app-price-line [price]="price()" [perDay]="perDay()" />
+        <p class="saving" [class.empty]="!saving()">
+          @if (saving(); as s) {
+          <s>{{ s.full }}</s> экономия {{ s.amount }} }
+        </p>
+      </div>
+      <p class="gift" [class.empty]="!gift()">{{ gift() }}</p>
+
+      @if (available()) {
+      <p class="stock">В наличии, доставим {{ deliveryWhen() }}</p>
+      <p class="delivery-line">{{ deliveryLine() }}</p>
+      <!-- Ссылка, а не кнопка: нажатие до загрузки скриптов тоже ведёт в заказ -->
+      <a class="button order" [href]="orderHref()" (click)="order($event)">Заказать</a>
+      } @else {
+      <p class="stock out">Сейчас нет в наличии</p>
+      }
+
+      <ul class="checks">
+        @for (line of trust; track line.title) {
+        <li><b>{{ line.title }}</b> {{ line.text }}</li>
+        }
+      </ul>
+      <p class="unsure">
+        Не уверены, что подходит?
+        <a routerLink="/podbor" [queryParams]="quizParams">Подбор за 1 минуту</a>
+      </p>
+    </div>
+  </div>
+
+  <div class="info">
+    @for (part of product().sections; track part.id) {
+    <section>
+      <h2>{{ part.title }}</h2>
+      <p>{{ part.text }}</p>
+    </section>
+    }
+
+    <section class="full">
+      <app-timeline-block [block]="course" />
+      @if (product().courseNote; as note) {
+      <p class="course-note">{{ note }}</p>
+      }
+    </section>
+
+    @if (faq(); as block) {
+    <section class="full">
+      <app-faq-block [block]="block" />
+    </section>
+    }
+
+    <!-- Отзывы — только настоящие и от трёх (validateContent); пока их нет, блока нет -->
+    @if (reviews().length >= 3) {
+    <section class="full reviews">
+      <h2>Отзывы</h2>
+      <ul>
+        @for (review of reviews(); track $index) {
+        <li>
+          <p>{{ review.text }}</p>
+          <p class="who">{{ review.name }}@if (review.city) {, {{ review.city }}}</p>
+        </li>
+        }
+      </ul>
+    </section>
+    }
+
+    <section class="contact">
+      <h2>Вопрос по заказу или доставке</h2>
+      <p>
+        Напишите нам —
+        <a [href]="telegramUrl" rel="noopener" (click)="contactTelegram()">Telegram</a>
+        @if (viberUrl; as viber) { или <a [href]="viber" rel="noopener">Viber</a> }
+      </p>
+    </section>
   </div>
 
   @if (available()) {
-  <p class="stock">В наличии, доставим {{ deliveryWhen() }}</p>
-  } @else {
-  <p class="stock out">Сейчас нет в наличии</p>
-  }
-  <p class="pay">{{ payLine }}</p>
-
-  @for (part of product().sections; track part.id) {
-  <section class="block">
-    <h2 class="block-title">{{ part.title }}</h2>
-    <p>{{ part.text }}</p>
-  </section>
-  } @if (product().faq.length > 0) {
-  <section class="block faq">
-    <h2 class="block-title">Вопросы</h2>
-    @for (item of product().faq; track item.q) {
-    <details>
-      <summary>{{ item.q }}</summary>
-      <p>{{ item.a }}</p>
-    </details>
-    }
-  </section>
-  }
-
-  <p class="contact">
-    Вопрос по заказу или доставке?
-    <a [href]="telegramUrl" rel="noopener" (click)="contactTelegram()">Напишите нам в Telegram</a>
-  </p>
-
-  @if (available()) {
-  <app-sticky-bar label="с доставкой" [value]="total()">
-    <!-- Ссылка, а не кнопка: нажатие до загрузки скриптов тоже ведёт в заказ -->
+  <app-sticky-bar class="phone-only" label="с доставкой" [value]="total()">
     <a class="button" [href]="orderHref()" (click)="order($event)">Заказать</a>
   </app-sticky-bar>
   } } @if (!available() && similar().length > 0) {
   <h2 class="block-title">Похожие товары</h2>
-  <ul class="similar">
+  <div class="cards">
     @for (item of similar(); track item.id) {
-    <li>
-      <a [routerLink]="['/tovar', item.slug]">{{ item.name }}</a>
-    </li>
+    <app-product-card [product]="item" />
     }
-  </ul>
+  </div>
   }
 </main>

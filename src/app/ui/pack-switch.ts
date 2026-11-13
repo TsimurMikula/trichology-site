@@ -27,7 +27,6 @@ let nextId = 0;
 @Component({
   selector: 'app-pack-switch',
   templateUrl: './pack-switch.html',
-  styleUrl: './pack-switch.css',
 })
 export class PackSwitch {
   readonly options = input.required<readonly PackOption[]>();

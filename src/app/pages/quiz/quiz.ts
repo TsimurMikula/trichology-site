@@ -37,20 +37,20 @@ import { features, quiz } from '../../core/quiz-data';
 import { Seo } from '../../core/seo';
 import { PackSwitch, packOptions } from '../../ui/pack-switch';
 import { PriceLine } from '../../ui/price-line';
+import { ProductCard } from '../../ui/product-card';
 import { StickyBar } from '../../ui/sticky-bar';
 
 const PATH = '/podbor';
-/** «Подбираем…» на экране «Ваш профиль». */
+/** «Подбираем…» на экране «Ваши ответы». */
 const THINKING_MS = 2000;
 
 type Phase = 'question' | 'profile' | 'result';
 
-/** Подбор /podbor: вопрос на экран → «Ваш профиль» → рекомендация (товар или совет). Логика — domain/quiz. */
+/** Подбор /podbor: вопрос на экран → «Ваши ответы» → рекомендация (товар или совет с товарами). Логика — domain/quiz. */
 @Component({
   selector: 'app-quiz',
-  imports: [RouterLink, PackSwitch, PriceLine, StickyBar],
+  imports: [RouterLink, PackSwitch, PriceLine, ProductCard, StickyBar],
   templateUrl: './quiz.html',
-  styleUrl: './quiz.css',
 })
 export class QuizPage {
   private readonly content = inject(Content);
@@ -64,6 +64,7 @@ export class QuizPage {
   protected readonly site = this.content.site;
   protected readonly payLine = this.content.payLine;
   protected readonly features = features;
+  protected readonly quiz = quiz;
   protected readonly telegramUrl = this.content.telegramUrl;
 
   /** В HTML — первый вопрос (пререндер); ?cel= и ?o= читаем после показа. */
@@ -99,6 +100,17 @@ export class QuizPage {
       return [{ product: addon, units: pack.units, price, priceText: formatPrice(price), checked }];
     });
     return { rec, product, addons, options: packOptions(product) };
+  });
+
+  /** Совет: что можно сейчас — товары карточками (N51); пусто — кнопка каталога. */
+  protected readonly adviceProducts = computed(() => {
+    const rec = this.recommendation();
+    return rec?.kind === 'advice'
+      ? rec.productIds.flatMap((id) => {
+          const product = this.catalog.byId(id);
+          return product ? [product] : [];
+        })
+      : [];
   });
 
   /** Выбранная фасовка; по умолчанию — из правила подбора. */
@@ -208,13 +220,20 @@ export class QuizPage {
 
   /**
    * Итог: ответы — в адрес (обновление страницы и «Сохранить в Telegram» ведут сюда же).
-   * «Подбор пройден» — только после ответов и только с товаром: открытие ссылки ?o= не считаем.
+   * «Подбор пройден» — только после ответов и только с товаром (у совета — с товарами): ссылку ?o= не считаем.
    */
   private showResult(answered: boolean): void {
     this.phase.set('result');
     this.location.replaceState(PATH, `o=${encodeAnswers(quiz, this.answers(), features)}`);
-    const offer = this.offer();
-    if (answered && offer) this.analytics.track('quiz_complete', { productId: offer.product.id });
+    // Совет с товарами — тоже «пройден» (N51): товар — первый из «Что можно сейчас»
+    const productId = this.offer()?.product.id ?? this.adviceProducts()[0]?.id;
+    if (answered && productId !== undefined) this.analytics.track('quiz_complete', { productId });
+  }
+
+  /** Переход из совета на карточку: друг увидит в заказе, из какого итога подбора пришли. */
+  protected openAdviceProduct(): void {
+    const rec = this.recommendation();
+    if (rec?.kind === 'advice' && rec.rule !== null) this.attribution.noteQuiz(rec.rule);
   }
 
   protected toggleAddon(i: number): void {

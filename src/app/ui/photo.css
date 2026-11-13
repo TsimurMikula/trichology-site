@@ -1,14 +1,14 @@
-:host {
+app-photo {
   display: block;
 }
 
-/* Форма кадра — по shape; родитель может поменять кадр переменными (--photo-ratio, --photo-height, --photo-position) */
-picture {
+/* Р¤РѕСЂРјР° РєР°РґСЂР° вЂ” РїРѕ shape; СЂРѕРґРёС‚РµР»СЊ РјРѕР¶РµС‚ РїРѕРјРµРЅСЏС‚СЊ РєР°РґСЂ РїРµСЂРµРјРµРЅРЅС‹РјРё (--photo-ratio, --photo-height, --photo-position) */
+app-photo picture {
   display: block;
   height: var(--photo-height, auto);
 }
 
-img {
+app-photo img {
   width: 100%;
   height: var(--photo-height, auto);
   aspect-ratio: var(--photo-ratio, 3 / 2);
@@ -16,6 +16,6 @@ img {
   object-position: var(--photo-position, 50% 50%);
 }
 
-:host(.portrait) img {
+app-photo.portrait img {
   aspect-ratio: var(--photo-ratio, 4 / 5);
 }

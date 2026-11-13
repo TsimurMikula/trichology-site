@@ -1,20 +1,24 @@
-<main class="page narrow">
+<main class="page listing">
   <app-crumbs [items]="crumbs()" />
 
   <h1>{{ collection().h1 }}</h1>
   <p class="lead">{{ collection().intro }}</p>
+  <p class="pay">{{ payLine }}</p>
 
-  @for (product of view().products; track product.id) {
-  <app-product-row [product]="product" [entry]="path()" />
-  } @empty {
-  <p class="out">Сейчас нет в продаже</p>
-  } @if (textBlock(); as block) {
-  <app-text-block [block]="block" />
+  <div class="cards">
+    @for (product of view().products; track product.id) {
+    <app-product-card [product]="product" />
+    } @empty {
+    <p class="out">Сейчас нет в продаже</p>
+    }
+  </div>
+  @if (textBlock(); as block) {
+  <app-text-block class="measure" [block]="block" />
   } @if (faqBlock(); as block) {
   <app-faq-block [block]="block" />
   } @if (view().related.length > 0) {
   <h2 class="block-title">{{ view().empty ? 'Посмотрите другое' : 'Другие подборки' }}</h2>
-  <ul class="related">
+  <ul class="filters">
     @for (item of view().related; track item.path) {
     <li>
       <a [routerLink]="item.path">{{ item.h1 }}</a>
@@ -22,5 +26,5 @@
     }
   </ul>
   }
-  <p><a routerLink="/tovary">Все товары и цены</a></p>
+  <p class="all"><a routerLink="/tovary">Все товары и цены</a></p>
 </main>

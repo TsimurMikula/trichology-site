@@ -3,7 +3,7 @@ import { LOTION, fillRecipient, watchCsp } from './helpers';
 
 const startOrder = async (page: Page) => {
   await page.goto(LOTION);
-  await page.getByRole('link', { name: 'Заказать' }).click();
+  await page.getByRole('link', { name: 'Заказать' }).first().click();
   await expect(page).toHaveURL(/\/zakaz$/);
   await expect(page.locator('.line')).toContainText('Лосьон против выпадения, 100 мл');
   await expect(page.locator('.line select')).toHaveValue('3');
@@ -25,7 +25,7 @@ test.describe('сквозной заказ', () => {
     await expect(page).toHaveURL(/\/spasibo\?n=\d{4,}$/, { timeout: 15_000 });
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Заказ принят');
     await expect(page.getByText(/Заказ № \d{4,}\./)).toBeVisible();
-    await expect(page.getByText('248 BYN')).toBeVisible();
+    await expect(page.getByText('248 BYN', { exact: true })).toBeVisible();
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   });
 
@@ -116,7 +116,7 @@ test.describe('заказ до загрузки скриптов', () => {
   test('без JavaScript «Заказать» — ссылка с товаром и фасовкой', async ({ browser }) => {
     const page = await browser.newPage({ javaScriptEnabled: false });
     await page.goto(LOTION);
-    await expect(page.getByRole('link', { name: 'Заказать' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Заказать' }).first()).toHaveAttribute(
       'href',
       '/zakaz?tovar=lotion-x-100&kol=3',
     );

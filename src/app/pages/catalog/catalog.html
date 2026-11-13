@@ -1,9 +1,8 @@
-<main class="page narrow">
+<main class="page listing">
   <app-crumbs [items]="crumbs" />
 
   <h1>{{ page.h1 }}</h1>
   <p class="lead">{{ page.intro }}</p>
-  <p class="lead">Не знаете, что выбрать? <a routerLink="/podbor">Подобрать средство</a></p>
 
   @if (filters.length > 0) {
   <ul class="filters">
@@ -13,11 +12,22 @@
     </li>
     }
   </ul>
-  } @for (group of groups(); track group.section.id) {
+  }
+  <p class="unsure">
+    Не знаете, что выбрать?
+    <a routerLink="/podbor" [queryParams]="quizParams">Подбор за 1 минуту</a>
+  </p>
+  <!-- Строка оплаты — один раз на экране, над сеткой (DESIGN §5) -->
+  <p class="pay">{{ payLine }}</p>
+
+  @for (group of groups(); track group.section.id) {
   <h2 class="block-title">{{ group.section.title }}</h2>
-  @for (product of group.items; track product.id) {
-  <app-product-row [product]="product" [entry]="path" />
-  } } @empty {
+  <div class="cards">
+    @for (product of group.items; track product.id) {
+    <app-product-card [product]="product" />
+    }
+  </div>
+  } @empty {
   <p class="out">Сейчас нет в продаже</p>
   }
 </main>

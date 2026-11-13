@@ -7,22 +7,23 @@ import { collections } from '../../core/collections-data';
 import { Content } from '../../core/content';
 import { Seo } from '../../core/seo';
 import { Crumbs } from '../../ui/crumbs';
-import { ProductRow } from '../../ui/product-row';
+import { ProductCard } from '../../ui/product-card';
 
 const PATH = '/tovary';
 
 /** «Все товары и цены» (/tovary): видимые товары по разделам; фильтры — обычные ссылки на подборки. */
 @Component({
   selector: 'app-catalog',
-  imports: [RouterLink, Crumbs, ProductRow],
+  imports: [RouterLink, Crumbs, ProductCard],
   templateUrl: './catalog.html',
-  styleUrl: './catalog.css',
 })
 export class CatalogPage {
   private readonly content = inject(Content);
   private readonly products = inject(Products).products;
   protected readonly page = this.content.site.catalog;
-  protected readonly path = PATH;
+  protected readonly payLine = this.content.payLine;
+  /** «Подбор за 1 минуту»: `ot` — откуда начали подбор (не utm, N39). */
+  protected readonly quizParams = { ot: 'tovary' };
 
   protected readonly crumbs = [
     { name: this.content.site.name, path: '/' },
