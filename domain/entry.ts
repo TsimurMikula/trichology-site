@@ -59,11 +59,12 @@ export const LINK_PARAMS: readonly string[] = [
 ];
 
 /**
- * Ссылка чипа подбора: первый ответ и откуда пришли — `/podbor?cel=rost&ot=glavnaya`. Работает без скриптов;
- * `ot` — не `utm_*`, рекламный источник не затирается (N39). Начало подбора Метрика видит по адресу просмотра.
+ * Ссылка чипа подбора: готовая страница под первый ответ и откуда пришли — `/podbor/rost?ot=glavnaya`
+ * (вопрос 2 сразу в HTML, N62; `?cel=` в старых ссылках тоже работает). `ot` — не `utm_*`, рекламный
+ * источник не затирается (N39). Начало подбора Метрика видит по адресу просмотра.
  */
 export const quizHref = (cel: string, page: string): string =>
-  `/podbor?cel=${encodeURIComponent(cel)}&ot=${page === '/' ? 'glavnaya' : page.replace(/^\//, '')}`;
+  `/podbor/${encodeURIComponent(cel)}?ot=${page === '/' ? 'glavnaya' : page.replace(/^\//, '')}`;
 
 const PROMO = /^[A-Z0-9]{2,20}$/;
 const MAX_KOL = 99;

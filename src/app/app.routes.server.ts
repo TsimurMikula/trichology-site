@@ -2,6 +2,8 @@ import { RenderMode, type ServerRoute } from '@angular/ssr';
 import { collections } from './core/collections-data';
 import { pages } from './core/pages-data';
 import { products } from './core/products-data';
+import { features, quiz } from './core/quiz-data';
+import { entryAnswers } from '../../domain/quiz';
 
 export const serverRoutes: ServerRoute[] = [
   {
@@ -9,6 +11,12 @@ export const serverRoutes: ServerRoute[] = [
     path: 'tovar/:slug',
     renderMode: RenderMode.Prerender,
     getPrerenderParams: () => Promise.resolve(products.map((p) => ({ slug: p.slug }))),
+  },
+  {
+    // Подбор по чипу: готовая страница под каждый видимый ответ вопроса 1 — вопрос 2 без ожидания скрипта (N62)
+    path: 'podbor/:cel',
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: () => Promise.resolve(entryAnswers(quiz, features).map((cel) => ({ cel }))),
   },
   {
     // Подборка второго уровня: /protiv-vypadeniya/syvorotki

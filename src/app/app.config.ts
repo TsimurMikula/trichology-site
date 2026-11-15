@@ -7,6 +7,7 @@ import {
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 import {
   provideClientHydration,
+  withEventReplay,
   withNoHttpTransferCache,
   withNoIncrementalHydration,
 } from '@angular/platform-browser';
@@ -29,6 +30,11 @@ export const appConfig: ApplicationConfig = {
     }),
     // Без частичной гидратации и кэша HttpClient: они добавляют встроенные скрипты (хеши в CSP) и ~19 КБ.
     // Частичную гидратацию (@defer … hydrate) включаем вместе с первым таким блоком.
-    provideClientHydration(withNoIncrementalHydration(), withNoHttpTransferCache()),
+    // Повтор событий: нажатие до запуска скрипта (ответ на готовой странице подбора /podbor/rost) не теряется (N62).
+    provideClientHydration(
+      withEventReplay(),
+      withNoIncrementalHydration(),
+      withNoHttpTransferCache(),
+    ),
   ],
 };

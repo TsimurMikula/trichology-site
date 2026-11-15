@@ -181,12 +181,12 @@ describe('mergeEntry', () => {
 });
 
 describe('quizHref — чип подбора на странице', () => {
-  it('с главной: первый ответ и откуда пришли (ot=glavnaya), работает без скриптов', () => {
-    expect(quizHref('rost', '/')).toBe('/podbor?cel=rost&ot=glavnaya');
+  it('с главной: готовая страница под первый ответ (вопрос 2 — сразу в HTML, N62) и откуда пришли', () => {
+    expect(quizHref('rost', '/')).toBe('/podbor/rost?ot=glavnaya');
   });
 
   it('с витрины: ot — адрес витрины без «/»', () => {
-    expect(quizHref('vypadenie', '/boroda')).toBe('/podbor?cel=vypadenie&ot=boroda');
+    expect(quizHref('vypadenie', '/boroda')).toBe('/podbor/vypadenie?ot=boroda');
   });
 
   it('ot — не utm: рекламный источник не затирается, Яндекс склеивает адреса (Clean-param)', () => {

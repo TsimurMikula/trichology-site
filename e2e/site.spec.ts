@@ -66,9 +66,9 @@ test('чипы на главной — первый вопрос подбора:
 }) => {
   await page.goto('/');
   const chip = page.getByRole('link', { name: /Волос стало меньше/ });
-  await expect(chip).toHaveAttribute('href', '/podbor?cel=rost&ot=glavnaya');
+  await expect(chip).toHaveAttribute('href', '/podbor/rost?ot=glavnaya');
   await chip.click();
-  await expect(page).toHaveURL(/\/podbor\?cel=rost&ot=glavnaya/);
+  await expect(page).toHaveURL(/\/podbor\/rost\?ot=glavnaya/);
   await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Что вас беспокоит?');
 });
 
@@ -126,4 +126,24 @@ test('/_bloki: все виды блоков, закрыта от поиска, �
 
   expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /_');
   expect(await (await request.get('/sitemap.xml')).text()).not.toContain('_bloki');
+});
+
+test('долгий кэш: JS и CSS с хешем в имени — immutable, страницы — без него (N62)', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/');
+  const files = await page.evaluate(() => [
+    ...[...document.querySelectorAll('script[src]')].map((s) => (s as HTMLScriptElement).src),
+    ...[...document.querySelectorAll('link[rel="stylesheet"], link[rel="modulepreload"]')].map(
+      (l) => (l as HTMLLinkElement).href,
+    ),
+  ]);
+  expect(files.length).toBeGreaterThan(1);
+  for (const url of files) {
+    const response = await request.get(url);
+    expect(response.headers()['cache-control'], url).toContain('immutable');
+  }
+  const html = await request.get('/podbor/rost');
+  expect(html.headers()['cache-control'] ?? '').not.toContain('immutable');
 });

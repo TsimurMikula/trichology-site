@@ -181,8 +181,20 @@
   list-style: none;
 }
 
+/* Ссылки подвала — списками под заголовками: без подчёркивания, оно — при наведении и фокусе (N62) */
 .site-foot a {
   color: var(--soft);
+  text-decoration: none;
+}
+
+.site-foot a:hover,
+.site-foot a:focus-visible {
+  text-decoration: underline;
+}
+
+/* В «Связаться» рядом простой текст («Вопрос по заказу…») — ссылки отличаются полужирным */
+.site-contact a {
+  font-weight: 700;
 }
 
 .requisites {

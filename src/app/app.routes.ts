@@ -54,6 +54,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/quiz/quiz').then((m) => m.QuizPage),
   },
   {
+    // Готовая страница под первый ответ (чипы, N62): /podbor/rost — вопрос 2 сразу в HTML
+    path: 'podbor/:cel',
+    loadComponent: () => import('./pages/quiz/quiz').then((m) => m.QuizPage),
+  },
+  {
     path: 'tovary',
     loadComponent: () => import('./pages/catalog/catalog').then((m) => m.CatalogPage),
   },

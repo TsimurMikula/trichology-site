@@ -239,6 +239,15 @@ const decodeAnswers = (quiz: Quiz, o: string, features: QuizFeatures): Answers |
   return Object.keys(a).length === Object.keys(raw).length && isDone(quiz, a) ? a : null;
 };
 
+/**
+ * Ответы вопроса 1, под которые собираются готовые страницы `/podbor/<ответ>` (чипы, N62):
+ * вопрос 2 уже в HTML — без ожидания скрипта. Вариант выключенной функции — без страницы.
+ */
+export const entryAnswers = (quiz: Quiz, features: QuizFeatures): string[] => {
+  const first = quiz.questions[0];
+  return first ? optionsOf(first, features).map((o) => o.id) : [];
+};
+
 /** Вход на /podbor: ?o= — сразу итог; ?cel= — первый ответ выбран; иначе — с начала. */
 export const startQuiz = (
   quiz: Quiz,

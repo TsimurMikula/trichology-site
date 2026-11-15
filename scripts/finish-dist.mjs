@@ -1,6 +1,6 @@
 // Доделывает dist/browser после ng build:
 // 1. 404.html — Cloudflare ищет страницу 404 именно в этом файле, Angular кладёт её в 404/index.html;
-// 2. _headers — заголовки защиты для статики (в рабочем окружении Worker статику не трогает);
+// 2. _headers — заголовки защиты и долгий кэш JS / CSS для статики (в рабочем окружении Worker статику не трогает);
 // 3. лимиты размера после сжатия (Brotli, как на CDN): стартовый JS каждой страницы, CSS, каждый кусок;
 // 4. проверка: у каждого встроенного <script> хеш есть в CSP, иначе браузер его заблокирует.
 import { createHash } from 'node:crypto';
@@ -19,7 +19,20 @@ if (!existsSync(`${dir}/404/index.html`)) fail('страница 404 не соб
 copyFileSync(`${dir}/404/index.html`, `${dir}/404.html`);
 
 const headerLines = Object.entries(SECURITY_HEADERS).map(([name, value]) => `  ${name}: ${value}`);
-writeFileSync(`${dir}/_headers`, `/*\n${headerLines.join('\n')}\n`);
+
+// Долгий кэш (N62): JS и CSS с хешем в имени не меняются — браузер не переспрашивает сервер при каждом
+// полном заходе (после главной вопрос 2 подбора — 0,85 с вместо 1,24 на Fast 4G, 1,48 вместо 3,19 на Slow 4G).
+// Шрифты без хеша — 30 дней; HTML и картинки — как раньше (меняются под тем же именем).
+const assets = readdirSync(dir).filter((f) => /\.(js|css)$/.test(f));
+const unhashed = assets.filter((f) => !/-[\w-]{8}\.(js|css)$/.test(f));
+if (unhashed.length)
+  fail(`JS / CSS без хеша в имени — долгий кэш их «заморозит»: ${unhashed.join(', ')}`);
+const cacheRules = [
+  ['/*.js', 'public, max-age=31536000, immutable'],
+  ['/*.css', 'public, max-age=31536000, immutable'],
+  ['/fonts/*', 'public, max-age=2592000'],
+].map(([path, value]) => `${path}\n  Cache-Control: ${value}`);
+writeFileSync(`${dir}/_headers`, `/*\n${headerLines.join('\n')}\n${cacheRules.join('\n')}\n`);
 
 const htmlFiles = readdirSync(dir, { recursive: true })
   .filter((f) => f.endsWith('.html'))

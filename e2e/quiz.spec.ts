@@ -109,6 +109,67 @@ test.describe('подбор', () => {
     release();
   });
 
+  test('чип → готовая страница /podbor/rost: вопрос 2 в HTML, виден без скрипта, canonical — /podbor (N62)', async ({
+    page,
+  }) => {
+    await page.route(/\.js$/, (route) => route.abort());
+    await page.goto('/podbor/rost?ot=glavnaya');
+    await expect(page.locator('h1')).toHaveText('Для кого подбираем?');
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator('.count')).toHaveText('2 из 5');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/podbor$/);
+  });
+
+  test('готовая страница: ответ, нажатый до запуска скрипта, не теряется (повтор событий, N62)', async ({
+    page,
+  }) => {
+    const release = await holdAssets(page, /\.js$/);
+    await page.goto('/podbor/rost?ot=glavnaya', { waitUntil: 'commit' });
+    await page.locator('button', { hasText: 'Для мужчины' }).click();
+    release();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Где это заметнее всего?');
+    await page.getByRole('button', { name: 'Назад' }).click();
+    await page.getByRole('button', { name: 'Назад' }).click();
+    // «Назад» с готовой страницы — к вопросу 1, адрес — /podbor
+    await expect(page.getByRole('button', { name: 'Волос стало меньше' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(page).toHaveURL(/\/podbor$/);
+  });
+
+  test('до запуска скрипта ссылки работают: повтор событий не глотает переходы (N62)', async ({
+    page,
+  }) => {
+    const release = await holdAssets(page, /\.js$/);
+    await page.goto('/podbor/rost', { waitUntil: 'commit' });
+    await page.locator('footer a[href="/dostavka-oplata"]').click();
+    await expect(page).toHaveURL(/\/dostavka-oplata$/);
+    release();
+  });
+
+  test('?cel= в старой ссылке: подвал не прыгает, когда скрипт показывает вопрос 2 (CLS, N62)', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { shift: number };
+      w.shift = 0;
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries() as unknown as { value: number }[]) w.shift += e.value;
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+    const release = await holdAssets(page, /\.js$/);
+    await page.goto('/podbor?cel=rost', { waitUntil: 'commit' });
+    await page.locator('h1').waitFor({ state: 'attached' });
+    await page.waitForTimeout(500); // спрятанный вопрос 1 и подвал уже на экране
+    release();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Для кого подбираем?');
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => (window as unknown as { shift: number }).shift)).toBeLessThan(
+      0.01,
+    );
+  });
+
   test('пока нет товаров «можно при беременности», вопроса о беременности нет (N58)', async ({
     page,
   }) => {

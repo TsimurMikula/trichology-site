@@ -3,6 +3,7 @@ import {
   answerQuestion,
   answerSummary,
   encodeAnswers,
+  entryAnswers,
   previousStep,
   quizForCatalog,
   recommend,
@@ -578,6 +579,15 @@ describe('ссылки: ?cel= и ?o=', () => {
       const { answers, step } = startQuiz(quiz, { cel, o: null }, features);
       expect(answers).toEqual({});
       expect(show(step)).toBe('cel 1/5');
+    }
+  });
+
+  it('готовые страницы подбора — по одной на видимый ответ вопроса 1, каждая начинается со 2-го вопроса (N62)', () => {
+    expect(entryAnswers(quiz, on)).toEqual(['vypadenie', 'rost', 'boroda', 'neznayu']);
+    // Выключенная функция — страницы нет: чипа нет, старая ссылка ведёт на подбор с начала
+    expect(entryAnswers(quiz, { boroda: false })).toEqual(['vypadenie', 'rost', 'neznayu']);
+    for (const cel of entryAnswers(quiz, on)) {
+      expect(startQuiz(quiz, { cel, o: null }, on).answers).toEqual({ cel });
     }
   });
 

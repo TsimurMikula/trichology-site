@@ -220,6 +220,23 @@ a.button {
   text-decoration: underline;
 }
 
+/*
+ * «Не уверены, что подходит? Подбор за 1 минуту →» (карточка, витрины, каталог; N62): подсказка серым,
+ * подбор — ссылка-действие со стрелкой; не влезает в строку — переносится целиком.
+ */
+.unsure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-2);
+  color: var(--muted);
+}
+
+.unsure .action::after {
+  content: '→' / '';
+  margin-left: var(--space-1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

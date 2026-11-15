@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { DOCUMENT, Location } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { breadcrumbJsonLd } from '../../../../domain/jsonld';
 import { formatPrice, packView, pickPack } from '../../../../domain/pricing';
 import type { BlockOf } from '../../../../domain/schema';
@@ -64,9 +64,16 @@ export class QuizPage {
   /** Вопрос о беременности — только когда есть товар с пометкой «можно» (N58). */
   protected readonly quiz = quizForCatalog(quizData, this.catalog.products);
 
-  /** В HTML — первый вопрос (пререндер); ?cel= и ?o= читаем после показа. */
+  /**
+   * В HTML — первый вопрос (`/podbor`) или второй (`/podbor/rost` — первый ответ в адресе, готовая страница, N62):
+   * сервер и браузер начинают с одного шага. ?cel= и ?o= читаем после показа.
+   */
   private readonly state = signal<QuizState>(
-    startQuiz(this.quiz, { cel: null, o: null }, features),
+    startQuiz(
+      this.quiz,
+      { cel: inject(ActivatedRoute).snapshot.paramMap.get('cel'), o: null },
+      features,
+    ),
   );
   protected readonly phase = signal<Phase>('question');
   private started = false;
@@ -160,9 +167,15 @@ export class QuizPage {
     });
     afterNextRender(() => {
       const params = new URLSearchParams(window.location.search);
-      const state = startQuiz(this.quiz, { cel: params.get('cel'), o: params.get('o') }, features);
-      this.state.set(state);
-      if (state.step.kind === 'done') this.showResult(false);
+      if (params.has('cel') || params.has('o')) {
+        const state = startQuiz(
+          this.quiz,
+          { cel: params.get('cel'), o: params.get('o') },
+          features,
+        );
+        this.state.set(state);
+        if (state.step.kind === 'done') this.showResult(false);
+      }
       // Нужный шаг уже на экране — показываем подбор (скрипт в index.html прятал вопрос 1)
       afterNextRender(
         () => {

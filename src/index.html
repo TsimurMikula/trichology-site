@@ -6,9 +6,11 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="data:," />
-    <!-- Подбор с ?cel= / ?o=: готовая страница показывает вопрос 1 — прячем его, пока скрипт не покажет нужный шаг (п. 7а.2).
+    <!-- Подбор с ?cel= / ?o= (старые и рекламные ссылки, «Сохранить в Telegram»): готовая страница показывает вопрос 1 —
+         прячем его, пока скрипт не покажет нужный шаг (п. 7а.2). Чипы ведут на готовые страницы /podbor/<ответ> — им не нужно (N62).
          Правило — здесь, а не в styles.css: полный файл стилей приходит после показа, а из критического CSS
-         Beasties вырезает правила, которых нет в готовой странице (п. 7б.1). Хеш — в worker/src/headers.ts -->
+         Beasties вырезает правила, которых нет в готовой странице (п. 7б.1). Страховка — 8 с: на Slow 4G скрипт
+         запускается за 3,2–3,8 с, при 4 с вопрос 1 мелькал бы на медленном телефоне. Хеш — в worker/src/headers.ts -->
     <script>
       if (location.pathname == '/podbor' && /[?&](cel|o)=/.test(location.search)) {
         var wait = document.createElement('style');
@@ -17,7 +19,7 @@
         document.documentElement.classList.add('quiz-wait');
         setTimeout(function () {
           document.documentElement.classList.remove('quiz-wait');
-        }, 4000);
+        }, 8000);
       }
     </script>
     <link

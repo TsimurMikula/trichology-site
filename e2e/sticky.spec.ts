@@ -30,8 +30,9 @@ const coveredPoints = (page: Page, panel: string) =>
         for (const share of [0.05, 0.25, 0.5, 0.75, 0.95]) {
           const hit = document.elementFromPoint(r.left + r.width * share, mid);
           if (hit && !el.contains(hit)) {
-            const name = `${hit.tagName.toLowerCase()}${hit.className ? '.' + String(hit.className).replace(/ /g, '.') : ''}`;
-            bad.push(`прокрутка ${Math.round(y)}: ${name}`);
+            const cls = hit.getAttribute('class');
+            const name = `${hit.tagName.toLowerCase()}${cls ? '.' + cls.replace(/ /g, '.') : ''}`;
+            bad.push(`прокрутка ${String(Math.round(y))}: ${name}`);
           }
         }
       }

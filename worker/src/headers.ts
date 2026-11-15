@@ -2,12 +2,17 @@
 // scripts/finish-dist.mjs пишет их в dist/browser/_headers для статики.
 // Только стираемый TypeScript: файл читает и Node (scripts/), и Worker.
 
-// sha256 встроенных скриптов: Angular (подмена media у критического CSS) и наш в index.html. Меняется
-// вместе с Angular — finish-dist.mjs роняет сборку, если хеша нет в списке.
+// sha256 встроенных скриптов: Angular (подмена media у критического CSS, повтор событий) и наш в index.html.
+// Меняется вместе с Angular — finish-dist.mjs роняет сборку, если хеша нет в списке.
 export const INLINE_SCRIPT_HASHES: readonly string[] = [
   "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
-  // src/index.html: прячет вопрос 1 подбора при ?cel= / ?o=, пока не загрузился скрипт (п. 7а.2, 7б.1)
-  "'sha256-l3zd2e1n34fktSpEEPOExjBwd+yWL7yn86ryFg3ZYXQ='",
+  // src/index.html: прячет вопрос 1 подбора при ?cel= / ?o=, пока не загрузился скрипт (п. 7а.2, 7б.1, N62)
+  "'sha256-+PP5r1FmHj9S3dm4WSgQ5JtltWFp3j+XacEgGd/H9HA='",
+  // Повтор событий Angular (withEventReplay, N62): перехватчик нажатий до запуска скрипта и его запуск —
+  // со списком событий страницы (новое событие в шаблоне, напр. input, даст новый хеш — сборка подскажет)
+  "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+  "'sha256-8sGKvDKC8crv9OBcqEMvqrNDWlm1/80h7NJpJzqOnLI='", // ["click"]
+  "'sha256-eQxHdQTdVILkU0WaUq2agawcCeDRA33R2ar3RRl7nqw='", // ["click","change"]
 ];
 
 const SCRIPT_SRC = [

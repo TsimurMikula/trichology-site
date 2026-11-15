@@ -81,6 +81,7 @@ site/
 | `/tovary` | Все товары и цены; фильтры — обычные ссылки на подборки | 05 |
 | `/protiv-vypadeniya`, `/protiv-vypadeniya/syvorotki`, `/…/losony`, `/…/ampuly`, `/…/shampuni`, `/dlya-rosta`, `/uhod`, `/nabory`, новые | Подборки из `collections.json` | 05 |
 | `/podbor` | Подбор; `?cel=` — первый ответ выбран; `?o=` — ответы в адресе → рекомендация | 06 |
+| `/podbor/<ответ>` | Готовая страница под первый ответ (чипы, N62): вопрос 2 сразу в HTML, `canonical` — `/podbor`, не в sitemap; по одной на видимый вариант вопроса 1 (`entryAnswers`) | 15 |
 | `/dostavka-oplata`, `/vozvrat`, `/politika`, `/kontakty`, новые | Служебные и прочие страницы из блоков, `pages.json`; числа подставляются из настроек; контакты — блок `contacts` (телефон РБ и реквизиты ИП нужны для региона в Яндексе) | 08, 15 |
 | `/_bloki` | Все виды блоков на одной странице — проверка вида; `noindex`, `Disallow: /_` в robots.txt, не в sitemap и меню | 15 |
 | `/otzyv` | Форма отзыва | 11 (после запуска) |
