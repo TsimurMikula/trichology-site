@@ -96,6 +96,10 @@ const checkProduct = (p: Product, i: number, products: Product[], site: Site): s
   if (!site.sections.some((s) => s.id === p.section)) {
     errors.push(`${at}: раздел «${p.section}» не описан в site.json`);
   }
+  for (const togetherId of p.together ?? []) {
+    if (togetherId === p.id) errors.push(`${at}: together — товар не может идти вместе с собой`);
+    else if (!ids.has(togetherId)) errors.push(`${at}: together — нет товара «${togetherId}»`);
+  }
   for (const similarId of p.similar) {
     if (similarId === p.id) errors.push(`${at}: товар не может быть похож на себя (${similarId})`);
     else if (!ids.has(similarId)) errors.push(`${at}: similar — нет товара «${similarId}»`);

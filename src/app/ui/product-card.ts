@@ -1,7 +1,8 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { courseMonths, formatPrice, forUnits, packView, pickPack } from '../../../domain/pricing';
 import type { Product } from '../../../domain/schema';
+import { Content } from '../core/content';
 import { Photo } from './photo';
 
 /** Товар карточкой (главная, каталог, подборки, совет подбора): фото, название, для чего, цена штуки и курса, «Подробнее»; фото, название и кнопка ведут на карточку. */
@@ -19,6 +20,9 @@ import { Photo } from './photo';
         <a [routerLink]="link()">{{ product().name }}</a>
       </h3>
       <p class="for">{{ product().purpose }}</p>
+      @if (product().pregnancySafe) {
+        <p class="safe">{{ safeLabel }}</p>
+      }
       @if (product().inStock) {
         <p class="price">
           {{ price() }} <small>{{ note() }}</small>
@@ -37,6 +41,8 @@ import { Photo } from './photo';
 export class ProductCard {
   readonly product = input.required<Product>();
 
+  /** «Можно при беременности и ГВ — по инструкции» (site.json, N58). */
+  protected readonly safeLabel = inject(Content).site.pregnancySafeLabel;
   protected readonly sizes = '(min-width: 900px) 352px, (min-width: 640px) 50vw, 7rem';
   protected readonly link = computed(() => ['/tovar', this.product().slug]);
   protected readonly price = computed(() =>

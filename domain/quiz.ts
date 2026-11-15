@@ -9,7 +9,7 @@ export type QuizFeatures = Readonly<Record<string, boolean>>;
 /** Что подбору нужно знать о товаре. */
 export type QuizProduct = Pick<
   Product,
-  'id' | 'visible' | 'inStock' | 'excludeIf' | 'packs' | 'pregnancySafe'
+  'id' | 'visible' | 'inStock' | 'excludeIf' | 'packs' | 'pregnancySafe' | 'together'
 >;
 
 export type Recommendation =
@@ -70,6 +70,18 @@ const usable = (quiz: Quiz, p: QuizProduct | undefined, a: Answers): p is QuizPr
 const defaultPack = (p: QuizProduct): number =>
   (p.packs.find((k) => k.default === true) ?? p.packs[0])?.units ?? 1;
 
+/**
+ * Подбор под каталог: вопрос о беременности (ключи `pregnancyIf`) задаём, только если есть видимый товар
+ * в наличии с пометкой `pregnancySafe` — иначе ответ «да» ведёт в совет без товаров (N58).
+ */
+export const quizForCatalog = (quiz: Quiz, products: readonly QuizProduct[]): Quiz => {
+  const keys = Object.keys(quiz.pregnancyIf ?? {});
+  const safe = products.some((p) => p.visible && p.inStock && p.pregnancySafe === true);
+  return keys.length === 0 || safe
+    ? quiz
+    : { ...quiz, questions: quiz.questions.filter((q) => !keys.includes(q.id)) };
+};
+
 export type QuizStep =
   | {
       kind: 'question';
@@ -89,11 +101,12 @@ export interface QuizState {
 const visible = (quiz: Quiz, a: Answers): QuizQuestion[] =>
   quiz.questions.filter((q) => shown(q, a));
 
-/** Вопрос уже не покажут ни при каких следующих ответах. */
+/** Вопрос уже не покажут ни при каких следующих ответах; вопроса нет в подборе (quizForCatalog) — тоже. */
 const neverShown = (quiz: Quiz, qid: string, a: Answers): boolean => {
   const q = quiz.questions.find((x) => x.id === qid);
+  if (!q) return true;
   return (
-    q?.showIf !== undefined &&
+    q.showIf !== undefined &&
     Object.entries(q.showIf).some(([k, opts]) =>
       a[k] !== undefined ? !opts.includes(a[k]) : neverShown(quiz, k, a),
     )
@@ -282,14 +295,18 @@ export const recommend = (
           : defaultPack(product),
       reasons: result.reasons,
       note: result.note ?? null,
-      addons: quiz.addons
-        .filter(
-          (ad) =>
-            ad.productId !== product.id &&
-            matches(ad.when, a) &&
-            usable(quiz, byId(ad.productId), a),
-        )
-        .map(({ productId, checked }) => ({ productId, checked })),
+      // Сначала добавки по ответам (как в данных, обычно отмечены), потом «Применяют вместе» товара — сняты (N58)
+      addons: [
+        ...quiz.addons
+          .filter((ad) => matches(ad.when, a))
+          .map(({ productId, checked }) => ({ productId, checked })),
+        ...(product.together ?? []).map((productId) => ({ productId, checked: false })),
+      ].filter(
+        (ad, i, all) =>
+          ad.productId !== product.id &&
+          all.findIndex((x) => x.productId === ad.productId) === i &&
+          usable(quiz, byId(ad.productId), a),
+      ),
     };
   }
   return { kind: 'advice', rule: null, ...quiz.fallback, productIds: [] };

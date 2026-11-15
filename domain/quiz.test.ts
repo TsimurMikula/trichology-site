@@ -4,6 +4,7 @@ import {
   answerSummary,
   encodeAnswers,
   previousStep,
+  quizForCatalog,
   recommend,
   startQuiz,
   type Answers,
@@ -321,6 +322,103 @@ describe('совет с товарами (N51): честный текст + чт
     };
     const rec = recommend(wrongRule, { ...pregnant, kozha: 'zhirnaya' }, safeOnlyLotion, on);
     expect(rec).toMatchObject({ kind: 'product', addons: [] });
+  });
+});
+
+describe('recommend: «Применяют вместе» (N58)', () => {
+  const oily = { ...man, gde: 'vsya', kozha: 'zhirnaya' };
+  const normal = { ...man, gde: 'vsya' };
+  const withTogether = (...extra: [string, Partial<QuizProduct>][]) =>
+    products(['lotion', { together: ['serum', 'shampoo', 'lotion'] }], ...extra);
+
+  it('товары together у предложенного — галочкой, по умолчанию сняты; сам товар не повторяется', () => {
+    expect(recommend(quiz, normal, withTogether(), on)).toMatchObject({
+      productId: 'lotion',
+      addons: [
+        { productId: 'serum', checked: false },
+        { productId: 'shampoo', checked: false },
+      ],
+    });
+  });
+
+  it('добавка по ответам идёт первой и остаётся отмеченной — без дубля из together', () => {
+    expect(recommend(quiz, oily, withTogether(), on)).toMatchObject({
+      addons: [
+        { productId: 'shampoo', checked: true },
+        { productId: 'serum', checked: false },
+      ],
+    });
+  });
+
+  it('скрытый, закончившийся или запрещённый ответами товар together не предлагаем', () => {
+    const rec = recommend(
+      quiz,
+      normal,
+      withTogether(['serum', { inStock: false }], ['shampoo', { visible: false }]),
+      on,
+    );
+    expect(rec).toMatchObject({ addons: [] });
+  });
+
+  it('при беременности together — только с пометкой', () => {
+    const pregnantRule: Quiz = {
+      ...quiz,
+      rules: [
+        {
+          id: 'zhen',
+          when: { pol: ['zhen'] },
+          result: { kind: 'product', productIds: ['lotion'], reasons: ['Уход'] },
+        },
+        ...quiz.rules,
+      ],
+    };
+    const pregnant = { cel: 'vypadenie', pol: 'zhen', beremennost: 'da', gde: 'vsya' };
+    const rec = recommend(
+      pregnantRule,
+      pregnant,
+      withTogether(
+        ['lotion', { together: ['serum', 'shampoo'], pregnancySafe: true }],
+        ['shampoo', { pregnancySafe: true }],
+      ),
+      on,
+    );
+    expect(rec).toMatchObject({ productId: 'lotion', addons: [{ productId: 'shampoo' }] });
+  });
+});
+
+describe('quizForCatalog: вопрос о беременности — только когда есть что показать (N58)', () => {
+  const ids = (q: Quiz) => q.questions.map((x) => x.id);
+
+  it('ни у одного доступного товара нет пометки — вопроса нет', () => {
+    expect(ids(quizForCatalog(quiz, products()))).not.toContain('beremennost');
+    // пометка у скрытого или закончившегося товара не в счёт
+    expect(
+      ids(quizForCatalog(quiz, products(['serum', { pregnancySafe: true, visible: false }]))),
+    ).not.toContain('beremennost');
+    expect(
+      ids(quizForCatalog(quiz, products(['serum', { pregnancySafe: true, inStock: false }]))),
+    ).not.toContain('beremennost');
+  });
+
+  it('есть доступный товар с пометкой — подбор как в данных', () => {
+    const catalog = products(['serum', { pregnancySafe: true }]);
+    expect(quizForCatalog(quiz, catalog)).toBe(quiz);
+  });
+
+  it('правило по убранному вопросу не мешает раннему итогу: проплешины — совет сразу', () => {
+    const q = quizForCatalog(quiz, products());
+    const answers = { cel: 'vypadenie', pol: 'zhen', gde: 'pleshi' };
+    const o = encodeAnswers(q, answers, on);
+    expect(startQuiz(q, { cel: null, o }, on)).toMatchObject({ answers, step: { kind: 'done' } });
+  });
+
+  it('без вопроса о беременности женщина идёт дальше, миноксидил ей всё равно не предлагаем', () => {
+    const q = quizForCatalog(quiz, products());
+    const afterCel = answerQuestion(q, {}, 'cel', 'vypadenie', on);
+    const state = answerQuestion(q, afterCel.answers, 'pol', 'zhen', on);
+    expect(state.step).toMatchObject({ kind: 'question', question: { id: 'gde' } });
+    const rec = recommend(q, { cel: 'rost', pol: 'zhen', gde: 'makushka' }, products(), on);
+    expect(rec.kind === 'product' ? rec.productId : rec.productIds).not.toContain('minox');
   });
 });
 

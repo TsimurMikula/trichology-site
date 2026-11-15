@@ -15,6 +15,7 @@ const valid = (): ContentInput => ({
     about: 'Средства для волос.',
     sections: [{ id: 'vypadenie', title: 'Против выпадения', path: '/protiv-vypadeniya' }],
     payLine: 'Оплата на почте при получении. Доставка {delivery.price} BYN.',
+    pregnancySafeLabel: 'Можно при беременности и ГВ — по инструкции',
     catalog: {
       h1: 'Все товары и цены',
       intro: 'Цены в BYN.',
@@ -243,6 +244,19 @@ describe('validateContent', () => {
         c.products[0]!.similar = ['net-takogo'];
       }),
     ).toContain('net-takogo');
+  });
+
+  it('together: нет такого товара или сам с собой — ошибка (N58)', () => {
+    expect(
+      errorsOf((c) => {
+        c.products[0]!.together = ['net-takogo'];
+      }),
+    ).toContain('together — нет товара «net-takogo»');
+    expect(
+      errorsOf((c) => {
+        c.products[0]!.together = [c.products[0]!.id];
+      }),
+    ).toContain('together — товар не может идти вместе с собой');
   });
 
   it('товар не может быть похож на себя', () => {

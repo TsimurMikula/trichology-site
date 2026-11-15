@@ -18,12 +18,14 @@ import {
   orderHref,
   packView,
   pickPack,
+  toFreeDelivery,
 } from '../../../../domain/pricing';
 import {
   answerQuestion,
   answerSummary,
   encodeAnswers,
   previousStep,
+  quizForCatalog,
   recommend,
   startQuiz,
   type QuizState,
@@ -34,9 +36,10 @@ import { Content } from '../../core/content';
 import { deliveryWhen } from '../../core/delivery-when';
 import { Attribution } from '../../core/attribution';
 import { Draft } from '../../core/draft';
-import { features, quiz } from '../../core/quiz-data';
+import { features, quiz as quizData } from '../../core/quiz-data';
 import { Seo } from '../../core/seo';
 import { PackSwitch, packOptions } from '../../ui/pack-switch';
+import { Photo } from '../../ui/photo';
 import { PriceLine } from '../../ui/price-line';
 import { ProductCard } from '../../ui/product-card';
 import { StickyBar } from '../../ui/sticky-bar';
@@ -50,7 +53,7 @@ type Phase = 'question' | 'profile' | 'result';
 /** Подбор /podbor: вопрос на экран → «Ваши ответы» → рекомендация (товар или совет с товарами). Логика — domain/quiz. */
 @Component({
   selector: 'app-quiz',
-  imports: [RouterLink, PackSwitch, PriceLine, ProductCard, StickyBar],
+  imports: [RouterLink, PackSwitch, Photo, PriceLine, ProductCard, StickyBar],
   templateUrl: './quiz.html',
 })
 export class QuizPage {
@@ -67,11 +70,14 @@ export class QuizPage {
   protected readonly site = this.content.site;
   protected readonly payLine = this.content.payLine;
   protected readonly features = features;
-  protected readonly quiz = quiz;
+  /** Вопрос о беременности — только когда есть товар с пометкой «можно» (N58). */
+  protected readonly quiz = quizForCatalog(quizData, this.catalog.products);
   protected readonly telegramUrl = this.content.telegramUrl;
 
   /** В HTML — первый вопрос (пререндер); ?cel= и ?o= читаем после показа. */
-  private readonly state = signal<QuizState>(startQuiz(quiz, { cel: null, o: null }, features));
+  private readonly state = signal<QuizState>(
+    startQuiz(this.quiz, { cel: null, o: null }, features),
+  );
   protected readonly phase = signal<Phase>('question');
   private started = false;
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -81,11 +87,11 @@ export class QuizPage {
     const { step } = this.state();
     return step.kind === 'question' ? step : null;
   });
-  protected readonly summary = computed(() => answerSummary(quiz, this.answers(), features));
+  protected readonly summary = computed(() => answerSummary(this.quiz, this.answers(), features));
 
   protected readonly recommendation = computed(() =>
     this.phase() === 'result'
-      ? recommend(quiz, this.answers(), this.catalog.products, features)
+      ? recommend(this.quiz, this.answers(), this.catalog.products, features)
       : null,
   );
 
@@ -139,15 +145,21 @@ export class QuizPage {
     return perDay === null ? null : formatPerDay(perDay);
   });
   protected readonly gift = computed(() => this.offer()?.product.packs[this.selected()]?.gift);
-  protected readonly total = computed(() => {
-    const goods =
+  /** Товар и отмеченные «Применяют вместе». */
+  private readonly goods = computed(
+    () =>
       (this.view()?.price ?? 0) +
       (this.offer()?.addons ?? []).reduce(
         (sum, a, i) => sum + (this.addonOn()[i] ? a.price : 0),
         0,
-      );
-    return formatPrice(goods + deliveryTotal(goods, this.content.delivery));
-  });
+      ),
+  );
+  protected readonly total = computed(() =>
+    formatPrice(this.goods() + deliveryTotal(this.goods(), this.content.delivery)),
+  );
+  /** Сколько не хватает до бесплатной доставки (порог из delivery.json); 0 — уже бесплатно. */
+  protected readonly toFree = computed(() => toFreeDelivery(this.goods(), this.content.delivery));
+  protected readonly formatPrice = formatPrice;
   protected readonly orderHref = computed(() => {
     const offer = this.offer();
     const view = this.view();
@@ -155,7 +167,7 @@ export class QuizPage {
   });
 
   protected readonly shareUrl = computed(() => {
-    const url = `${this.site.domain}${PATH}?o=${encodeAnswers(quiz, this.answers(), features)}`;
+    const url = `${this.site.domain}${PATH}?o=${encodeAnswers(this.quiz, this.answers(), features)}`;
     return `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent('Мой подбор средства для волос')}`;
   });
 
@@ -164,8 +176,8 @@ export class QuizPage {
 
   constructor() {
     inject(Seo).set({
-      title: quiz.seo.title,
-      description: quiz.seo.description,
+      title: this.quiz.seo.title,
+      description: this.quiz.seo.description,
       path: PATH,
       jsonLd: [
         breadcrumbJsonLd(this.site, [
@@ -179,7 +191,7 @@ export class QuizPage {
     });
     afterNextRender(() => {
       const params = new URLSearchParams(window.location.search);
-      const state = startQuiz(quiz, { cel: params.get('cel'), o: params.get('o') }, features);
+      const state = startQuiz(this.quiz, { cel: params.get('cel'), o: params.get('o') }, features);
       this.state.set(state);
       if (state.step.kind === 'done') this.showResult(false);
       // Нужный шаг уже на экране — показываем подбор (скрипт в index.html прятал вопрос 1)
@@ -199,14 +211,14 @@ export class QuizPage {
       this.started = true;
       this.analytics.track('quiz_start');
     }
-    const next = answerQuestion(quiz, this.answers(), q.question.id, optionId, features);
+    const next = answerQuestion(this.quiz, this.answers(), q.question.id, optionId, features);
     this.state.set(next);
     if (next.step.kind === 'done') this.showProfile();
   }
 
   protected back(): void {
     const q = this.question();
-    const step = previousStep(quiz, this.answers(), q ? q.question.id : null, features);
+    const step = previousStep(this.quiz, this.answers(), q ? q.question.id : null, features);
     if (!step) return;
     clearTimeout(this.timer);
     this.state.update((s) => ({ ...s, step }));
@@ -216,7 +228,7 @@ export class QuizPage {
 
   protected restart(): void {
     clearTimeout(this.timer);
-    this.state.set(startQuiz(quiz, { cel: null, o: null }, features));
+    this.state.set(startQuiz(this.quiz, { cel: null, o: null }, features));
     this.phase.set('question');
     this.location.replaceState(PATH);
   }
@@ -234,7 +246,7 @@ export class QuizPage {
    */
   private showResult(answered: boolean): void {
     this.phase.set('result');
-    this.location.replaceState(PATH, `o=${encodeAnswers(quiz, this.answers(), features)}`);
+    this.location.replaceState(PATH, `o=${encodeAnswers(this.quiz, this.answers(), features)}`);
     // Совет с товарами — тоже «пройден» (N51): товар — первый из «Что можно сейчас»
     const productId = this.offer()?.product.id ?? this.adviceProducts()[0]?.id;
     if (answered && productId !== undefined) this.analytics.track('quiz_complete', { productId });

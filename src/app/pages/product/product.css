@@ -199,3 +199,58 @@ app-product .contact {
     padding-bottom: var(--space-8);
   }
 }
+
+/*
+ * Телефон: на экране одна «Заказать» (п. 7а.5). Липкая панель уезжает вниз, пока основная кнопка в окне,
+ * и возвращается, когда та ушла за край — анимация от прокрутки, без JS. Без поддержки (Firefox) — панель видна всегда.
+ */
+@supports (animation-timeline: view()) {
+  app-product {
+    timeline-scope: --order;
+  }
+
+  app-product .button.order {
+    view-timeline: --order;
+  }
+
+  /* Кнопка входит в окно — панель уезжает (translate); выходит за верх — возвращается (transform) */
+  app-product app-sticky-bar {
+    animation:
+      bar-out linear both,
+      bar-back linear both;
+    animation-range: entry, exit;
+    animation-timeline: --order, --order;
+  }
+}
+
+@keyframes bar-out {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: 0 100%;
+  }
+}
+
+@keyframes bar-back {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+/* Метка «Можно при беременности и ГВ» (N58) */
+app-product .safe {
+  justify-self: start;
+  width: fit-content;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--tint);
+  color: var(--ink);
+  font-size: var(--fs-small);
+}

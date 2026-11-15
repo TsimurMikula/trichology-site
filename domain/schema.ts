@@ -54,6 +54,8 @@ const productSchema = v.strictObject({
   excludeIf: v.record(v.string(), v.array(v.string())),
   /** «Можно при беременности и кормлении» — только по инструкции с упаковки; нет — нельзя (подбор не предложит). */
   pregnancySafe: v.optional(v.boolean()),
+  /** «Применяют вместе»: в итоге подбора — галочкой под предложенным товаром, по умолчанию снята (N58). */
+  together: v.optional(v.array(id)),
   /** Разделы карточки: «Кому подходит», «Как применять», «Состав»… Срок результата — не здесь, а общий график card.json → course. */
   sections: v.array(v.strictObject({ id: key, title: text, text })),
   /** Под графиком курса — особенность этого средства («в первые недели волосы могут выпадать сильнее»). */
@@ -81,6 +83,8 @@ export const siteSchema = v.strictObject({
   about: text,
   sections: v.array(v.strictObject({ id, title: text, path: slashPath })),
   payLine: text,
+  /** Метка у товаров с pregnancySafe — в сетке и на карточке (N58); здесь, а не в card.json: сетка есть и в подборе. */
+  pregnancySafeLabel: text,
   /** Страница /tovary: все товары и цены. */
   catalog: v.strictObject({
     h1: text,

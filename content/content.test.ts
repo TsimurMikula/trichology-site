@@ -4,6 +4,7 @@ import { validateContent, type ContentInput } from '../domain/content.ts';
 import {
   answerQuestion,
   encodeAnswers,
+  quizForCatalog,
   recommend,
   startQuiz,
   type Answers,
@@ -50,7 +51,7 @@ const allAnswerSets = (quiz: Quiz, features: QuizFeatures): Answers[] => {
 };
 
 describe('подбор: перебор всех сочетаний ответов на настоящих данных', () => {
-  const quiz = read('quiz') as Quiz;
+  const raw = read('quiz') as Quiz;
   const real = read('products') as Product[];
   const allOn = real.map((p) => ({ ...p, visible: true, inStock: true }));
   const features = read('features') as QuizFeatures;
@@ -65,6 +66,8 @@ describe('подбор: перебор всех сочетаний ответо�
     ],
   ] as const) {
     it(name, () => {
+      // Как на сайте: вопрос о беременности — только если есть товар с пометкой (N58)
+      const quiz = quizForCatalog(raw, products);
       const sets = allAnswerSets(quiz, flags);
       expect(sets.length).toBeGreaterThan(20);
       for (const answers of sets) {

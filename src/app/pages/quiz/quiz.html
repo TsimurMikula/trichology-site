@@ -47,7 +47,22 @@
   </div>
   @if (offer(); as o) {
   <h1 class="question">По вашим ответам подходит: {{ o.product.name }}</h1>
-  <p class="said">Вы ответили: {{ summary() }}.</p>
+  <div class="offer">
+    @if (o.product.images[0]; as photo) {
+    <a
+      class="offer-photo"
+      [routerLink]="['/tovar', o.product.slug]"
+      tabindex="-1"
+      aria-hidden="true"
+    >
+      <app-photo [src]="photo.src" [alt]="photo.alt" sizes="(min-width: 640px) 240px, 40vw" />
+    </a>
+    }
+    <div>
+      <p class="for">{{ o.product.purpose }}</p>
+      <p class="said">Вы ответили: {{ summary() }}.</p>
+    </div>
+  </div>
   @if (o.rec.note) {
   <p class="note">{{ o.rec.note }}</p>
   }
@@ -59,13 +74,25 @@
   </div>
   <p class="stock">В наличии, доставим {{ deliveryWhen() }}</p>
 
+  @if (o.addons.length > 0) {
+  <h2 class="block-title">Применяют вместе</h2>
   @for (addon of o.addons; track addon.product.id; let i = $index) {
   <label class="addon">
     <input type="checkbox" [checked]="addonOn()[i]" (change)="toggleAddon(i)" />
-    <span>{{ addon.product.name }}</span>
-    <b>+{{ addon.priceText }}</b>
+    @if (addon.product.images[0]; as photo) {
+    <app-photo class="addon-photo" [src]="photo.src" alt="" sizes="5rem" />
+    }
+    <span class="addon-text">
+      <b>{{ addon.product.name }}</b>
+      <small>{{ addon.product.purpose }}</small>
+    </span>
+    <b class="addon-price">+{{ addon.priceText }}</b>
   </label>
-  }
+  } }
+  <p class="to-free">
+    @if (toFree() > 0) { До бесплатной доставки {{ formatPrice(toFree()) }} } @else { Доставка
+    бесплатно }
+  </p>
 
   <h2 class="block-title">Почему это средство</h2>
   <ul class="reasons">

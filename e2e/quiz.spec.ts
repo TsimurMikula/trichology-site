@@ -44,7 +44,7 @@ test.describe('подбор', () => {
   test('совет с товарами (N51): проплешины — честный текст, что можно сейчас и оговорка', async ({
     page,
   }) => {
-    await open(page, '/podbor?o=cel-vypadenie_pol-zhen_beremennost-net_gde-pleshi');
+    await open(page, '/podbor?o=cel-vypadenie_pol-zhen_gde-pleshi');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Сначала — к трихологу или дерматологу',
     );
@@ -89,13 +89,38 @@ test.describe('подбор', () => {
     expect(await page.getByRole('heading', { name: 'Что вас беспокоит?' }).isVisible()).toBe(true);
   });
 
-  test('?o= — сразу итог; женщине при беременности — совет без товара', async ({ page }) => {
+  test('пока нет товаров «можно при беременности», вопроса о беременности нет (N58)', async ({
+    page,
+  }) => {
+    await open(page, '/podbor?cel=vypadenie');
+    await pick(page, 'Для женщины');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Где это заметнее всего?');
+    // Старая ссылка с ответом «беременность» — подбор с начала, а не пустой совет
     await open(page, '/podbor?o=cel-vypadenie_pol-zhen_beremennost-da');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Что вас беспокоит?');
+  });
+
+  test('итог: фото товара, «Применяют вместе» галочкой и порог бесплатной доставки (N58)', async ({
+    page,
+  }) => {
+    await open(page, '/podbor?o=cel-vypadenie_pol-muzh_gde-vsya_kak-gody_kozha-normalnaya');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'При беременности — только разрешённые средства',
+      'По вашим ответам подходит: Лосьон против выпадения, 100 мл',
     );
-    await expect(page.getByRole('link', { name: 'Посмотреть все товары и цены' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Заказать' })).toHaveCount(0);
+    await expect(page.locator('.offer app-photo img')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Применяют вместе' })).toBeVisible();
+    const serum = page.getByRole('checkbox', { name: /Сыворотка в ампулах/ });
+    await expect(serum).not.toBeChecked();
+    await expect(page.locator('.to-free')).toHaveText('До бесплатной доставки 30 BYN');
+    await expect(page.locator('app-sticky-bar b')).toHaveText('275 BYN');
+
+    await serum.check();
+    await expect(page.locator('.to-free')).toHaveText('Доставка бесплатно');
+    await expect(page.locator('app-sticky-bar b')).toHaveText('400 BYN');
+    await page.getByRole('link', { name: 'Заказать' }).click();
+    await expect(page).toHaveURL(/\/zakaz$/);
+    await expect(page.locator('.line')).toHaveCount(2);
+    await expect(page.locator('.lines')).toContainText('Сыворотка в ампулах');
   });
 
   test('битый ?o= — подбор с начала', async ({ page }) => {

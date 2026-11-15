@@ -28,6 +28,38 @@ test.describe('карточка товара', () => {
     await expect(page.getByRole('radio', { name: /3 флакона/ })).toBeChecked();
   });
 
+  test('телефон: на экране всегда одна «Заказать» — липкая панель, только когда основная кнопка ушла (п. 7а.5)', async ({
+    page,
+  }) => {
+    await page.goto(LOTION);
+    await page.waitForLoadState('networkidle');
+    /** Сколько «Заказать» видно в окне (с учётом сдвига анимацией). */
+    const onScreen = () =>
+      page.$$eval(
+        'a',
+        (links) =>
+          links.filter((a) => {
+            if (a.textContent.trim() !== 'Заказать') return false;
+            // Видна, если в окне хотя бы половина высоты: на стыке панель плавно уезжает, пока кнопка входит
+            const r = a.getBoundingClientRect();
+            const inside = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+            return r.height > 0 && inside >= r.height / 2;
+          }).length,
+      );
+    const order = page.locator('app-product .button.order');
+    for (const where of ['top', 'button', 'bottom'] as const) {
+      if (where === 'button')
+        await order.evaluate((el) => {
+          el.scrollIntoView({ block: 'center' });
+        });
+      if (where === 'bottom')
+        await page.evaluate(() => {
+          window.scrollTo(0, document.documentElement.scrollHeight);
+        });
+      await expect.poll(onScreen, { message: where }).toBe(1);
+    }
+  });
+
   test('подарок — со значком 🎁 (п. 7а.4)', async ({ page }) => {
     await page.goto('/tovar/minoksidil-kirkland-5');
     await expect(page.locator('app-product .gift')).toHaveText(/^🎁 Дермароллер в подарок$/);

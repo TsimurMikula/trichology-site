@@ -33,6 +33,7 @@
     "components": [],
     "similar": ["serum-x-10", "kirkland-5"],
     "excludeIf": {},
+    "together": ["serum-x-10", "shampoo-x-oily"],
     "sections": [
       {
         "id": "forWhom",
@@ -177,6 +178,7 @@
     "components": [],
     "similar": ["lotion-x-100"],
     "excludeIf": {},
+    "together": ["lotion-x-100", "shampoo-x-oily"],
     "sections": [
       {
         "id": "forWhom",

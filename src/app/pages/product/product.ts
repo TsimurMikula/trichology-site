@@ -71,6 +71,7 @@ export class Product {
   protected readonly viberUrl = this.content.viberUrl;
   /** Строки доверия у «Заказать» (card.json). */
   protected readonly trust = card.trust;
+  protected readonly safeLabel = this.site.pregnancySafeLabel;
   /** «Когда ждать результат» — общий график курса, как на главной. */
   protected readonly course: BlockOf<'timeline'> = {
     type: 'timeline',

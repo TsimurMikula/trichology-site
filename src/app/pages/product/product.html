@@ -24,6 +24,9 @@
       <p class="brand">{{ product().brand }}</p>
       <h1>{{ product().name }}</h1>
       <p class="for">{{ product().purpose }}</p>
+      @if (product().pregnancySafe) {
+      <p class="safe">{{ safeLabel }}</p>
+      }
 
       <app-pack-switch [options]="options()" [(selected)]="selected" />
       <div class="price-row">
