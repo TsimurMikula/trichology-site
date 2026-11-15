@@ -54,9 +54,11 @@ test('служебные страницы открываются, в подва�
 
 test('подвал ведёт на подборки и витрины («Средства по задаче»)', async ({ page }) => {
   await page.goto('/');
-  for (const href of ['/protiv-vypadeniya', '/dlya-rosta', '/uhod', '/minoksidil', '/boroda']) {
+  for (const href of ['/protiv-vypadeniya', '/dlya-rosta', '/minoksidil', '/boroda']) {
     await expect(page.locator(`footer a[href="${href}"]`)).toHaveCount(1);
   }
+  // Подборка без товаров в подвал не попадает — сборка не пропустит (N61)
+  await expect(page.locator('footer a[href="/uhod"]')).toHaveCount(0);
 });
 
 test('чипы на главной — первый вопрос подбора: ссылка с ответом и ot=glavnaya, подбор продолжает со 2-го вопроса', async ({

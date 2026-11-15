@@ -60,7 +60,6 @@ export class QuizPage {
   private readonly injector = inject(Injector);
 
   protected readonly site = this.content.site;
-  protected readonly payLine = this.content.payLine;
   protected readonly features = features;
   /** Вопрос о беременности — только когда есть товар с пометкой «можно» (N58). */
   protected readonly quiz = quizForCatalog(quizData, this.catalog.products);
@@ -131,6 +130,8 @@ export class QuizPage {
   protected readonly addonsTotal = computed(() =>
     (this.offer()?.addons ?? []).reduce((sum, a, i) => sum + (this.addonOn()[i] ? a.price : 0), 0),
   );
+  /** Строки доверия под «Заказать» — как на карточке (card.json). */
+  protected readonly trust = card.trust;
   /** «Когда ждать результат» — общий график курса, как на карточке и главной. */
   protected readonly course: BlockOf<'timeline'> = {
     type: 'timeline',

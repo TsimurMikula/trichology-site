@@ -6,6 +6,7 @@ const delivery: Delivery = {
   carrier: 'Белпочта',
   price: 5,
   freeFrom: 150,
+  nudgeWithin: 100,
   handlingDays: 1,
   daysMin: 2,
   daysMax: 4,

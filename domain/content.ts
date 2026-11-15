@@ -1,6 +1,7 @@
 // Проверка content/*.json: схемы + связи между файлами, которые схема не видит.
 // Возвращает список ошибок (пустой — данные верны). Ошибка в данных роняет сборку.
 import * as v from 'valibot';
+import { collectionView } from './collection';
 import { splitLink } from './links';
 import { toKopecks } from './pricing';
 import {
@@ -163,6 +164,8 @@ const blockProductIds = (block: Block): string[] => {
       return [block.productId];
     case 'products':
       return block.productIds;
+    case 'timeline':
+      return block.productId === undefined ? [] : [block.productId];
     default:
       return [];
   }
@@ -328,12 +331,20 @@ const checkPages = (content: ContentInput): string[] => {
   return errors;
 };
 
-/** Меню и подвал (site.json → nav): ссылки и якоря существуют, закрытых страниц нет, служебные — в подвале. */
+/**
+ * Меню и подвал (site.json → nav): ссылки и якоря существуют, закрытых страниц нет, служебные — в подвале,
+ * подборок без товаров нет (N61: тупик «Сейчас нет в продаже»; подвал — в стартовом коде, сам их не скрывает).
+ */
 const checkNav = (content: ContentInput): string[] => {
   const { header, footer } = content.site.nav;
   const links = linksOf(content);
   const closed = new Set(
     [...content.landings, ...content.pages].filter((p) => p.noindex === true).map((p) => p.path),
+  );
+  const empty = new Set(
+    content.collections
+      .filter((c) => collectionView(c, content.products, content.collections).empty)
+      .map((c) => c.path),
   );
   const errors: string[] = [];
   const check = (link: NavLink, at: string) => {
@@ -342,6 +353,10 @@ const checkNav = (content: ContentInput): string[] => {
     if (problem) errors.push(`${at}: ${problem}`);
     else if (closed.has(path)) {
       errors.push(`${at}: «${path}» закрыта от поиска — в меню и подвале её быть не должно`);
+    } else if (empty.has(path)) {
+      errors.push(
+        `${at}: в подборке «${path}» нет товаров — уберите ссылку или верните товар в продажу`,
+      );
     }
   };
   header.forEach((link, i) => {

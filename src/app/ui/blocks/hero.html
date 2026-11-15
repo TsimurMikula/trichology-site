@@ -1,12 +1,32 @@
-@if (product().images[0]; as photo) {
-<app-photo [src]="photo.src" [alt]="photo.alt" [priority]="true" />
-}
-<h1>{{ block().headline }}</h1>
-@if (block().text; as text) {
-<p class="hero-lead">{{ text }}</p>
-} @if (visible()) {
-<app-buy-box [product]="product()" [(selected)]="selected" (ordered)="order($event)" />
-} @else {
-<p class="out">Сейчас нет в продаже</p>
-<a class="button outline" [routerLink]="['/tovar', product().slug]">Похожие товары</a>
-}
+<!-- Верх витрины = верх карточки товара (N61): на компьютере фото слева, покупка справа -->
+<div class="hero-pp">
+  @if (product().images[0]; as photo) {
+  <app-photo
+    class="hero-photo"
+    [src]="photo.src"
+    [alt]="photo.alt"
+    [priority]="true"
+    sizes="(min-width: 900px) 560px, 100vw"
+  />
+  }
+  <div class="hero-buy">
+    <h1>{{ block().headline }}</h1>
+    @if (block().text; as text) {
+    <p class="hero-lead">{{ text }}</p>
+    } @if (visible()) {
+    <app-buy-box [product]="product()" [(selected)]="selected" (ordered)="order($event)" />
+    <ul class="checks">
+      @for (line of trust; track line.title) {
+      <li><b>{{ line.title }}</b> {{ line.text }}</li>
+      }
+    </ul>
+    <p class="unsure">
+      Не уверены, что подходит?
+      <a routerLink="/podbor" [queryParams]="quizParams()">Подбор за 1 минуту</a>
+    </p>
+    } @else {
+    <p class="out">Сейчас нет в продаже</p>
+    <a class="button outline" [routerLink]="['/tovar', product().slug]">Похожие товары</a>
+    }
+  </div>
+</div>

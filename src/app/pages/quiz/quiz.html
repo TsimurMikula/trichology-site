@@ -78,10 +78,7 @@
   <h2 class="block-title">{{ part.title }}</h2>
   <p class="about">{{ part.text }}</p>
   }
-  <app-timeline-block class="result-course" [block]="course" />
-  @if (o.product.courseNote; as note) {
-  <p class="note">{{ note }}</p>
-  }
+  <app-timeline-block class="result-course" [block]="course" [courseNote]="o.product.courseNote" />
 
   <h2 class="block-title buy-title">Сколько заказать</h2>
   <app-buy-box
@@ -107,8 +104,13 @@
     } }
   </app-buy-box>
 
+  <!-- Те же строки доверия, что на карточке (N61), вместо строки оплаты: она повторяла строку доставки -->
+  <ul class="checks">
+    @for (line of trust; track line.title) {
+    <li><b>{{ line.title }}</b> {{ line.text }}</li>
+    }
+  </ul>
   <p class="disclaimer">{{ quiz.disclaimer }}</p>
-  <p class="pay">{{ payLine }}</p>
   <p class="more">
     <a class="action" [routerLink]="['/tovar', o.product.slug]">Подробнее о средстве</a>
     @if (features.saveQuizToTelegram) {

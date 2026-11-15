@@ -57,6 +57,7 @@ export class BuyBox {
     return saving > 0 ? { full: formatPrice(fullPrice), amount: formatPrice(saving) } : null;
   });
   protected readonly gift = computed(() => this.product().packs[this.selected()]?.gift);
+  protected readonly hasGifts = computed(() => this.product().packs.some((p) => p.gift));
   private readonly goods = computed(() => this.view().price + this.extra());
   protected readonly deliveryLine = computed(() => deliveryNote(this.goods(), this.delivery));
   protected readonly total = computed(() =>

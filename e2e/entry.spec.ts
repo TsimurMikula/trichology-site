@@ -162,6 +162,11 @@ test.describe('несколько позиций в заказе', () => {
     await page.locator('.button.order').click();
     await expect(page).toHaveURL(/\/zakaz$/);
     await expect(page.locator('.line')).toHaveCount(2);
+    // Последний товар положили с карточки — «Добавить ещё» ведёт в каталог, а не на ту же карточку (N61)
+    await expect(page.getByRole('link', { name: 'Добавить ещё товар' })).toHaveAttribute(
+      'href',
+      '/tovary',
+    );
     // 150 + 130 = 280 + доставка 5 (бесплатно от 300)
     await expect(page.locator('.row.sum')).toContainText('285 BYN');
 

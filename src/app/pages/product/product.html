@@ -51,10 +51,7 @@
     }
 
     <section class="full">
-      <app-timeline-block [block]="course" />
-      @if (product().courseNote; as note) {
-      <p class="course-note">{{ note }}</p>
-      }
+      <app-timeline-block [block]="course" [courseNote]="product().courseNote" />
     </section>
 
     @if (faq(); as block) {

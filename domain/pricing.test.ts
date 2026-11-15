@@ -156,16 +156,20 @@ describe('packChoices — подписи фасовок (п. 7б.5: «выгод
 });
 
 describe('deliveryNote — строка доставки у «Заказать»', () => {
-  const d = { price: 5, freeFrom: 300 };
-  it('ниже порога — цена доставки и сколько добавить до бесплатной', () => {
+  const d = { price: 5, freeFrom: 300, nudgeWithin: 100 };
+  it('до порога недалеко — сколько добавить до бесплатной', () => {
     expect(deliveryNote(27000, d)).toBe('Доставка 5 BYN · до бесплатной ещё 30 BYN');
+    expect(deliveryNote(20000, d)).toBe('Доставка 5 BYN · до бесплатной ещё 100 BYN');
+  });
+  it('до порога далеко — порог без «ещё N» (не давим, N61)', () => {
+    expect(deliveryNote(15000, d)).toBe('Доставка 5 BYN, от 300 BYN — бесплатно');
   });
   it('порог достигнут — бесплатно', () => {
     expect(deliveryNote(30000, d)).toBe('Доставка бесплатно');
   });
   it('порог 0 или доставка 0 BYN — всегда бесплатно (как deliveryTotal)', () => {
-    expect(deliveryNote(1000, { price: 5, freeFrom: 0 })).toBe('Доставка бесплатно');
-    expect(deliveryNote(1000, { price: 0, freeFrom: 300 })).toBe('Доставка бесплатно');
+    expect(deliveryNote(1000, { ...d, freeFrom: 0 })).toBe('Доставка бесплатно');
+    expect(deliveryNote(1000, { ...d, price: 0 })).toBe('Доставка бесплатно');
   });
 });
 

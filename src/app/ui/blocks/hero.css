@@ -1,8 +1,58 @@
+/* Верх витрины — как верх карточки товара (N61): телефон — одна колонка, от 900 px — фото липкое слева */
+app-hero-block .hero-pp {
+  display: grid;
+  gap: var(--space-5);
+}
+
+app-hero-block .hero-photo {
+  display: block;
+  margin: 0 calc(-1 * var(--gutter));
+  overflow: hidden;
+  background: var(--soft);
+}
+
+app-hero-block .hero-buy {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+app-hero-block .hero-buy > * {
+  margin: 0;
+}
+
 app-hero-block h1 {
-  margin-top: var(--space-5);
+  font-size: var(--fs-section);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
 }
 
 app-hero-block .hero-lead {
-  margin: var(--space-2) 0 var(--space-5);
+  margin-bottom: var(--space-2);
   color: var(--muted);
+  font-size: var(--fs-button);
+}
+
+app-hero-block .checks {
+  margin: var(--space-2) 0;
+}
+
+app-hero-block .unsure {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+@media (width >= 900px) {
+  app-hero-block .hero-pp {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-8) 3.5rem;
+    align-items: start;
+  }
+
+  app-hero-block .hero-photo {
+    position: sticky;
+    top: var(--space-5);
+    margin: 0;
+    border-radius: var(--radius-card);
+  }
 }

@@ -73,8 +73,10 @@ app-timeline-block .caution ul {
 }
 
 @media (width >= 900px) {
+  /* Столбцов столько, сколько этапов: 2 этапа витрины бороды не зажаты в четверть ширины (N61) */
   app-timeline-block ol {
-    grid-template-columns: repeat(4, 1fr);
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
   }
 
   app-timeline-block ol > li {
@@ -91,4 +93,12 @@ app-timeline-block .caution ul {
     width: auto;
     height: 2px;
   }
+}
+
+/* Особенность курса товара под графиком (карточка, подбор, витрина) */
+app-timeline-block .course-note {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--tint);
 }

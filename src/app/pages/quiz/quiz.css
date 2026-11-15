@@ -202,11 +202,8 @@ app-quiz .reasons {
   padding-left: var(--space-5);
 }
 
-app-quiz .pay {
-  margin-top: var(--space-4);
-  padding-left: var(--space-3);
-  border-left: 3px solid var(--primary);
-  font-size: 0.875rem;
+app-quiz .checks {
+  margin-top: var(--space-5);
 }
 
 app-quiz .more {

@@ -29,8 +29,11 @@ import { Photo } from './photo';
       }
       @if (product().inStock) {
         <p class="price">
-          {{ price() }} <small>{{ note() }}</small>
+          {{ price() }} <small>{{ unit() }}</small>
         </p>
+        @if (course(); as text) {
+          <p class="course">{{ text }}</p>
+        }
       } @else {
         <p class="out">Сейчас нет в наличии</p>
       }
@@ -52,12 +55,14 @@ export class ProductCard {
   protected readonly price = computed(() =>
     formatPrice(packView(this.product(), pickPack(this.product(), 1)).price),
   );
-  /** «курс 3 мес. — 270 BYN», если фасовка по умолчанию — курс; иначе «за 1 упаковку». */
-  protected readonly note = computed(() => {
+  /** Одно правило для всех товаров (N61): цена — всегда «за 1 флакон / упаковку». */
+  protected readonly unit = computed(() => forUnits(1, this.product()));
+  /** «курс 3 мес. — 270 BYN», если фасовка по умолчанию — курс со сроком с упаковки; иначе строки нет. */
+  protected readonly course = computed(() => {
     const product = this.product();
     const course = packView(product, pickPack(product, null));
     return course.units > 1 && course.courseDays !== null
       ? `курс ${String(courseMonths(course.courseDays))} мес. — ${formatPrice(course.price)}`
-      : forUnits(1, product);
+      : null;
   });
 }

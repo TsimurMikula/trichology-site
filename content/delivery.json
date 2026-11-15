@@ -2,8 +2,11 @@
   "carrier": "Белпочта",
   "price": 5,
   "freeFrom": 300,
+  "nudgeWithin": 100,
   "handlingDays": 1,
   "daysMin": 2,
   "daysMax": 4,
-  "returns": { "days": 14 }
+  "returns": {
+    "days": 14
+  }
 }

@@ -61,7 +61,10 @@ import { WhyBlock } from './why';
             <app-steps-block [block]="block" />
           }
           @case ('timeline') {
-            <app-timeline-block [block]="block" />
+            <app-timeline-block
+              [block]="block"
+              [courseNote]="block.productId ? product(block.productId).courseNote : undefined"
+            />
           }
           @case ('why') {
             <app-why-block [block]="block" />

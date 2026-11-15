@@ -12,6 +12,8 @@ import { card } from '../../core/card-data';
 })
 export class TimelineBlock {
   readonly block = input.required<BlockOf<'timeline'>>();
+  /** Особенность курса товара (`courseNote`) — под графиком на карточке, в подборе и на витрине (N61). */
+  readonly courseNote = input<string | undefined>(undefined);
 
   protected readonly items = computed(() => this.block().items ?? card.course.items);
   protected readonly note = computed(() => this.block().note ?? card.course.note);

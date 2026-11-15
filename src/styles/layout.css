@@ -211,6 +211,8 @@
   margin: var(--space-3) 0 var(--space-6);
 }
 
+/* Две кнопки «куда дальше»: 404 и пустой заказ (N61) */
+app-order .actions,
 .not-found .actions {
   display: grid;
   gap: var(--space-3);

@@ -2,13 +2,14 @@ import { Component, computed, inject, input, linkedSignal } from '@angular/core'
 import { Router, RouterLink } from '@angular/router';
 import { pickPack } from '../../../../domain/pricing';
 import type { BlockOf, Product } from '../../../../domain/schema';
+import { card } from '../../core/card-data';
 import { Draft } from '../../core/draft';
 import { BuyBox } from '../buy-box';
 import { Photo } from '../photo';
 
 /**
- * Первый экран витрины: фото, заголовок и тот же блок покупки, что на карточке (N60): выбор фасовки,
- * экономия, подарок, «Заказать» (ссылка — работает и без скриптов).
+ * Первый экран витрины = верх карточки товара (N60–N61): фото, заголовок, тот же блок покупки (выбор фасовки,
+ * экономия, подарок, «Заказать» — ссылка, работает и без скриптов), строки доверия и «Не уверены? Подбор».
  */
 @Component({
   selector: 'app-hero-block',
@@ -31,6 +32,10 @@ export class HeroBlock {
     this.product().packs.indexOf(pickPack(this.product(), this.kol())),
   );
   protected readonly visible = computed(() => this.product().visible);
+  /** Строки доверия у «Заказать» — те же, что на карточке (card.json). */
+  protected readonly trust = card.trust;
+  /** «Не уверены?» → подбор; `ot` — витрина, откуда начали (не utm, N39). */
+  protected readonly quizParams = computed(() => ({ ot: this.entry().replace(/^\//, '') }));
 
   /** Как на карточке: товар — в черновик с витриной как «входом», переход без перезагрузки. */
   protected order(event: MouseEvent): void {

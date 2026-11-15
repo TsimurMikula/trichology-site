@@ -46,6 +46,7 @@ const valid = (): ContentInput => ({
     carrier: 'Белпочта',
     price: 5,
     freeFrom: 150,
+    nudgeWithin: 100,
     handlingDays: 1,
     daysMin: 2,
     daysMax: 4,
@@ -875,6 +876,24 @@ describe('validateContent — страницы из блоков (задача 1
     const d = valid();
     d.pages[1]!.noindex = true;
     expect(all(d)).toContain('site.nav.footer.0.links.1: «/vozvrat» закрыта от поиска');
+  });
+
+  it('подвал не ведёт на подборку, где нечего показать (N61: тупик «Сейчас нет в продаже»)', () => {
+    const c = valid();
+    c.site.nav.footer[0]!.links.push({ title: 'Сыворотки', path: '/protiv-vypadeniya/syvorotki' });
+    expect(validateContent(c)).toEqual([]);
+    for (const p of c.products) p.visible = false;
+    expect(all(c)).toContain(
+      'site.nav.footer.0.links.4: в подборке «/protiv-vypadeniya/syvorotki» нет товаров',
+    );
+  });
+
+  it('график курса с особенностью товара (N61): товар должен существовать', () => {
+    const c = valid();
+    boroda(c).blocks.push({ type: 'timeline', title: 'Чего ждать', productId: 'lotion-x-100' });
+    expect(validateContent(c)).toEqual([]);
+    boroda(c).blocks.push({ type: 'timeline', title: 'Чего ждать', productId: 'net-takogo' });
+    expect(all(c)).toContain('нет товара «net-takogo»');
   });
 
   it('скрытый товар — не в меню', () => {

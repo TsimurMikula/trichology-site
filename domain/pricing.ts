@@ -234,13 +234,18 @@ export const toFreeDelivery = (
   d: Pick<Delivery, 'price' | 'freeFrom'>,
 ): number => (deliveryTotal(goodsKopecks, d) === 0 ? 0 : toKopecks(d.freeFrom) - goodsKopecks);
 
-/** Строка у «Заказать»: «Доставка 5 BYN · до бесплатной ещё 30 BYN» или «Доставка бесплатно». */
+/**
+ * Строка у «Заказать»: «Доставка 5 BYN · до бесплатной ещё 30 BYN», когда до порога не больше `nudgeWithin` BYN;
+ * дальше — «Доставка 5 BYN, от 300 BYN — бесплатно» (не давим, N61); за порогом — «Доставка бесплатно».
+ */
 export const deliveryNote = (
   goodsKopecks: number,
-  d: Pick<Delivery, 'price' | 'freeFrom'>,
+  d: Pick<Delivery, 'price' | 'freeFrom' | 'nudgeWithin'>,
 ): string => {
   const cost = deliveryTotal(goodsKopecks, d);
-  return cost === 0
-    ? 'Доставка бесплатно'
-    : `Доставка ${formatPrice(cost)} · до бесплатной ещё ${formatPrice(toFreeDelivery(goodsKopecks, d))}`;
+  if (cost === 0) return 'Доставка бесплатно';
+  const left = toFreeDelivery(goodsKopecks, d);
+  return left <= toKopecks(d.nudgeWithin)
+    ? `Доставка ${formatPrice(cost)} · до бесплатной ещё ${formatPrice(left)}`
+    : `Доставка ${formatPrice(cost)}, от ${formatPrice(toKopecks(d.freeFrom))} — бесплатно`;
 };

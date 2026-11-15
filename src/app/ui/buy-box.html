@@ -6,9 +6,10 @@
     <s>{{ s.full }}</s> экономия {{ s.amount }} }
   </p>
 </div>
+<!-- Место под подарок держим, только если он есть хоть у одной фасовки: смена фасовки не двигает кнопку -->
+@if (hasGifts()) {
 <p class="gift" [class.empty]="!gift()">@if (gift(); as text) {🎁 {{ text }}}</p>
-
-@if (available()) {
+} @if (available()) {
 <p class="stock">В наличии, доставим {{ deliveryWhen() }}</p>
 <ng-content />
 <p class="delivery-line">{{ deliveryLine() }}</p>

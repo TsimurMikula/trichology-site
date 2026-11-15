@@ -16,7 +16,8 @@ import { Crumbs } from '../../ui/crumbs';
 @Component({
   selector: 'app-page',
   imports: [BlockList, Crumbs],
-  template: `<main class="page narrow">
+  // Витрина с первым экраном-товаром — во всю ширину, как карточка (N61); остальные страницы — узкие
+  template: `<main class="page" [class.narrow]="!heroFirst()">
     @if (page().h1; as h1) {
       <app-crumbs [items]="crumbs()" />
       <h1>{{ h1 }}</h1>
@@ -37,6 +38,7 @@ export class Page {
     if (!found) throw new Error(`Нет страницы «${this.path()}»`);
     return found;
   });
+  protected readonly heroFirst = computed(() => this.page().blocks[0]?.type === 'hero');
   protected readonly crumbs = computed(() => [
     { name: this.site.name, path: '/' },
     { name: this.page().h1 ?? '', path: this.path() },

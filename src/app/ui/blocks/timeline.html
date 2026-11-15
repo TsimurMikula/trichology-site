@@ -13,6 +13,8 @@
 </ol>
 @if (note(); as note) {
 <p class="note">{{ note }}</p>
+} @if (courseNote(); as text) {
+<p class="course-note">{{ text }}</p>
 } @if (block().caution; as caution) {
 <div class="caution">
   <h3>{{ caution.title }}</h3>

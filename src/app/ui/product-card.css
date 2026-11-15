@@ -40,20 +40,29 @@ app-product-card .for {
 }
 
 app-product-card .price {
-  margin: var(--space-2) 0 var(--space-3);
+  margin: var(--space-2) 0 0;
   font-size: var(--fs-subtitle);
   font-weight: 800;
 }
 
-app-product-card small {
+app-product-card small,
+app-product-card .course {
   color: var(--muted);
   font-size: 0.875rem;
   font-weight: 400;
 }
 
-/* Кнопки карточек в ряд — по низу */
+app-product-card .course {
+  margin: calc(-1 * var(--space-1)) 0 0;
+}
+
+/* Кнопки карточек в ряд — по низу, с отступом от цены */
 app-product-card .button {
   margin-top: auto;
+}
+
+app-product-card .in > :nth-last-child(2) {
+  margin-bottom: var(--space-2);
 }
 
 /* Телефон: фото слева узкой колонкой, текст справа */

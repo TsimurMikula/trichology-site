@@ -144,6 +144,8 @@ export const deliverySchema = v.pipe(
     carrier: text,
     price: v.pipe(v.number(), v.minValue(0)),
     freeFrom: v.pipe(v.number(), v.minValue(0)),
+    /** «до бесплатной ещё N BYN» — только когда до порога не больше стольких BYN (N61) */
+    nudgeWithin: v.pipe(v.number(), v.minValue(0)),
     handlingDays: days,
     daysMin: days,
     daysMax: days,
@@ -278,6 +280,8 @@ const blockSchema = v.variant('type', [
     note: v.optional(text),
     /** «Кому это может не помочь»: честно, вместо обещаний (D53). */
     caution: v.optional(v.strictObject({ title: text, items: items(text) })),
+    /** Товар витрины: под графиком — его особенность курса (`courseNote`), как на карточке (N61). */
+    productId: v.optional(id),
   }),
   v.strictObject({
     type: v.literal('why'),

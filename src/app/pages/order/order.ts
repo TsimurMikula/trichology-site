@@ -158,7 +158,14 @@ export class Order {
 
   protected readonly formatPrice = formatPrice;
   /** Откуда добавить ещё товар: страница, с которой пришёл покупатель; нет её — каталог. */
-  protected readonly addMoreHref = computed(() => this.draft.entry() ?? '/tovary');
+  /**
+   * «Добавить ещё товар»: с витрины, главной или подборки — обратно туда (там другие товары);
+   * с карточки и из подбора — в каталог: там только этот товар или подбор с начала (N61).
+   */
+  protected readonly addMoreHref = computed(() => {
+    const entry = this.draft.entry();
+    return entry === null || entry.startsWith('/tovar/') || entry === '/podbor' ? '/tovary' : entry;
+  });
 
   constructor() {
     inject(Seo).set({
