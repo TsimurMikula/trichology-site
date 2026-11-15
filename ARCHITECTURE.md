@@ -44,7 +44,7 @@ site/
     styles/tokens.css
     app/
       core/   content, draft, attribution, analytics, seo, errors
-      ui/     button, pack-switch, price-line, field, product-row, sticky-bar
+      ui/     buy-box (блок покупки: фасовка, цена, «Заказать», липкая панель), pack-switch, price-line, product-card, quiz-hint, sticky-bar, photo, crumbs
       ui/blocks/  block-list (обёртка: тон, якорь), hero, products, steps, timeline, why, faq, text,
                   links, contacts  (+ reviews — после запуска)
       pages/  home, catalog, collection, product, page (все страницы из блоков), quiz, order, thanks,

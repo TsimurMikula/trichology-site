@@ -1,0 +1,122 @@
+/* Блок покупки (карточка, итог подбора, витрина, N60): глобальные правила с тегом — стиль компонента едет в JS (N55) */
+app-buy-box {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+app-buy-box > p {
+  margin: 0;
+}
+
+app-buy-box .price-row {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* Строки экономии и подарка постоянной высоты: смена фасовки не двигает кнопку */
+app-buy-box .saving {
+  min-height: 1.4rem;
+  margin: 0;
+  color: var(--honey);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+app-buy-box .saving s {
+  margin-right: var(--space-1);
+  color: var(--muted);
+  font-weight: 400;
+}
+
+app-buy-box .gift {
+  min-height: 2.25rem;
+  padding: var(--space-2) var(--space-3);
+  border-radius: calc(var(--radius-control) - 2px);
+  background: var(--tint);
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+app-buy-box .gift.empty {
+  visibility: hidden;
+}
+
+app-buy-box .stock {
+  color: var(--primary);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+
+app-buy-box .stock.out {
+  color: var(--muted);
+}
+
+app-buy-box .delivery-line {
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+app-buy-box .order {
+  margin: var(--space-1) 0;
+}
+
+/* Место под липкую панель внизу страницы */
+main:has(app-buy-box app-sticky-bar) {
+  padding-bottom: 7rem;
+}
+
+/* Липкая панель — только на телефоне; на компьютере «Заказать» в колонке покупки */
+@media (width >= 900px) {
+  main:has(app-buy-box app-sticky-bar) {
+    padding-bottom: var(--space-8);
+  }
+
+  app-buy-box app-sticky-bar {
+    display: none;
+  }
+}
+
+/*
+ * Телефон: на экране одна «Заказать» (п. 7а.5). Липкая панель уезжает вниз, пока основная кнопка в окне,
+ * и возвращается, когда та ушла за край — анимация от прокрутки, без JS. Без поддержки (Firefox) — панель видна всегда.
+ */
+@supports (animation-timeline: view()) {
+  app-buy-box {
+    timeline-scope: --order;
+  }
+
+  app-buy-box .button.order {
+    view-timeline: --order;
+  }
+
+  /* Кнопка входит в окно — панель уезжает (translate); выходит за верх — возвращается (transform) */
+  app-buy-box app-sticky-bar {
+    animation:
+      bar-out linear both,
+      bar-back linear both;
+    animation-range: entry, exit;
+    animation-timeline: --order, --order;
+  }
+}
+
+@keyframes bar-out {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: 0 100%;
+  }
+}
+
+@keyframes bar-back {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-100%);
+  }
+}

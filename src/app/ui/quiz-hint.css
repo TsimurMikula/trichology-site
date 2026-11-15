@@ -9,6 +9,12 @@ app-quiz-hint {
   background: var(--tint);
 }
 
+app-quiz-hint .hint-text {
+  display: grid;
+  gap: var(--space-3);
+}
+
+app-quiz-hint h2,
 app-quiz-hint h3 {
   margin: 0;
   font-size: 1.25rem;
@@ -18,4 +24,25 @@ app-quiz-hint h3 {
 app-quiz-hint p {
   margin: 0;
   color: var(--muted);
+}
+
+/* Каталог: отдельный блок после всех разделов (N60) — на компьютере текст слева, кнопка справа */
+app-quiz-hint.wide {
+  margin-top: var(--space-section);
+}
+
+@media (width >= 768px) {
+  app-quiz-hint.wide {
+    flex-direction: row;
+    gap: var(--space-8);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-8);
+  }
+
+  app-quiz-hint.wide .button {
+    flex: none;
+    width: auto;
+    padding-inline: var(--space-8);
+  }
 }

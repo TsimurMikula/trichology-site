@@ -35,21 +35,29 @@ test.describe('каталог /tovary', () => {
     await expect(page).toHaveURL(/\/zakaz$/);
   });
 
-  test('карточка в сетке: бренд и метка «тип · объём»; плитка подбора внутри сетки (N59)', async ({
+  test('карточка в сетке: бренд и метка «тип · объём» (N59); подбор — после всех разделов (N60)', async ({
     page,
   }) => {
     await page.goto('/tovary');
     const lotion = page.locator('app-product-card', { hasText: 'Лосьон против выпадения' });
     await expect(lotion.locator('.brand')).toHaveText('Бренд-пример');
     await expect(lotion.locator('.tag')).toHaveText('Лосьон · 100 мл');
-    const hint = page.locator('.cards app-quiz-hint');
-    await expect(hint).toHaveCount(1);
-    await expect(hint.getByRole('heading')).toHaveText('Не знаете, с чего начать?');
+    // Не внутри раздела: в сетках нет, сам блок — после последней сетки
+    await expect(page.locator('.cards app-quiz-hint')).toHaveCount(0);
+    const hint = page.locator('main > app-quiz-hint');
+    await expect(hint.getByRole('heading', { level: 2 })).toHaveText('Не знаете, с чего начать?');
     await expect(hint.getByRole('link', { name: 'Подбор за 1 минуту' })).toHaveAttribute(
       'href',
       '/podbor?ot=tovary',
     );
-    // плитка — после второй карточки
+    const after = await hint.evaluate((el) => el.previousElementSibling?.className);
+    expect(after).toBe('cards');
+  });
+
+  test('подборка: плитка подбора внутри сетки, после второй карточки (N59)', async ({ page }) => {
+    await page.goto('/protiv-vypadeniya');
+    const hint = page.locator('.cards app-quiz-hint');
+    await expect(hint).toHaveCount(1);
     await expect(page.locator('.cards').first().locator(':scope > *').nth(2)).toHaveJSProperty(
       'tagName',
       'APP-QUIZ-HINT',

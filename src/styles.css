@@ -23,6 +23,7 @@
 @import url('./app/ui/pack-switch.css');
 @import url('./app/ui/price-line.css');
 @import url('./app/ui/sticky-bar.css');
+@import url('./app/ui/buy-box.css');
 @import url('./app/ui/photo.css');
 @import url('./app/ui/crumbs.css');
 
@@ -195,6 +196,28 @@ h3 {
 
 a.button {
   text-decoration: none;
+}
+
+/*
+ * Ссылка-действие (N60): кнопка или ссылка отдельной строкой — «Назад», «Убрать», «Добавить ещё товар».
+ * Без подчёркивания (подчёркнуты только ссылки внутри предложения и в подвале), зона нажатия 44 px.
+ */
+.action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.action:hover {
+  text-decoration: underline;
 }
 
 @media (prefers-reduced-motion: reduce) {

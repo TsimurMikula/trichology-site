@@ -1,9 +1,5 @@
 /* Карточка товара (/tovar/…): глобальные правила с тегом app-product — стиль компонента Angular едет в JS (N55).
    Телефон — одна колонка; от 900 px — фото липкое слева, покупка справа (макет A). */
-app-product .has-bar {
-  padding-bottom: 7rem; /* место под липкую панель */
-}
-
 app-product .gallery {
   display: grid;
   gap: var(--space-3);
@@ -43,58 +39,6 @@ app-product .buy {
 
 app-product .buy > * {
   margin: 0;
-}
-
-app-product .price-row {
-  display: grid;
-  gap: var(--space-1);
-}
-
-/* Строка экономии постоянной высоты: смена фасовки не двигает кнопку */
-app-product .saving {
-  min-height: 1.4rem;
-  color: var(--honey);
-  font-size: 0.9375rem;
-  font-weight: 700;
-}
-
-app-product .saving s {
-  margin-right: var(--space-1);
-  color: var(--muted);
-  font-weight: 400;
-}
-
-app-product .gift {
-  min-height: 2.25rem;
-  padding: var(--space-2) var(--space-3);
-  border-radius: calc(var(--radius-control) - 2px);
-  background: var(--tint);
-  color: var(--ink);
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-}
-
-app-product .gift.empty {
-  visibility: hidden;
-}
-
-app-product .stock {
-  color: var(--primary);
-  font-size: var(--fs-small);
-  font-weight: 700;
-}
-
-app-product .stock.out {
-  color: var(--muted);
-}
-
-app-product .delivery-line {
-  color: var(--muted);
-  font-size: var(--fs-small);
-}
-
-app-product .order {
-  margin: var(--space-2) 0;
 }
 
 app-product .checks {
@@ -188,58 +132,6 @@ app-product .contact {
 
   app-product .info .full {
     grid-column: 1 / -1;
-  }
-
-  /* На компьютере кнопка «Заказать» видна в колонке покупки — липкая панель не нужна */
-  app-product .phone-only {
-    display: none;
-  }
-
-  app-product .has-bar {
-    padding-bottom: var(--space-8);
-  }
-}
-
-/*
- * Телефон: на экране одна «Заказать» (п. 7а.5). Липкая панель уезжает вниз, пока основная кнопка в окне,
- * и возвращается, когда та ушла за край — анимация от прокрутки, без JS. Без поддержки (Firefox) — панель видна всегда.
- */
-@supports (animation-timeline: view()) {
-  app-product {
-    timeline-scope: --order;
-  }
-
-  app-product .button.order {
-    view-timeline: --order;
-  }
-
-  /* Кнопка входит в окно — панель уезжает (translate); выходит за верх — возвращается (transform) */
-  app-product app-sticky-bar {
-    animation:
-      bar-out linear both,
-      bar-back linear both;
-    animation-range: entry, exit;
-    animation-timeline: --order, --order;
-  }
-}
-
-@keyframes bar-out {
-  from {
-    translate: 0 0;
-  }
-
-  to {
-    translate: 0 100%;
-  }
-}
-
-@keyframes bar-back {
-  from {
-    transform: translateY(0);
-  }
-
-  to {
-    transform: translateY(-100%);
   }
 }
 

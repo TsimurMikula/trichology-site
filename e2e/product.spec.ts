@@ -16,8 +16,16 @@ test.describe('карточка товара', () => {
     await expect(page.getByText('Мерная пипетка и памятка по применению')).toBeVisible();
     // Карточка в две колонки (задача 15): строки доверия, экономия курса и порог бесплатной доставки
     await expect(page.locator('.checks')).toContainText('Оплата при получении.');
-    await expect(page.locator('.saving')).toHaveText('285 BYN экономия 15 BYN');
-    await expect(page.getByText('Доставка 5 BYN, от 300 BYN — бесплатно')).toBeVisible();
+    await expect(page.locator('p.saving')).toHaveText('285 BYN экономия 15 BYN');
+    await expect(page.locator('.delivery-line')).toHaveText(
+      'Доставка 5 BYN · до бесплатной ещё 30 BYN',
+    );
+    // «Выгоднее» — цифрой у каждой фасовки, одним правилом (N60)
+    await expect(page.locator('app-pack-switch small.saving')).toHaveText([
+      '',
+      '−15 BYN',
+      '−60 BYN',
+    ]);
     await expect(page.getByRole('heading', { name: 'Когда ждать результат' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Подбор за 1 минуту' })).toHaveAttribute(
       'href',
@@ -26,6 +34,8 @@ test.describe('карточка товара', () => {
     // после показа вместо «за 2–4 дня» ставится дата
     await expect(page.getByText(/В наличии, доставим примерно \d/)).toBeVisible();
     await expect(page.getByRole('radio', { name: /3 флакона/ })).toBeChecked();
+    await page.getByText('6 флаконов').click();
+    await expect(page.locator('.delivery-line')).toHaveText('Доставка бесплатно');
   });
 
   test('телефон: на экране всегда одна «Заказать» — липкая панель, только когда основная кнопка ушла (п. 7а.5)', async ({

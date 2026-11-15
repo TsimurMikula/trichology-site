@@ -6,8 +6,8 @@
 // вместе с Angular — finish-dist.mjs роняет сборку, если хеша нет в списке.
 export const INLINE_SCRIPT_HASHES: readonly string[] = [
   "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
-  // src/index.html: прячет вопрос 1 подбора при ?cel= / ?o=, пока не загрузился скрипт (п. 7а.2)
-  "'sha256-p5bN7w26A4m9nhHNrD9IpMxeYfbtMH6+/jzCqedbg+Q='",
+  // src/index.html: прячет вопрос 1 подбора при ?cel= / ?o=, пока не загрузился скрипт (п. 7а.2, 7б.1)
+  "'sha256-l3zd2e1n34fktSpEEPOExjBwd+yWL7yn86ryFg3ZYXQ='",
 ];
 
 const SCRIPT_SRC = [

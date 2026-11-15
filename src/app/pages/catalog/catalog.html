@@ -20,17 +20,16 @@
   <!-- Строка оплаты — один раз на экране, над сеткой (DESIGN §5) -->
   <p class="pay">{{ payLine }}</p>
 
-  @for (group of groups(); track group.section.id; let first = $first) {
+  @for (group of groups(); track group.section.id) {
   <h2 class="block-title">{{ group.section.title }}</h2>
   <div class="cards">
-    @for (product of group.items; track product.id; let i = $index, last = $last) {
+    @for (product of group.items; track product.id) {
     <app-product-card [product]="product" />
-    <!-- Плитка подбора — после второй карточки первого раздела (N59) -->
-    @if (first && (i === 1 || (last && i < 1))) {
-    <app-quiz-hint [from]="quizParams.ot" />
-    } }
+    }
   </div>
   } @empty {
   <p class="out">Сейчас нет в продаже</p>
   }
+  <!-- Подбор — отдельным блоком после всех разделов, не внутри раздела (N60) -->
+  <app-quiz-hint [from]="quizParams.ot" [wide]="true" />
 </main>

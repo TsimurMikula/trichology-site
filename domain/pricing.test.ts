@@ -10,6 +10,8 @@ import {
   unitsLabel,
   forUnits,
   toFreeDelivery,
+  packChoices,
+  deliveryNote,
 } from './pricing';
 import type { Product, Promo } from './schema';
 
@@ -126,6 +128,44 @@ describe('packView — экономия курса', () => {
   it('фасовка дороже штук (ошибка в данных) — экономия не отрицательная', () => {
     const p = product({ packs: [{ units: 2, price: 200 }] });
     expect(packView(p, p.packs[0]!).saving).toBe(0);
+  });
+});
+
+describe('packChoices — подписи фасовок (п. 7б.5: «выгоднее» — цифрой)', () => {
+  it('у каждой фасовки — сколько штук, курс или цена штуки и экономия против покупки по одной', () => {
+    expect(packChoices(product())).toEqual([
+      { label: '1 флакон', caption: '95 BYN', saving: null },
+      { label: '3 флакона', caption: 'курс 3 мес.', saving: '−15 BYN' },
+      { label: '6 флаконов', caption: 'курс 6 мес.', saving: '−60 BYN' },
+    ]);
+  });
+
+  it('без срока с упаковки — цена фасовки вместо курса; без своей цены — без экономии', () => {
+    const p = product({
+      daysPerUnit: null,
+      unitNames: ['упаковка', 'упаковки', 'упаковок'],
+      packs: [{ units: 1 }, { units: 2 }, { units: 3, price: 360 }],
+      price: 130,
+    });
+    expect(packChoices(p)).toEqual([
+      { label: '1 упаковка', caption: '130 BYN', saving: null },
+      { label: '2 упаковки', caption: '260 BYN', saving: null },
+      { label: '3 упаковки', caption: '360 BYN', saving: '−30 BYN' },
+    ]);
+  });
+});
+
+describe('deliveryNote — строка доставки у «Заказать»', () => {
+  const d = { price: 5, freeFrom: 300 };
+  it('ниже порога — цена доставки и сколько добавить до бесплатной', () => {
+    expect(deliveryNote(27000, d)).toBe('Доставка 5 BYN · до бесплатной ещё 30 BYN');
+  });
+  it('порог достигнут — бесплатно', () => {
+    expect(deliveryNote(30000, d)).toBe('Доставка бесплатно');
+  });
+  it('порог 0 или доставка 0 BYN — всегда бесплатно (как deliveryTotal)', () => {
+    expect(deliveryNote(1000, { price: 5, freeFrom: 0 })).toBe('Доставка бесплатно');
+    expect(deliveryNote(1000, { price: 0, freeFrom: 300 })).toBe('Доставка бесплатно');
   });
 });
 

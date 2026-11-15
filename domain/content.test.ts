@@ -8,6 +8,7 @@ const valid = (): ContentInput => ({
       items: [{ when: '1-й месяц', text: 'Изменений обычно не видно.' }],
       note: 'Сроки примерные.',
     },
+    quizSections: ['forWhom'],
   },
   site: {
     name: 'Магазин',
@@ -947,10 +948,10 @@ describe('validateContent: блоки главной (задача 15)', () => {
     );
   });
 
-  it('товары карточками или списком; курс — с пояснением и «Кому это может не помочь»', () => {
+  it('товары — всегда карточками (N60); курс — с пояснением и «Кому это может не помочь»', () => {
     const c = withHome(
       intro,
-      { type: 'products', layout: 'cards', productIds: ['lotion-x-100'] },
+      { type: 'products', productIds: ['lotion-x-100'] },
       {
         type: 'timeline',
         title: 'Как идёт курс',
@@ -961,8 +962,9 @@ describe('validateContent: блоки главной (задача 15)', () => {
       },
     );
     expect(validateContent(c)).toEqual([]);
-    raw(c.home.blocks[1])['layout'] = 'grid';
-    expect(all(c)).toContain('home.blocks.1.layout');
+    // Списка с «В заказ» больше нет: поле layout у товаров — ошибка данных
+    raw(c.home.blocks[1])['layout'] = 'list';
+    expect(all(c)).toContain('home.blocks.1');
   });
 });
 

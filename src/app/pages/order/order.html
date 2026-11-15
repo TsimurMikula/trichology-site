@@ -34,7 +34,7 @@
       </div>
       <div class="line-end">
         <span class="nowrap">{{ row.price }}</span>
-        <button type="button" class="link" (click)="remove(row.productId)">убрать</button>
+        <button type="button" class="action remove" (click)="remove(row.productId)">Убрать</button>
       </div>
     </li>
     }
@@ -42,7 +42,7 @@
   @if (errors().lines; as error) {
   <p class="error" role="alert">{{ error }}</p>
   }
-  <p class="more"><a [href]="addMoreHref()">Добавить ещё товар</a></p>
+  <p class="more"><a class="action" [href]="addMoreHref()">Добавить ещё товар</a></p>
 
   <div class="form ym-disable-keys">
     <h2 class="group">Получатель</h2>

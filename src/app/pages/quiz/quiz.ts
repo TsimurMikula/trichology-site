@@ -11,15 +11,8 @@ import {
 import { DOCUMENT, Location } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { breadcrumbJsonLd } from '../../../../domain/jsonld';
-import {
-  deliveryTotal,
-  formatPerDay,
-  formatPrice,
-  orderHref,
-  packView,
-  pickPack,
-  toFreeDelivery,
-} from '../../../../domain/pricing';
+import { formatPrice, packView, pickPack } from '../../../../domain/pricing';
+import type { BlockOf } from '../../../../domain/schema';
 import {
   answerQuestion,
   answerSummary,
@@ -33,16 +26,15 @@ import {
 import { Analytics } from '../../core/analytics';
 import { Catalog } from '../../core/catalog';
 import { Content } from '../../core/content';
-import { deliveryWhen } from '../../core/delivery-when';
+import { card } from '../../core/card-data';
 import { Attribution } from '../../core/attribution';
 import { Draft } from '../../core/draft';
 import { features, quiz as quizData } from '../../core/quiz-data';
 import { Seo } from '../../core/seo';
-import { PackSwitch, packOptions } from '../../ui/pack-switch';
+import { BuyBox } from '../../ui/buy-box';
 import { Photo } from '../../ui/photo';
-import { PriceLine } from '../../ui/price-line';
 import { ProductCard } from '../../ui/product-card';
-import { StickyBar } from '../../ui/sticky-bar';
+import { TimelineBlock } from '../../ui/blocks/timeline';
 
 const PATH = '/podbor';
 /** «Подбираем…» на экране «Ваши ответы». */
@@ -53,7 +45,7 @@ type Phase = 'question' | 'profile' | 'result';
 /** Подбор /podbor: вопрос на экран → «Ваши ответы» → рекомендация (товар или совет с товарами). Логика — domain/quiz. */
 @Component({
   selector: 'app-quiz',
-  imports: [RouterLink, PackSwitch, Photo, PriceLine, ProductCard, StickyBar],
+  imports: [RouterLink, BuyBox, Photo, ProductCard, TimelineBlock],
   templateUrl: './quiz.html',
 })
 export class QuizPage {
@@ -72,7 +64,6 @@ export class QuizPage {
   protected readonly features = features;
   /** Вопрос о беременности — только когда есть товар с пометкой «можно» (N58). */
   protected readonly quiz = quizForCatalog(quizData, this.catalog.products);
-  protected readonly telegramUrl = this.content.telegramUrl;
 
   /** В HTML — первый вопрос (пререндер); ?cel= и ?o= читаем после показа. */
   private readonly state = signal<QuizState>(
@@ -108,7 +99,9 @@ export class QuizPage {
       const { price } = packView(addon, pack);
       return [{ product: addon, units: pack.units, price, priceText: formatPrice(price), checked }];
     });
-    return { rec, product, addons, options: packOptions(product) };
+    // До покупки — «Кому подходит», «Как применять» (card.json → quizSections, N60)
+    const about = card.quizSections.flatMap((id) => product.sections.filter((p) => p.id === id));
+    return { rec, product, addons, about };
   });
 
   /** Совет: что можно сейчас — товары карточками (N51); пусто — кнопка каталога. */
@@ -134,45 +127,20 @@ export class QuizPage {
   });
   protected readonly addonOn = linkedSignal(() => this.offer()?.addons.map((a) => a.checked) ?? []);
 
-  private readonly view = computed(() => {
-    const offer = this.offer();
-    const pack = offer?.product.packs[this.selected()];
-    return offer && pack ? packView(offer.product, pack) : null;
-  });
-  protected readonly price = computed(() => formatPrice(this.view()?.price ?? 0));
-  protected readonly perDay = computed(() => {
-    const perDay = this.view()?.perDay ?? null;
-    return perDay === null ? null : formatPerDay(perDay);
-  });
-  protected readonly gift = computed(() => this.offer()?.product.packs[this.selected()]?.gift);
-  /** Товар и отмеченные «Применяют вместе». */
-  private readonly goods = computed(
-    () =>
-      (this.view()?.price ?? 0) +
-      (this.offer()?.addons ?? []).reduce(
-        (sum, a, i) => sum + (this.addonOn()[i] ? a.price : 0),
-        0,
-      ),
+  /** Сумма отмеченных «Применяют вместе», копейки: блок покупки добавляет её к доставке и сумме. */
+  protected readonly addonsTotal = computed(() =>
+    (this.offer()?.addons ?? []).reduce((sum, a, i) => sum + (this.addonOn()[i] ? a.price : 0), 0),
   );
-  protected readonly total = computed(() =>
-    formatPrice(this.goods() + deliveryTotal(this.goods(), this.content.delivery)),
-  );
-  /** Сколько не хватает до бесплатной доставки (порог из delivery.json); 0 — уже бесплатно. */
-  protected readonly toFree = computed(() => toFreeDelivery(this.goods(), this.content.delivery));
-  protected readonly formatPrice = formatPrice;
-  protected readonly orderHref = computed(() => {
-    const offer = this.offer();
-    const view = this.view();
-    return offer && view ? orderHref(offer.product.id, view.units) : '/zakaz';
-  });
+  /** «Когда ждать результат» — общий график курса, как на карточке и главной. */
+  protected readonly course: BlockOf<'timeline'> = {
+    type: 'timeline',
+    title: 'Когда ждать результат',
+  };
 
   protected readonly shareUrl = computed(() => {
     const url = `${this.site.domain}${PATH}?o=${encodeAnswers(this.quiz, this.answers(), features)}`;
     return `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent('Мой подбор средства для волос')}`;
   });
-
-  /** В HTML — «за 2–4 дня»; точные даты ставим после показа (пререндер замораживает время). */
-  protected readonly deliveryWhen = deliveryWhen(this.content.delivery);
 
   constructor() {
     inject(Seo).set({
@@ -264,11 +232,11 @@ export class QuizPage {
 
   protected order(event: MouseEvent): void {
     const offer = this.offer();
-    const view = this.view();
-    if (!offer || !view) return;
+    const pack = offer?.product.packs[this.selected()];
+    if (!offer || !pack) return;
     event.preventDefault();
     const lines = [
-      { productId: offer.product.id, units: view.units },
+      { productId: offer.product.id, units: pack.units },
       ...offer.addons.flatMap((a, i) =>
         this.addonOn()[i] ? [{ productId: a.product.id, units: a.units }] : [],
       ),
@@ -278,9 +246,5 @@ export class QuizPage {
     }
     this.attribution.noteQuiz(offer.rec.rule);
     void this.router.navigate(['/zakaz']);
-  }
-
-  protected contactTelegram(): void {
-    this.analytics.track('contact_telegram');
   }
 }

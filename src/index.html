@@ -6,9 +6,14 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="data:," />
-    <!-- Подбор с ?cel= / ?o=: готовая страница показывает вопрос 1 — прячем его, пока скрипт не покажет нужный шаг (п. 7а.2); хеш — в worker/src/headers.ts -->
+    <!-- Подбор с ?cel= / ?o=: готовая страница показывает вопрос 1 — прячем его, пока скрипт не покажет нужный шаг (п. 7а.2).
+         Правило — здесь, а не в styles.css: полный файл стилей приходит после показа, а из критического CSS
+         Beasties вырезает правила, которых нет в готовой странице (п. 7б.1). Хеш — в worker/src/headers.ts -->
     <script>
       if (location.pathname == '/podbor' && /[?&](cel|o)=/.test(location.search)) {
+        var wait = document.createElement('style');
+        wait.textContent = '.quiz-wait app-quiz .quiz{visibility:hidden}';
+        document.head.appendChild(wait);
         document.documentElement.classList.add('quiz-wait');
         setTimeout(function () {
           document.documentElement.classList.remove('quiz-wait');

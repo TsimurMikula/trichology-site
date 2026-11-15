@@ -4,7 +4,7 @@
       ><span class="site-mark" aria-hidden="true"></span>{{ site.name }}</a
     >
     @if (kind() === 'checkout') {
-    <a class="site-ask" [href]="telegramUrl">Вопрос по заказу</a>
+    <a class="site-ask action" [href]="telegramUrl">Вопрос по заказу</a>
     } @else {
     <!-- Меню: на телефоне — кнопка <details> раскрывает список ниже (CSS: [open] + nav), на компьютере список виден всегда -->
     <details class="site-menu" #menu>

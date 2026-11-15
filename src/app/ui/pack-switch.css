@@ -40,6 +40,14 @@ app-pack-switch .caption {
   font-weight: 400;
 }
 
+app-pack-switch .saving {
+  min-height: 1em;
+  color: var(--honey);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
 app-pack-switch .option:has(:checked) {
   background: var(--surface);
   color: var(--ink);

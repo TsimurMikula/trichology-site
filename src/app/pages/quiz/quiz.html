@@ -1,8 +1,8 @@
-<main class="page narrow quiz" [class.has-bar]="offer() !== null">
+<main class="page narrow quiz">
   @switch (phase()) { @case ('question') { @if (question(); as q) {
   <div class="top">
     @if (q.number > 1) {
-    <button type="button" class="link" (click)="back()">Назад</button>
+    <button type="button" class="action" (click)="back()">Назад</button>
     } @else {
     <span></span>
     }
@@ -35,15 +35,15 @@
   </details>
   } } @case ('profile') {
   <div class="top">
-    <button type="button" class="link" (click)="back()">Назад</button>
+    <button type="button" class="action" (click)="back()">Назад</button>
   </div>
   <h1 class="question">Ваши ответы</h1>
   <p class="said">Вы ответили: {{ summary() }}.</p>
   <p class="thinking" role="status">Подбираем средство…</p>
   } @case ('result') {
   <div class="top">
-    <button type="button" class="link" (click)="back()">Назад</button>
-    <button type="button" class="link" (click)="restart()">Пройти заново</button>
+    <button type="button" class="action" (click)="back()">Назад</button>
+    <button type="button" class="action" (click)="restart()">Пройти заново</button>
   </div>
   @if (offer(); as o) {
   <h1 class="question">По вашим ответам подходит: {{ o.product.name }}</h1>
@@ -67,54 +67,56 @@
   <p class="note">{{ o.rec.note }}</p>
   }
 
-  <div class="course">
-    <app-pack-switch [options]="o.options" [(selected)]="selected" />
-    <app-price-line [price]="price()" [perDay]="perDay()" />
-    <p class="gift" [class.empty]="!gift()">@if (gift(); as text) {🎁 {{ text }}}</p>
-  </div>
-  <p class="stock">В наличии, доставим {{ deliveryWhen() }}</p>
-
-  @if (o.addons.length > 0) {
-  <h2 class="block-title">Применяют вместе</h2>
-  @for (addon of o.addons; track addon.product.id; let i = $index) {
-  <label class="addon">
-    <input type="checkbox" [checked]="addonOn()[i]" (change)="toggleAddon(i)" />
-    @if (addon.product.images[0]; as photo) {
-    <app-photo class="addon-photo" [src]="photo.src" alt="" sizes="5rem" />
-    }
-    <span class="addon-text">
-      <b>{{ addon.product.name }}</b>
-      <small>{{ addon.product.purpose }}</small>
-    </span>
-    <b class="addon-price">+{{ addon.priceText }}</b>
-  </label>
-  } }
-  <p class="to-free">
-    @if (toFree() > 0) { До бесплатной доставки {{ formatPrice(toFree()) }} } @else { Доставка
-    бесплатно }
-  </p>
-
+  <!-- Сначала всё о товаре, покупка — внизу (N60) -->
   <h2 class="block-title">Почему это средство</h2>
   <ul class="reasons">
     @for (reason of o.rec.reasons; track reason) {
     <li>{{ reason }}</li>
     }
   </ul>
+  @for (part of o.about; track part.id) {
+  <h2 class="block-title">{{ part.title }}</h2>
+  <p class="about">{{ part.text }}</p>
+  }
+  <app-timeline-block class="result-course" [block]="course" />
+  @if (o.product.courseNote; as note) {
+  <p class="note">{{ note }}</p>
+  }
+
+  <h2 class="block-title buy-title">Сколько заказать</h2>
+  <app-buy-box
+    [product]="o.product"
+    [(selected)]="selected"
+    [extra]="addonsTotal()"
+    (ordered)="order($event)"
+  >
+    @if (o.addons.length > 0) {
+    <h2 class="block-title">Применяют вместе</h2>
+    @for (addon of o.addons; track addon.product.id; let i = $index) {
+    <label class="addon">
+      <input type="checkbox" [checked]="addonOn()[i]" (change)="toggleAddon(i)" />
+      @if (addon.product.images[0]; as photo) {
+      <app-photo class="addon-photo" [src]="photo.src" alt="" sizes="5rem" />
+      }
+      <span class="addon-text">
+        <b>{{ addon.product.name }}</b>
+        <small>{{ addon.product.purpose }}</small>
+      </span>
+      <b class="addon-price">+{{ addon.priceText }}</b>
+    </label>
+    } }
+  </app-buy-box>
+
   <p class="disclaimer">{{ quiz.disclaimer }}</p>
   <p class="pay">{{ payLine }}</p>
   <p class="more">
-    <a [routerLink]="['/tovar', o.product.slug]">Подробнее о средстве</a>
+    <a class="action" [routerLink]="['/tovar', o.product.slug]">Подробнее о средстве</a>
     @if (features.saveQuizToTelegram) {
-    <a [href]="shareUrl()" target="_blank" rel="noopener"
+    <a class="action" [href]="shareUrl()" target="_blank" rel="noopener"
       >Сохранить себе в Telegram (в Избранное)</a
     >
     }
   </p>
-
-  <app-sticky-bar label="с доставкой" [value]="total()">
-    <!-- Ссылка, а не кнопка: нажатие до загрузки скриптов тоже ведёт в заказ -->
-    <a class="button" [href]="orderHref()" (click)="order($event)">Заказать</a>
-  </app-sticky-bar>
   } @else if (recommendation(); as advice) { @if (advice.kind === 'advice') {
   <h1 class="question">{{ advice.title }}</h1>
   <p class="said">Вы ответили: {{ summary() }}.</p>
@@ -128,7 +130,7 @@
     }
   </div>
   <p class="disclaimer">{{ quiz.disclaimer }}</p>
-  <p class="more"><a routerLink="/tovary">Все товары и цены</a></p>
+  <p class="more"><a class="action" routerLink="/tovary">Все товары и цены</a></p>
   } @else {
   <p class="disclaimer">{{ quiz.disclaimer }}</p>
   <a class="button" routerLink="/tovary">Посмотреть все товары и цены</a>

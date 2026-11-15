@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { LOTION, fillRecipient, submitOrder } from './helpers';
 
 const HIDDEN_ID = 'shampoo-x-oily';
+const SERUM = '/tovar/syvorotka-v-ampulah-x';
 
 test.describe('входы из рекламы: параметры ссылки', () => {
   test('kol, promo, utm и метка клика: фасовка выбрана, код и источник попали в заказ', async ({
@@ -38,10 +39,9 @@ test.describe('входы из рекламы: параметры ссылки',
   test('неверные kol и promo не ломают страницу', async ({ page }) => {
     await page.goto(`${LOTION}?kol=77&promo=%3Cscript%3E`);
     await expect(page.getByRole('radio', { name: /3 флакона/ })).toBeChecked();
-    await page.getByRole('link', { name: 'Заказать' }).first().click();
-    await expect(
-      page.getByRole('heading', { name: 'Лосьон против выпадения, 100 мл' }),
-    ).toBeVisible();
+    await page.locator('.button.order').click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ваш заказ');
+    await expect(page.locator('.line')).toContainText('Лосьон против выпадения, 100 мл');
     await expect(page.getByLabel('Промокод')).toBeHidden();
   });
 
@@ -83,13 +83,8 @@ test.describe('посадочные из блоков', () => {
     expect(response?.status()).toBe(200);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Густота бороды');
     const titles = await page.locator('main h2').allTextContents();
-    expect(titles).toEqual([
-      'О применении',
-      'Как заказать',
-      'Чего ждать',
-      'Что выбрать',
-      'Вопросы',
-    ]);
+    // Повтора Kirkland строкой под первым экраном больше нет (N60)
+    expect(titles).toEqual(['О применении', 'Как заказать', 'Чего ждать', 'Вопросы']);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       'https://gustota.by/boroda',
@@ -101,18 +96,39 @@ test.describe('посадочные из блоков', () => {
     page,
   }) => {
     await page.goto('/minoksidil');
-    const hero = page.getByRole('link', { name: 'Заказать', exact: true });
+    const hero = page.locator('.button.order');
     await expect(hero).toHaveAttribute('href', '/zakaz?tovar=kirkland-5&kol=3');
     await page.goto('/minoksidil?kol=6');
+    await expect(page.getByRole('radio', { name: /6 флаконов/ })).toBeChecked();
     await expect(hero).toHaveAttribute('href', '/zakaz?tovar=kirkland-5&kol=6');
     await hero.click();
     await expect(page.getByText(/Миноксидил.*6 флаконов/)).toBeVisible();
   });
 
+  test('первый экран витрины — тот же блок покупки, что на карточке: фасовка, экономия, подарок (N60)', async ({
+    page,
+  }) => {
+    await page.goto('/minoksidil');
+    await page.waitForLoadState('networkidle');
+    const hero = page.locator('app-hero-block');
+    await expect(hero.getByRole('radio', { name: /3 флакона/ })).toBeChecked();
+    await expect(hero.locator('p.saving')).toHaveText('165 BYN экономия 15 BYN');
+    await expect(hero.getByText('🎁 Дермароллер в подарок')).toBeVisible();
+    await hero.getByText('1 флакон').click();
+    await expect(hero.locator('.button.order')).toHaveAttribute(
+      'href',
+      '/zakaz?tovar=kirkland-5&kol=1',
+    );
+    await hero.locator('.button.order').click();
+    await expect(page).toHaveURL(/\/zakaz/);
+    await expect(page.locator('.line select')).toHaveValue('1');
+  });
+
   test('скрытый товар в списке витрины не показывается и ничего не ломает', async ({ page }) => {
     const response = await page.goto('/minoksidil');
     expect(response?.status()).toBe(200);
-    await expect(page.locator('app-product-row')).toHaveCount(2);
+    // Товары ниже первого экрана — карточками «Подробнее», как в каталоге (N60)
+    await expect(page.locator('app-products-block app-product-card')).toHaveCount(2);
     await expect(page.getByText('Шампунь')).toHaveCount(0);
   });
 
@@ -129,51 +145,48 @@ test.describe('посадочные из блоков', () => {
 });
 
 test.describe('несколько позиций в заказе', () => {
-  test('«В заказ» кладёт 1 шт.; фасовка меняется в строке; «убрать» работает', async ({ page }) => {
+  test('«Добавить ещё товар» → второй товар своей фасовкой; фасовка меняется в строке; «Убрать» работает', async ({
+    page,
+  }) => {
     await page.goto('/minoksidil');
-    await page.waitForLoadState('networkidle'); // «В заказ» работает с JS: ждём гидратацию (иначе это обычная ссылка)
-    const lotion = page.locator('app-product-row', { hasText: 'Лосьон против выпадения' });
-    const serum = page.locator('app-product-row', { hasText: 'Сыворотка' });
-    await lotion.getByRole('link', { name: 'В заказ', exact: true }).click();
-    await expect(lotion.getByRole('link', { name: /В заказе/ })).toBeVisible();
-    await serum.getByRole('link', { name: 'В заказ', exact: true }).click();
-    await expect(page).toHaveURL(/\/minoksidil$/);
-
-    await lotion.getByRole('link', { name: /В заказе/ }).click();
-    await expect(page).toHaveURL(/\/zakaz$/);
-    await expect(page.locator('.line')).toHaveCount(2);
-    // 95 + 130 + доставка 5 (бесплатно от 300)
-    await expect(page.locator('.row.sum')).toContainText('230 BYN');
-
-    await page
-      .locator('.line', { hasText: 'Лосьон' })
-      .getByRole('combobox')
-      .selectOption({ label: '3 флакона — 270 BYN' });
-    // 270 + 130 = 400 — выше порога бесплатной доставки
-    await expect(page.locator('.row.sum')).toContainText('400 BYN');
-
-    await page
-      .locator('.line', { hasText: 'Сыворотка' })
-      .getByRole('button', { name: 'убрать' })
-      .click();
-    await expect(page.locator('.line')).toHaveCount(1);
-    await expect(page.locator('.row.sum')).toContainText('275 BYN');
+    await page.waitForLoadState('networkidle'); // «Заказать» с JS кладёт в черновик и помнит витрину
+    await page.locator('app-hero-block .button.order').click();
+    await expect(page).toHaveURL(/\/zakaz/);
     await expect(page.getByRole('link', { name: 'Добавить ещё товар' })).toHaveAttribute(
       'href',
       '/minoksidil',
     );
+    await page.goto(SERUM);
+    await page.waitForLoadState('networkidle');
+    await page.getByRole('radio', { name: /1 упаковка/ }).check({ force: true });
+    await page.locator('.button.order').click();
+    await expect(page).toHaveURL(/\/zakaz$/);
+    await expect(page.locator('.line')).toHaveCount(2);
+    // 150 + 130 = 280 + доставка 5 (бесплатно от 300)
+    await expect(page.locator('.row.sum')).toContainText('285 BYN');
+
+    await page
+      .locator('.line', { hasText: 'Сыворотка' })
+      .getByRole('combobox')
+      .selectOption({ label: '3 упаковки — 360 BYN' });
+    // 150 + 360 = 510 — выше порога бесплатной доставки
+    await expect(page.locator('.row.sum')).toContainText('510 BYN');
+
+    await page
+      .locator('.line', { hasText: 'Сыворотка' })
+      .getByRole('button', { name: 'Убрать' })
+      .click();
+    await expect(page.locator('.line')).toHaveCount(1);
+    await expect(page.locator('.row.sum')).toContainText('155 BYN');
   });
 
   test('после смены фасовки заказ уходит с новой фасовкой и своим номером попытки', async ({
     page,
   }) => {
-    await page.goto('/minoksidil');
+    await page.goto(SERUM);
     await page.waitForLoadState('networkidle');
-    await page
-      .locator('app-product-row', { hasText: 'Сыворотка' })
-      .getByRole('link', { name: 'В заказ', exact: true })
-      .click();
-    await page.getByRole('link', { name: /В заказе/ }).click();
+    await page.locator('.button.order').click();
+    await expect(page).toHaveURL(/\/zakaz$/);
     await page.getByRole('combobox').selectOption({ index: 1 });
     await fillRecipient(page);
     const order = await submitOrder(page);
@@ -184,7 +197,9 @@ test.describe('несколько позиций в заказе', () => {
 test.describe('посадочная без JavaScript (как видит поиск и медленный телефон)', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('/minoksidil: H1, блоки, ссылки «Заказать» и «В заказ», описание', async ({ page }) => {
+  test('/minoksidil: H1, блоки, «Заказать» с фасовкой, карточки товаров, описание', async ({
+    page,
+  }) => {
     await page.goto('/minoksidil');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Миноксидил 5% для мужчин');
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -192,14 +207,13 @@ test.describe('посадочная без JavaScript (как видит пои�
       /миноксидил/i,
     );
     await expect(page.getByText('Доставка 5 BYN.')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Заказать', exact: true })).toHaveAttribute(
+    await expect(page.locator('app-hero-block .button.order')).toHaveAttribute(
       'href',
       '/zakaz?tovar=kirkland-5&kol=3',
     );
-    await expect(
-      page
-        .locator('app-product-row', { hasText: 'Сыворотка' })
-        .getByRole('link', { name: 'В заказ', exact: true }),
-    ).toHaveAttribute('href', '/zakaz?tovar=serum-x-10&kol=1');
+    await expect(page.getByRole('link', { name: /Подробнее: Сыворотка/ })).toHaveAttribute(
+      'href',
+      '/tovar/syvorotka-v-ampulah-x',
+    );
   });
 });

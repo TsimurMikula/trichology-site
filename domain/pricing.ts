@@ -81,6 +81,27 @@ export const formatPerDay = (kopecksPerDay: number): string =>
 /** Курс в месяцах для подписи фасовки: 84 дня → 3. */
 export const courseMonths = (courseDays: number): number => Math.round(courseDays / 30);
 
+export interface PackChoice {
+  /** «3 флакона» */
+  label: string;
+  /** «курс 3 мес.»; без курса (меньше 2 мес. или нет срока с упаковки) — цена фасовки. */
+  caption: string;
+  /** «−15 BYN» — экономия против покупки по одной; null — нет. */
+  saving: string | null;
+}
+
+/** Подписи фасовок для выбора — одно правило для всех товаров (п. 7б.5: не «выгоднее», а цифра). */
+export const packChoices = (product: Product): PackChoice[] =>
+  product.packs.map((pack) => {
+    const view = packView(product, pack);
+    const months = view.courseDays === null ? 0 : courseMonths(view.courseDays);
+    return {
+      label: unitsLabel(view.units, product.unitNames),
+      caption: months >= 2 ? `курс ${String(months)} мес.` : formatPrice(view.price),
+      saving: view.saving > 0 ? `−${formatPrice(view.saving)}` : null,
+    };
+  });
+
 /** Позиция в запросе: товар + фасовка (штук). */
 export interface OrderLine {
   productId: string;
@@ -212,3 +233,14 @@ export const toFreeDelivery = (
   goodsKopecks: number,
   d: Pick<Delivery, 'price' | 'freeFrom'>,
 ): number => (deliveryTotal(goodsKopecks, d) === 0 ? 0 : toKopecks(d.freeFrom) - goodsKopecks);
+
+/** Строка у «Заказать»: «Доставка 5 BYN · до бесплатной ещё 30 BYN» или «Доставка бесплатно». */
+export const deliveryNote = (
+  goodsKopecks: number,
+  d: Pick<Delivery, 'price' | 'freeFrom'>,
+): string => {
+  const cost = deliveryTotal(goodsKopecks, d);
+  return cost === 0
+    ? 'Доставка бесплатно'
+    : `Доставка ${formatPrice(cost)} · до бесплатной ещё ${formatPrice(toFreeDelivery(goodsKopecks, d))}`;
+};

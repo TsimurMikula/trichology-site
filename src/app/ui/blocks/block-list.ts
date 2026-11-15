@@ -47,14 +47,15 @@ import { WhyBlock } from './why';
             <app-quiz-chips-block [block]="block" [page]="entry()" />
           }
           @case ('hero') {
-            <app-hero-block [block]="block" [product]="product(block.productId)" [kol]="kol()" />
-          }
-          @case ('products') {
-            <app-products-block
+            <app-hero-block
               [block]="block"
-              [products]="products(block.productIds)"
+              [product]="product(block.productId)"
+              [kol]="kol()"
               [entry]="entry()"
             />
+          }
+          @case ('products') {
+            <app-products-block [block]="block" [products]="products(block.productIds)" />
           }
           @case ('steps') {
             <app-steps-block [block]="block" />

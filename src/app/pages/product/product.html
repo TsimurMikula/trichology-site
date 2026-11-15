@@ -1,4 +1,4 @@
-<main class="page" [class.has-bar]="available()">
+<main class="page">
   <app-crumbs [items]="breadcrumbs()" />
 
   @if (!shown()) {
@@ -28,24 +28,7 @@
       <p class="safe">{{ safeLabel }}</p>
       }
 
-      <app-pack-switch [options]="options()" [(selected)]="selected" />
-      <div class="price-row">
-        <app-price-line [price]="price()" [perDay]="perDay()" />
-        <p class="saving" [class.empty]="!saving()">
-          @if (saving(); as s) {
-          <s>{{ s.full }}</s> экономия {{ s.amount }} }
-        </p>
-      </div>
-      <p class="gift" [class.empty]="!gift()">@if (gift(); as text) {🎁 {{ text }}}</p>
-
-      @if (available()) {
-      <p class="stock">В наличии, доставим {{ deliveryWhen() }}</p>
-      <p class="delivery-line">{{ deliveryLine() }}</p>
-      <!-- Ссылка, а не кнопка: нажатие до загрузки скриптов тоже ведёт в заказ -->
-      <a class="button order" [href]="orderHref()" (click)="order($event)">Заказать</a>
-      } @else {
-      <p class="stock out">Сейчас нет в наличии</p>
-      }
+      <app-buy-box [product]="product()" [(selected)]="selected" (ordered)="order($event)" />
 
       <ul class="checks">
         @for (line of trust; track line.title) {
@@ -105,11 +88,7 @@
     </section>
   </div>
 
-  @if (available()) {
-  <app-sticky-bar class="phone-only" label="с доставкой" [value]="total()">
-    <a class="button" [href]="orderHref()" (click)="order($event)">Заказать</a>
-  </app-sticky-bar>
-  } } @if (!available() && similar().length > 0) {
+  } @if (!available() && similar().length > 0) {
   <h2 class="block-title">Похожие товары</h2>
   <div class="cards">
     @for (item of similar(); track item.id) {

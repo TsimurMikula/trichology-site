@@ -30,7 +30,6 @@ const packSchema = v.strictObject({
   price: v.optional(money), // нет — штуки × цена
   default: v.optional(v.boolean()),
   gift: v.optional(text),
-  badge: v.optional(text),
 });
 
 const productSchema = v.strictObject({
@@ -136,6 +135,8 @@ export const cardSchema = v.strictObject({
     items: items(v.strictObject({ when: text, text })),
     note: v.optional(text),
   }),
+  /** Разделы товара (`sections[].id`), которые итог подбора показывает до покупки (N60): «Кому подходит», «Как применять». */
+  quizSections: v.array(key),
 });
 
 export const deliverySchema = v.pipe(
@@ -258,8 +259,6 @@ const blockSchema = v.variant('type', [
     type: v.literal('products'),
     ...blockBase,
     title: blockTitle,
-    /** Списком с «В заказ» (по умолчанию) или карточками с фото и «Подробнее». */
-    layout: v.optional(v.picklist(['list', 'cards'])),
     productIds: items(id),
   }),
   v.strictObject({

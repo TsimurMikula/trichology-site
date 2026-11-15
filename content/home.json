@@ -68,7 +68,6 @@
     {
       "type": "products",
       "title": "С чего обычно начинают",
-      "layout": "cards",
       "productIds": ["lotion-x-100", "serum-x-10", "kirkland-5"]
     },
     {

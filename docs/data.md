@@ -23,7 +23,7 @@
   "packs": [
     { "units": 1 },                  // без price → units × price
     { "units": 3, "price": 270, "default": true, "gift": "Мерная пипетка и памятка" },
-    { "units": 6, "price": 510, "badge": "выгоднее" }
+    { "units": 6, "price": 510 }
   ],
   "components": [],                  // bundle: [{ "productId": "…", "units": 3 }]
   "similar": ["serum-x-12"],         // пусто → товары того же раздела
@@ -38,7 +38,7 @@
 
 **collections.json** (шаблон один для всех): `[{ "path": "/protiv-vypadeniya/syvorotki", "parent": "/protiv-vypadeniya", "filter": { "section": ["vypadenie"], "type": ["serum", "ampoules"] }, "h1": "…", "intro": "…", "text": "…", "faq": [...], "seo": {...} }]`. Индексируется, только если ≥ 2 видимых товаров и есть `text`; иначе страница есть, но `noindex` (и «Сейчас нет» + соседние подборки, если товаров 0).
 
-**Страницы из блоков — `home.json`, `landings.json`, `pages.json` (ADR 0006):** у `landings.json` и `pages.json` схема одна — `{ "path", "h1"?, "seo", "noindex"?, "blocks" }`; главная — `{ seo, blocks }`. У любого блока необязательные `tone` (`soft` / `dark`) и `anchor` (якорь, уникален на странице); у `links` — `layout` (`list` / `tiles`); блок `contacts` без полей берёт контакты из `site.json`. Пример: `{ "path": "/boroda", "seo": {...}, "blocks": [{ "type": "hero", "headline": "…", "productId": "kirkland-5" }, { "type": "products", "productIds": ["kirkland-5"] }, { "type": "timeline", "items": [...] }, { "type": "faq", "items": [...] }] }`. Виды блоков — в §8в. Неизвестный вид или неверные данные блока роняют сборку.
+**Страницы из блоков — `home.json`, `landings.json`, `pages.json` (ADR 0006):** у `landings.json` и `pages.json` схема одна — `{ "path", "h1"?, "seo", "noindex"?, "blocks" }`; главная — `{ seo, blocks }`. У любого блока необязательные `tone` (`soft` / `dark`) и `anchor` (якорь, уникален на странице); у `links` — `layout` (`list` / `tiles`); блок `contacts` без полей берёт контакты из `site.json`; `products` — всегда карточками «Подробнее» (N60); `hero` — блок покупки с выбором фасовки (`?kol=`). Пример: `{ "path": "/boroda", "seo": {...}, "blocks": [{ "type": "hero", "headline": "…", "productId": "kirkland-5" }, { "type": "products", "productIds": ["serum-x-10"] }, { "type": "timeline", "items": [...] }, { "type": "faq", "items": [...] }] }`. Виды блоков — в §8в. Неизвестный вид или неверные данные блока роняют сборку.
 
 **quiz.json** (схема — `quizSchema`, пример — сам `content/quiz.json`):
 ```jsonc

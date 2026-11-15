@@ -11,6 +11,8 @@
     />
     <span class="label">{{ option.label }}</span>
     <small class="caption">{{ option.caption }}</small>
+    <!-- Экономия против покупки по одной (N60); пустая строка держит одну высоту у всех вариантов -->
+    <small class="saving">{{ option.saving ?? '' }}</small>
   </label>
   }
 </fieldset>

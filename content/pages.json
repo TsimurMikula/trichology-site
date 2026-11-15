@@ -264,14 +264,8 @@
       },
       {
         "type": "products",
-        "title": "Блок products — товары",
+        "title": "Блок products — товары карточками",
         "productIds": ["lotion-x-100", "serum-x-10", "shampoo-x-oily"]
-      },
-      {
-        "type": "products",
-        "layout": "cards",
-        "title": "Блок products карточками (layout: cards)",
-        "productIds": ["lotion-x-100", "serum-x-10", "kirkland-5"]
       },
       {
         "type": "steps",

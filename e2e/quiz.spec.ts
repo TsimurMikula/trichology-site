@@ -7,6 +7,23 @@ const open = async (page: Page, url: string) => {
   await page.waitForLoadState('networkidle');
 };
 
+/**
+ * Держит файлы по шаблону, пока тест их не отпустит: так видно готовую страницу до стилей и гидратации.
+ * Ждать `domcontentloaded` с задержкой нельзя — модульные скрипты его откладывают, и к нему всё уже загружено.
+ */
+const holdAssets = async (page: Page, pattern: RegExp): Promise<() => void> => {
+  const held: (() => void)[] = [];
+  let open = false;
+  await page.route(pattern, async (route) => {
+    if (!open) await new Promise<void>((resolve) => held.push(resolve));
+    await route.continue();
+  });
+  return () => {
+    open = true;
+    for (const go of held) go();
+  };
+};
+
 const pick = (page: Page, label: string) => page.getByRole('button', { name: label }).click();
 
 test.describe('подбор', () => {
@@ -30,7 +47,7 @@ test.describe('подбор', () => {
       'По вашим ответам подходит: Миноксидил 5 % Kirkland, 60 мл',
     );
     await expect(page).toHaveURL(/\?o=cel-rost_pol-muzh_gde-makushka_kak-gody_kozha-normalnaya$/);
-    await page.getByRole('link', { name: 'Заказать' }).click();
+    await page.locator('.button.order').click();
     await expect(page).toHaveURL(/\/zakaz$/);
     await expect(page.locator('.line')).toContainText('Миноксидил 5 % Kirkland, 60 мл');
     await expect(page.locator('.line select')).toHaveValue('3');
@@ -66,27 +83,30 @@ test.describe('подбор', () => {
     );
   });
 
-  test('?cel= — первый вопрос не мелькает, пока грузится скрипт (п. 7а.2)', async ({ page }) => {
-    // Скрипты задерживаем: так видно, что показывает готовая страница до гидратации
-    await page.route('**/*.js', async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      await route.continue();
-    });
-    await page.goto('/podbor?cel=rost', { waitUntil: 'domcontentloaded' });
-    // Снимок сразу, без ожидания: скрипт ещё не пришёл
-    expect(await page.getByRole('heading', { name: 'Что вас беспокоит?' }).isVisible()).toBe(false);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Для кого подбираем?', {
-      timeout: 10_000,
-    });
+  test('?cel= — первый вопрос не мелькает, пока грузятся стили и скрипт (п. 7а.2, 7б.1)', async ({
+    page,
+  }) => {
+    // Полный файл стилей пришёл, скрипт — ещё нет; и до стилей (в HTML — только критический CSS)
+    for (const pattern of [/\.js$/, /\.(css|js)$/]) {
+      const release = await holdAssets(page, pattern);
+      await page.goto('/podbor?cel=rost', { waitUntil: 'commit' });
+      // По тегу, не по роли: скрытый заголовок роль не находит — ждала бы, пока страховка снимет класс
+      const first = page.locator('h1', { hasText: 'Что вас беспокоит?' });
+      await first.waitFor({ state: 'attached' });
+      expect(await first.isVisible(), String(pattern)).toBe(false);
+      release();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Для кого подбираем?');
+    }
   });
 
-  test('без ?cel= и ?o= первый вопрос виден сразу, до скрипта', async ({ page }) => {
-    await page.route('**/*.js', async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      await route.continue();
-    });
-    await page.goto('/podbor?ot=tovar', { waitUntil: 'domcontentloaded' });
-    expect(await page.getByRole('heading', { name: 'Что вас беспокоит?' }).isVisible()).toBe(true);
+  test('без ?cel= и ?o= первый вопрос виден сразу, до стилей и скрипта', async ({ page }) => {
+    const release = await holdAssets(page, /\.(css|js)$/);
+    await page.goto('/podbor?ot=tovar', { waitUntil: 'commit' });
+    // По тегу, не по роли: скрытый заголовок роль не находит — ждала бы, пока страховка снимет класс
+    const first = page.locator('h1', { hasText: 'Что вас беспокоит?' });
+    await first.waitFor({ state: 'attached' });
+    expect(await first.isVisible()).toBe(true);
+    release();
   });
 
   test('пока нет товаров «можно при беременности», вопроса о беременности нет (N58)', async ({
@@ -111,16 +131,38 @@ test.describe('подбор', () => {
     await expect(page.getByRole('heading', { name: 'Применяют вместе' })).toBeVisible();
     const serum = page.getByRole('checkbox', { name: /Сыворотка в ампулах/ });
     await expect(serum).not.toBeChecked();
-    await expect(page.locator('.to-free')).toHaveText('До бесплатной доставки 30 BYN');
+    await expect(page.locator('.delivery-line')).toHaveText(
+      'Доставка 5 BYN · до бесплатной ещё 30 BYN',
+    );
     await expect(page.locator('app-sticky-bar b')).toHaveText('275 BYN');
 
     await serum.check();
-    await expect(page.locator('.to-free')).toHaveText('Доставка бесплатно');
+    await expect(page.locator('.delivery-line')).toHaveText('Доставка бесплатно');
     await expect(page.locator('app-sticky-bar b')).toHaveText('400 BYN');
-    await page.getByRole('link', { name: 'Заказать' }).click();
+    await page.locator('.button.order').click();
     await expect(page).toHaveURL(/\/zakaz$/);
     await expect(page.locator('.line')).toHaveCount(2);
     await expect(page.locator('.lines')).toContainText('Сыворотка в ампулах');
+  });
+
+  test('итог: сначала всё о товаре, покупка внизу (N60)', async ({ page }) => {
+    await open(page, '/podbor?o=cel-vypadenie_pol-muzh_gde-vsya_kak-gody_kozha-normalnaya');
+    const order = await page
+      .locator('main h2')
+      .allTextContents()
+      .then((titles) => titles.map((t) => t.trim()));
+    expect(order).toEqual([
+      'Почему это средство',
+      'Кому подходит',
+      'Как применять',
+      'Когда ждать результат',
+      'Сколько заказать',
+      'Применяют вместе',
+    ]);
+    // «Заказать» — после «Применяют вместе»
+    const addon = await page.getByRole('heading', { name: 'Применяют вместе' }).boundingBox();
+    const button = await page.locator('.button.order').boundingBox();
+    expect(button?.y ?? 0).toBeGreaterThan(addon?.y ?? Infinity);
   });
 
   test('битый ?o= — подбор с начала', async ({ page }) => {

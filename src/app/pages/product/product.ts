@@ -13,27 +13,16 @@ import { parseEntryParams } from '../../../../domain/entry';
 import { breadcrumbJsonLd, productJsonLd } from '../../../../domain/jsonld';
 import { imageUrl } from '../../../../domain/images';
 import { fillTexts, textVars } from '../../../../domain/text';
-import {
-  deliveryTotal,
-  formatPerDay,
-  formatPrice,
-  orderHref,
-  packView,
-  toKopecks,
-} from '../../../../domain/pricing';
 import { Analytics } from '../../core/analytics';
 import { card } from '../../core/card-data';
 import { Catalog } from '../../core/catalog';
 import { Content } from '../../core/content';
-import { deliveryWhen } from '../../core/delivery-when';
 import { Draft } from '../../core/draft';
 import { Seo } from '../../core/seo';
 import { Crumbs } from '../../ui/crumbs';
-import { PackSwitch, packOptions } from '../../ui/pack-switch';
+import { BuyBox } from '../../ui/buy-box';
 import { Photo } from '../../ui/photo';
-import { PriceLine } from '../../ui/price-line';
 import { ProductCard } from '../../ui/product-card';
-import { StickyBar } from '../../ui/sticky-bar';
 import { FaqBlock } from '../../ui/blocks/faq';
 import { TimelineBlock } from '../../ui/blocks/timeline';
 
@@ -43,17 +32,7 @@ import { TimelineBlock } from '../../ui/blocks/timeline';
  */
 @Component({
   selector: 'app-product',
-  imports: [
-    RouterLink,
-    Crumbs,
-    PackSwitch,
-    Photo,
-    PriceLine,
-    ProductCard,
-    StickyBar,
-    TimelineBlock,
-    FaqBlock,
-  ],
+  imports: [RouterLink, BuyBox, Crumbs, Photo, ProductCard, TimelineBlock, FaqBlock],
   templateUrl: './product.html',
 })
 export class Product {
@@ -107,43 +86,11 @@ export class Product {
     ),
   );
 
-  protected readonly options = computed(() => packOptions(this.product()));
-
-  private readonly view = computed(() => {
-    const pack = this.product().packs[this.selected()];
-    if (!pack) throw new Error('Фасовка не выбрана');
-    return packView(this.product(), pack);
-  });
-
-  protected readonly price = computed(() => formatPrice(this.view().price));
-  protected readonly perDay = computed(() => {
-    const perDay = this.view().perDay;
-    return perDay === null ? null : formatPerDay(perDay);
-  });
-  protected readonly gift = computed(() => this.product().packs[this.selected()]?.gift);
-  /** Экономия курса против штук по отдельности: зачёркнутая цена и сумма; null — нет. */
-  protected readonly saving = computed(() => {
-    const { saving, fullPrice } = this.view();
-    return saving > 0 ? { full: formatPrice(fullPrice), amount: formatPrice(saving) } : null;
-  });
-  /** «Доставка 5 BYN, от 300 BYN — бесплатно» или «Доставка бесплатно», если фасовка дороже порога. */
-  protected readonly deliveryLine = computed(() =>
-    deliveryTotal(this.view().price, this.delivery) === 0
-      ? 'Доставка бесплатно'
-      : `Доставка ${formatPrice(toKopecks(this.delivery.price))}, от ${formatPrice(toKopecks(this.delivery.freeFrom))} — бесплатно`,
-  );
   protected readonly reviews = computed(() => this.product().reviews ?? []);
   protected readonly faq = computed((): BlockOf<'faq'> | null => {
     const items = this.product().faq;
     return items.length > 0 ? { type: 'faq', title: 'Вопросы', items } : null;
   });
-  protected readonly total = computed(() =>
-    formatPrice(this.view().price + deliveryTotal(this.view().price, this.delivery)),
-  );
-
-  /** В HTML — «за 2–4 дня»; точные даты ставим после показа (пререндер замораживает время). */
-  protected readonly deliveryWhen = deliveryWhen(this.delivery);
-
   protected readonly breadcrumbs = computed(() => {
     const section = this.section();
     return [
@@ -182,11 +129,11 @@ export class Product {
     if (index >= 0) this.selected.set(index);
   }
 
-  protected readonly orderHref = computed(() => orderHref(this.product().id, this.view().units));
-
   protected order(event: MouseEvent): void {
+    const pack = this.product().packs[this.selected()];
+    if (!pack) return;
     event.preventDefault();
-    const line = { productId: this.product().id, units: this.view().units };
+    const line = { productId: this.product().id, units: pack.units };
     this.draft.add(line, this.path());
     void this.router.navigate(['/zakaz']);
   }
