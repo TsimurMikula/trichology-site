@@ -1,12 +1,14 @@
 <app-pack-switch [options]="options()" [(selected)]="selected" />
 <div class="price-row">
   <app-price-line [price]="price()" [perDay]="perDay()" />
-  <p class="saving" [class.empty]="!saving()">
+  @if (hasSavings()) {
+  <p class="saving">
     @if (saving(); as s) {
     <s>{{ s.full }}</s> экономия {{ s.amount }} }
   </p>
+  }
 </div>
-<!-- Место под подарок держим, только если он есть хоть у одной фасовки: смена фасовки не двигает кнопку -->
+<!-- Место под экономию и подарок держим, только если они есть хоть у одной фасовки: смена фасовки не двигает кнопку -->
 @if (hasGifts()) {
 <p class="gift" [class.empty]="!gift()">@if (gift(); as text) {🎁 {{ text }}}</p>
 } @if (available()) {
@@ -15,8 +17,9 @@
 <p class="delivery-line">{{ deliveryLine() }}</p>
 <a class="button order" [href]="href()" (click)="ordered.emit($event)">Заказать</a>
 
+<!-- Дубль основной «Заказать»: вне порядка Tab — уехавшая за край окна панель не получает фокус (п. 8) -->
 <app-sticky-bar label="с доставкой" [value]="total()">
-  <a class="button" [href]="href()" (click)="ordered.emit($event)">Заказать</a>
+  <a class="button" tabindex="-1" [href]="href()" (click)="ordered.emit($event)">Заказать</a>
 </app-sticky-bar>
 } @else {
 <p class="stock out">Сейчас нет в наличии</p>

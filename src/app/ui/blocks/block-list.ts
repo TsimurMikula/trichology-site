@@ -85,8 +85,9 @@ import { WhyBlock } from './why';
       </section>
       @if (block.type === 'intro') {
         @let to = split(block.action.path);
+        <!-- Дубль кнопки первого экрана: вне порядка Tab — уехавшая за край окна не получает фокус (п. 8) -->
         <div class="pin">
-          <a class="button" [routerLink]="to.path" [fragment]="to.fragment">{{
+          <a class="button" tabindex="-1" [routerLink]="to.path" [fragment]="to.fragment">{{
             block.action.title
           }}</a>
         </div>

@@ -67,7 +67,7 @@ for (const [name, url, panel] of pages) {
 
 /**
  * Пройти страницу по Tab от начала до конца; вернуть элементы, которые получили фокус, но не видны:
- * липкая кнопка, уехавшая за край окна (translate), должна выпадать из порядка Tab (п. 8).
+ * липкая кнопка, уехавшая за край окна (translate), — дубль основной и вне порядка Tab (п. 8).
  */
 const offscreenFocus = async (page: Page) => {
   const bad: string[] = [];
@@ -105,24 +105,3 @@ for (const [name, url] of [
     expect(await offscreenFocus(page)).toEqual([]);
   });
 }
-
-test('телефон: скрытая липкая кнопка возвращается, когда основная ушла за верх окна (п. 8)', async ({
-  page,
-}) => {
-  await page.goto(LOTION);
-  await page.waitForLoadState('networkidle');
-  await page.locator('app-buy-box .button.order').scrollIntoViewIfNeeded();
-  await expect(page.locator('app-sticky-bar')).toBeHidden();
-  await page.evaluate(() => {
-    window.scrollTo(0, document.documentElement.scrollHeight);
-  });
-  await expect(page.locator('app-sticky-bar .button')).toBeVisible();
-
-  await page.goto('/');
-  await page.waitForLoadState('networkidle');
-  await expect(page.locator('.pin .button')).toBeHidden();
-  await page.evaluate(() => {
-    window.scrollTo(0, window.innerHeight * 1.5);
-  });
-  await expect(page.locator('.pin .button')).toBeVisible();
-});

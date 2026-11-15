@@ -56,6 +56,10 @@ export class BuyBox {
     const { saving, fullPrice } = this.view();
     return saving > 0 ? { full: formatPrice(fullPrice), amount: formatPrice(saving) } : null;
   });
+  /** Экономия есть хоть у одной фасовки: иначе строку не рисуем, а не держим пустое место. */
+  protected readonly hasSavings = computed(() =>
+    this.product().packs.some((p) => packView(this.product(), p).saving > 0),
+  );
   protected readonly gift = computed(() => this.product().packs[this.selected()]?.gift);
   protected readonly hasGifts = computed(() => this.product().packs.some((p) => p.gift));
   private readonly goods = computed(() => this.view().price + this.extra());
