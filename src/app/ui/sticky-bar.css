@@ -3,6 +3,7 @@ app-sticky-bar {
   right: 0;
   bottom: 0;
   left: 0;
+  z-index: var(--layer-sticky);
   border-top: 1px solid var(--line);
   background: var(--bg);
 }

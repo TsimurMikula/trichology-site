@@ -108,7 +108,7 @@
     top: 100%;
     right: 0;
     left: 0;
-    z-index: 10;
+    z-index: var(--layer-menu);
     display: grid;
     padding: var(--space-2) var(--gutter) var(--space-4);
     border-bottom: 1px solid var(--line);

@@ -58,7 +58,7 @@ app-block-list .pin-end {
     display: block;
     position: sticky;
     top: 100%;
-    z-index: 5;
+    z-index: var(--layer-sticky);
     height: 0;
   }
 
@@ -105,7 +105,7 @@ app-block-list .pin-end {
 
     app-block-list .pin .button {
       position: fixed;
-      z-index: 5;
+      z-index: var(--layer-sticky);
       right: 0;
       left: 0;
       animation:
