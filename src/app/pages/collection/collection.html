@@ -6,9 +6,12 @@
   <p class="pay">{{ payLine }}</p>
 
   <div class="cards">
-    @for (product of view().products; track product.id) {
+    @for (product of view().products; track product.id; let i = $index, last = $last) {
     <app-product-card [product]="product" />
-    } @empty {
+    <!-- Плитка подбора — после второй карточки (N59) -->
+    @if (i === 1 || (last && i < 1)) {
+    <app-quiz-hint [from]="quizFrom()" />
+    } } @empty {
     <p class="out">Сейчас нет в продаже</p>
     }
   </div>

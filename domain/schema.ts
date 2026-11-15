@@ -42,6 +42,8 @@ const productSchema = v.strictObject({
   name: text,
   brand: text,
   purpose: text,
+  /** Метка в сетке «тип · объём» — «Лосьон · 100 мл» (N59); одна, не список тегов. */
+  tag: v.optional(text),
   visible: v.boolean(),
   inStock: v.boolean(),
   price: money,
@@ -85,6 +87,8 @@ export const siteSchema = v.strictObject({
   payLine: text,
   /** Метка у товаров с pregnancySafe — в сетке и на карточке (N58); здесь, а не в card.json: сетка есть и в подборе. */
   pregnancySafeLabel: text,
+  /** Плитка внутри сетки каталога и подборок: «Не знаете, с чего начать?» → подбор (N59). */
+  quizHint: v.strictObject({ title: text, text, action: text }),
   /** Страница /tovary: все товары и цены. */
   catalog: v.strictObject({
     h1: text,

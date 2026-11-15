@@ -72,11 +72,14 @@ test('чипы на главной — первый вопрос подбора:
 
 test('телефон: кнопка подбора прилипает к низу только после первого экрана', async ({ page }) => {
   await page.goto('/');
+  await page.waitForLoadState('networkidle');
   const pin = page.locator('.pin a');
   const top = () => pin.evaluate((el) => el.getBoundingClientRect().top);
   const height = page.viewportSize()?.height ?? 0;
   expect(await top()).toBeGreaterThanOrEqual(height); // первый экран: кнопки внизу нет
-  await page.mouse.wheel(0, 1200);
+  await page.evaluate(() => {
+    window.scrollTo(0, 1200);
+  });
   await expect.poll(top).toBeLessThan(height);
   await expect(pin).toHaveAttribute('href', '/podbor');
   // Прибита к низу окна (fixed), а не прилипает в потоке (sticky + top: 100%): у sticky на телефоне,

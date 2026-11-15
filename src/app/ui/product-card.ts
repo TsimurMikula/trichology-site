@@ -5,7 +5,7 @@ import type { Product } from '../../../domain/schema';
 import { Content } from '../core/content';
 import { Photo } from './photo';
 
-/** Товар карточкой (главная, каталог, подборки, совет подбора): фото, название, для чего, цена штуки и курса, «Подробнее»; фото, название и кнопка ведут на карточку. */
+/** Товар карточкой (главная, каталог, подборки, совет подбора): фото, бренд, название, для чего, метка «тип · объём», цена штуки и курса, «Подробнее»; фото, название и кнопка ведут на карточку. */
 @Component({
   selector: 'app-product-card',
   imports: [Photo, RouterLink],
@@ -16,10 +16,14 @@ import { Photo } from './photo';
       </a>
     }
     <div class="in">
+      <p class="brand">{{ product().brand }}</p>
       <h3>
         <a [routerLink]="link()">{{ product().name }}</a>
       </h3>
       <p class="for">{{ product().purpose }}</p>
+      @if (product().tag; as tag) {
+        <p class="tag">{{ tag }}</p>
+      }
       @if (product().pregnancySafe) {
         <p class="safe">{{ safeLabel }}</p>
       }

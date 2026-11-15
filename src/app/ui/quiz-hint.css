@@ -1,0 +1,21 @@
+/* Плитка подбора внутри сетки товаров (N59): занимает место карточки */
+app-quiz-hint {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  justify-content: center;
+  padding: var(--space-6) var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--tint);
+}
+
+app-quiz-hint h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+app-quiz-hint p {
+  margin: 0;
+  color: var(--muted);
+}

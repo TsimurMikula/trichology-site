@@ -11,11 +11,12 @@ import { FaqBlock } from '../../ui/blocks/faq';
 import { TextBlock } from '../../ui/blocks/text';
 import { Crumbs } from '../../ui/crumbs';
 import { ProductCard } from '../../ui/product-card';
+import { QuizHint } from '../../ui/quiz-hint';
 
 /** Подборка (/protiv-vypadeniya/syvorotki): один шаблон для всех, данные — `collections.json`. */
 @Component({
   selector: 'app-collection',
-  imports: [RouterLink, Crumbs, FaqBlock, ProductCard, TextBlock],
+  imports: [RouterLink, Crumbs, FaqBlock, ProductCard, QuizHint, TextBlock],
   templateUrl: './collection.html',
 })
 export class CollectionPage {
@@ -31,6 +32,8 @@ export class CollectionPage {
   protected readonly path = computed(() =>
     this.sub() === undefined ? `/${this.slug()}` : `/${this.slug()}/${this.sub() ?? ''}`,
   );
+  /** Плитка подбора: `ot` — адрес подборки без «/» (не utm, N39). */
+  protected readonly quizFrom = computed(() => this.path().replace(/^\//, ''));
   protected readonly collection = computed(() => {
     const found = collections.find((c) => c.path === this.path());
     if (!found) throw new Error(`Нет подборки «${this.path()}»`);

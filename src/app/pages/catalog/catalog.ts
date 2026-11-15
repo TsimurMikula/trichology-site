@@ -8,13 +8,14 @@ import { Content } from '../../core/content';
 import { Seo } from '../../core/seo';
 import { Crumbs } from '../../ui/crumbs';
 import { ProductCard } from '../../ui/product-card';
+import { QuizHint } from '../../ui/quiz-hint';
 
 const PATH = '/tovary';
 
 /** «Все товары и цены» (/tovary): видимые товары по разделам; фильтры — обычные ссылки на подборки. */
 @Component({
   selector: 'app-catalog',
-  imports: [RouterLink, Crumbs, ProductCard],
+  imports: [RouterLink, Crumbs, ProductCard, QuizHint],
   templateUrl: './catalog.html',
 })
 export class CatalogPage {

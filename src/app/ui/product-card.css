@@ -95,3 +95,22 @@ app-product-card .safe {
   color: var(--ink);
   font-size: var(--fs-small);
 }
+
+/* Бренд над названием и метка «тип · объём» (N59) */
+app-product-card .brand {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+
+app-product-card .tag {
+  justify-self: start;
+  width: fit-content;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  color: var(--muted);
+  font-size: var(--fs-small);
+}

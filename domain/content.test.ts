@@ -16,6 +16,11 @@ const valid = (): ContentInput => ({
     sections: [{ id: 'vypadenie', title: 'Против выпадения', path: '/protiv-vypadeniya' }],
     payLine: 'Оплата на почте при получении. Доставка {delivery.price} BYN.',
     pregnancySafeLabel: 'Можно при беременности и ГВ — по инструкции',
+    quizHint: {
+      title: 'Не знаете, с чего начать?',
+      text: 'Ответьте на вопросы.',
+      action: 'Подбор',
+    },
     catalog: {
       h1: 'Все товары и цены',
       intro: 'Цены в BYN.',

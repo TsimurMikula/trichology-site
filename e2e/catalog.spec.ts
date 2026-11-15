@@ -35,6 +35,27 @@ test.describe('каталог /tovary', () => {
     await expect(page).toHaveURL(/\/zakaz$/);
   });
 
+  test('карточка в сетке: бренд и метка «тип · объём»; плитка подбора внутри сетки (N59)', async ({
+    page,
+  }) => {
+    await page.goto('/tovary');
+    const lotion = page.locator('app-product-card', { hasText: 'Лосьон против выпадения' });
+    await expect(lotion.locator('.brand')).toHaveText('Бренд-пример');
+    await expect(lotion.locator('.tag')).toHaveText('Лосьон · 100 мл');
+    const hint = page.locator('.cards app-quiz-hint');
+    await expect(hint).toHaveCount(1);
+    await expect(hint.getByRole('heading')).toHaveText('Не знаете, с чего начать?');
+    await expect(hint.getByRole('link', { name: 'Подбор за 1 минуту' })).toHaveAttribute(
+      'href',
+      '/podbor?ot=tovary',
+    );
+    // плитка — после второй карточки
+    await expect(page.locator('.cards').first().locator(':scope > *').nth(2)).toHaveJSProperty(
+      'tagName',
+      'APP-QUIZ-HINT',
+    );
+  });
+
   test('ссылка «Товары» в шапке ведёт в каталог', async ({ page }) => {
     await page.goto('/minoksidil');
     const link = page.locator('header').getByRole('link', { name: 'Товары' });
