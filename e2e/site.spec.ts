@@ -35,9 +35,24 @@ test('заголовки защиты и noindex в тестовом окруж�
   }
 });
 
-test('CSP не блокирует страницу', async ({ page }) => {
+// Встроенные скрипты (в том числе повтор нажатий до запуска JS, N62) — по хешам в worker/src/headers.ts
+test('CSP не блокирует страницы', async ({ page }) => {
   const violations = watchCsp(page);
-  await page.goto('/');
+  for (const url of [
+    '/',
+    '/tovary',
+    '/minoksidil',
+    '/podbor',
+    '/podbor/rost',
+    '/podbor?cel=rost',
+  ]) {
+    await page.goto(url);
+    await page.waitForLoadState('networkidle');
+  }
+  // Нажатие на /podbor/rost: ответ записывается, переход ко 2-му вопросу без ошибок
+  await page.goto('/podbor/rost');
+  await page.waitForLoadState('networkidle');
+  await page.locator('main button, main a.chip').first().click();
   await page.waitForLoadState('networkidle');
   expect(violations).toEqual([]);
 });

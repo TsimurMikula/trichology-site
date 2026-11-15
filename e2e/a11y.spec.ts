@@ -19,7 +19,9 @@ const PAGES = [
   '/protiv-vypadeniya',
   LOTION,
   '/minoksidil',
+  '/boroda',
   '/podbor',
+  '/podbor/rost', // готовая страница подбора: вопрос 2 в HTML (N62)
   '/dostavka-oplata',
   '/_bloki', // все блоки × все тона, в том числе dark
 ];
@@ -56,4 +58,34 @@ test.describe('доступность (axe)', () => {
     );
     expect(await audit(page)).toEqual([]);
   });
+
+  test('итог подбора с «Применяют вместе», отмеченная добавка', async ({ page }) => {
+    await page.goto('/podbor?o=cel-vypadenie_pol-muzh_gde-vsya_kak-gody_kozha-normalnaya');
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByRole('heading', { name: 'Применяют вместе' })).toBeVisible();
+    await page.locator('.addon input').first().check();
+    expect(await audit(page)).toEqual([]);
+  });
+
+  test('меню открыто (телефон)', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('.site-menu summary').click();
+    await expect(page.locator('.site-menu')).toHaveAttribute('open', '');
+    expect(await audit(page)).toEqual([]);
+  });
+
+  for (const url of ['/', LOTION, '/minoksidil']) {
+    test(`после прокрутки ${url}: липкая кнопка на экране`, async ({ page }) => {
+      await page.goto(url);
+      await page.waitForLoadState('networkidle');
+      await page.evaluate(() => {
+        window.scrollTo(0, window.innerHeight * 1.5);
+      });
+      await page.evaluate(
+        () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+      );
+      expect(await audit(page)).toEqual([]);
+    });
+  }
 });

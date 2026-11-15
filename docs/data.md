@@ -15,6 +15,7 @@
   "type": "lotion",                  // lotion | serum | ampoules | shampoo | minoxidil | roller
   "name": "Лосьон против выпадения, 100 мл",
   "brand": "…",
+  "tag": "Лосьон · 100 мл",          // одна метка «тип · объём» в сетке (N59); меток «выгоднее» нет — экономия считается (N60)
   "purpose": "Когда волосы сыплются сильнее обычного",
   "visible": true, "inStock": true,
   "price": 95,                       // за 1 шт.
@@ -28,6 +29,10 @@
   "components": [],                  // bundle: [{ "productId": "…", "units": 3 }]
   "similar": ["serum-x-12"],         // пусто → товары того же раздела
   "excludeIf": {},                   // ответы подбора, при которых товар нельзя
+  "pregnancySafe": false,            // по инструкции можно при беременности и ГВ: метка + только такие при этих ответах (N58)
+  "together": ["shampoo-x-oily"],    // «Применяют вместе» в итоге подбора, галочка снята (N58)
+  "courseNote": "…",                 // особенность курса под общим графиком (card.json → course)
+  "reviews": [],                     // отзывы на карточке — от трёх настоящих, иначе блока нет
   "sections": [{ "id": "forWhom", "title": "Кому подходит", "text": "…" }],   // секции карточки
   "faq": [{ "q": "…", "a": "…" }],
   "images": [{ "src": "lotion-x", "alt": "…" }],          // размеры и форматы готовит scripts/images.ts
@@ -36,9 +41,11 @@
 ```
 Миноксидил: `"excludeIf": { "pol": ["zhen"], "beremennost": ["da"] }`.
 
+**card.json** — общее для всех карточек (грузят только карточка и блок курса): `trust` — 3 строки доверия у «Заказать» (их же показывает итог подбора); `course` — один график курса для главной, карточки и витрин (тексты не спорят); `quizSections` — какие `sections` товара итог подбора показывает до покупки («Кому подходит», «Как применять»).
+
 **collections.json** (шаблон один для всех): `[{ "path": "/protiv-vypadeniya/syvorotki", "parent": "/protiv-vypadeniya", "filter": { "section": ["vypadenie"], "type": ["serum", "ampoules"] }, "h1": "…", "intro": "…", "text": "…", "faq": [...], "seo": {...} }]`. Индексируется, только если ≥ 2 видимых товаров и есть `text`; иначе страница есть, но `noindex` (и «Сейчас нет» + соседние подборки, если товаров 0).
 
-**Страницы из блоков — `home.json`, `landings.json`, `pages.json` (ADR 0006):** у `landings.json` и `pages.json` схема одна — `{ "path", "h1"?, "seo", "noindex"?, "blocks" }`; главная — `{ seo, blocks }`. У любого блока необязательные `tone` (`soft` / `dark`) и `anchor` (якорь, уникален на странице); у `links` — `layout` (`list` / `tiles`); блок `contacts` без полей берёт контакты из `site.json`; `products` — всегда карточками «Подробнее» (N60); `hero` — блок покупки с выбором фасовки (`?kol=`). Пример: `{ "path": "/boroda", "seo": {...}, "blocks": [{ "type": "hero", "headline": "…", "productId": "kirkland-5" }, { "type": "products", "productIds": ["serum-x-10"] }, { "type": "timeline", "items": [...] }, { "type": "faq", "items": [...] }] }`. Виды блоков — в §8в. Неизвестный вид или неверные данные блока роняют сборку.
+**Страницы из блоков — `home.json`, `landings.json`, `pages.json` (ADR 0006):** у `landings.json` и `pages.json` схема одна — `{ "path", "h1"?, "seo", "noindex"?, "blocks" }`; главная — `{ seo, blocks }`. У любого блока необязательные `tone` (`soft` / `dark`) и `anchor` (якорь, уникален на странице); у `links` — `layout` (`list` / `tiles`); блок `contacts` без полей берёт контакты из `site.json`; `products` — всегда карточками «Подробнее» (N60); `hero` — блок покупки с выбором фасовки (`?kol=`). Пример: `{ "path": "/boroda", "seo": {...}, "blocks": [{ "type": "hero", "headline": "…", "productId": "kirkland-5" }, { "type": "products", "productIds": ["serum-x-10"] }, { "type": "timeline", "productId": "kirkland-5" }, { "type": "faq", "items": [...] }] }`. `timeline` без `items` берёт общий график `card.json → course`; `productId` — подпись `courseNote` товара под ним. Виды блоков — в §8в. Неизвестный вид или неверные данные блока роняют сборку.
 
 **quiz.json** (схема — `quizSchema`, пример — сам `content/quiz.json`):
 ```jsonc
@@ -51,18 +58,21 @@
     { "id": "beremennost", "showIf": { "pol": ["zhen"] }, … }
   ],
   "rules": [                           // сверху вниз, первое совпавшее побеждает
-    { "id": "beremennost", "when": { "beremennost": ["da"] }, "result": { "kind": "advice", "title": "…", "text": "…" } },
+    { "id": "beremennost", "when": { "beremennost": ["da"] }, "result": { "kind": "advice", "title": "…", "text": "…", "productIds": ["serum-x-10"] } },
     { "id": "rost-muzh", "when": { "cel": ["rost", "neznayu"], "pol": ["muzh"], "gde": ["makushka", "viski"], "kak": ["polgoda", "gody"] },
       "result": { "kind": "product", "productIds": ["kirkland-5"], "pack": 3, "note": "…", "reasons": ["…"] } },
     { "id": "default", "when": {}, "result": { "kind": "product", "productIds": ["lotion-x-100", "serum-x-10"], "reasons": ["…"] } }
   ],
   "addons": [{ "when": { "kozha": ["zhirnaya"] }, "productId": "shampoo-x-oily", "checked": true }],
+  "pregnancyIf": { "beremennost": ["da"] },  // при этих ответах — только товары с pregnancySafe
+  "adviceNote": "…",                   // над товарами совета: «решение о применении принимаете вы» (N51)
+  "disclaimer": "…",                   // «это не диагноз»
   "fallback": { "title": "…", "text": "…" }   // ни одно правило не дало товар
 }
 ```
-Ответ — один вариант на вопрос (вопросов с несколькими ответами нет, N44). id вопросов и вариантов — `[a-z0-9]` (в `?o=cel-rost_pol-muzh` заняты «-», «_»). `when`: все вопросы совпадают, внутри — любой из вариантов; неотвеченный вопрос не совпадает. `productIds` — первый видимый, в наличии и не запрещённый `excludeIf`; нет такого → следующее правило. Совет (`advice`) — итог без товара: текст + кнопка «Написать консультанту». Подбор заканчивается, как только итог-совет уже точно известен. Товары в правилах — заглушки до прайса поставщика.
+Ответ — один вариант на вопрос (вопросов с несколькими ответами нет, N44). id вопросов и вариантов — `[a-z0-9]` (в `?o=cel-rost_pol-muzh` заняты «-», «_»). `when`: все вопросы совпадают, внутри — любой из вариантов; неотвеченный вопрос не совпадает. `productIds` — первый видимый, в наличии и не запрещённый `excludeIf`; нет такого → следующее правило. Совет (`advice`) — честный текст + товары (`productIds`, N51) с оговоркой `adviceNote`; при ответах `pregnancyIf` — только товары с `pregnancySafe`, нет таких — ссылка на каталог. Вопрос о беременности задаётся, только если такой товар есть в наличии (`quizForCatalog`). «Применяют вместе» — добавки по ответам (`addons`, отмечены) + `together` товара (галочка снята), с тем же фильтром. Под каждый видимый вариант вопроса 1 сборка делает готовую страницу `/podbor/<ответ>` (`entryAnswers`, N62). Подбор заканчивается, как только итог-совет уже точно известен. Товары в правилах — заглушки до прайса поставщика.
 
-**Остальное:** `promos.json` — `[{ code, partner, discount: { type: percent | fixed | none, value }, minTotal, active }]` (коды открыты в коде сайта — для партнёрских это нормально). `delivery.json` — `{ carrier, price, freeFrom, handlingDays, daysMin, daysMax, returns: { days } }`. `messages.json` — шаблоны: сообщение другу, подтверждение покупателю (N34), «Сохранить подбор в Telegram». `features.json` — `{ promo, remindRefill, boroda, saveQuizToTelegram }` (+ `reviews`, `officePicker` — в своих задачах). `analytics.json` — `{ metrika, meta, tiktok: { enabled, id } }`. `site.json` — бренд, домен (для абсолютных `canonical`), `contacts` (Telegram, Viber, телефон, часы, реквизиты ИП), разделы, строка оплаты, каталог, ключ Turnstile, `nav` — меню `{ header: [{title, path}], footer: [{title, links: [...]}] }` (путь можно с якорем `/#kak-zakazat`; сборка проверяет страницы, якоря и служебные страницы в подвале); после запуска — `minReviewsForRating`. `reviews.json` (после запуска) — `{ productId, name, age, rating, weeks, text, photo, verified, date }`; рейтинг показываем с 5 живых отзывов (D51).
+**Остальное:** `promos.json` — `[{ code, partner, discount: { type: percent | fixed | none, value }, minTotal, active }]` (коды открыты в коде сайта — для партнёрских это нормально). `delivery.json` — `{ carrier, price, freeFrom, nudgeWithin, handlingDays, daysMin, daysMax, returns: { days } }` («до бесплатной ещё N BYN» — только когда до порога ≤ `nudgeWithin` BYN, N61). `messages.json` — шаблоны: сообщение другу, подтверждение покупателю (N34), «Сохранить подбор в Telegram». `features.json` — `{ promo, remindRefill, boroda, saveQuizToTelegram }` (+ `reviews`, `officePicker` — в своих задачах). `analytics.json` — `{ metrika, meta, tiktok: { enabled, id } }`. `site.json` — бренд, домен (для абсолютных `canonical`), `contacts` (Telegram, Viber, телефон, часы, реквизиты ИП), разделы, строка оплаты, каталог, `pregnancySafeLabel` (метка «Можно при беременности и ГВ»), `quizHint` (плитка и строка «Не знаете, с чего начать? Подбор за 1 минуту»), ключ Turnstile, `nav` — меню `{ header: [{title, path}], footer: [{title, links: [...]}] }` (путь можно с якорем `/#kak-zakazat`; сборка проверяет страницы, якоря и служебные страницы в подвале; подборка без товаров в наличии из подвала пропадает сама, N61); после запуска — `minReviewsForRating`. `reviews.json` (после запуска) — `{ productId, name, age, rating, weeks, text, photo, verified, date }`; рейтинг показываем с 5 живых отзывов (D51).
 
 **`validateContent` (CI):** уникальные `id`, `slug`, пути (товары, подборки, посадочные не пересекаются); все ссылки существуют (подбор, наборы, похожие, блоки, добавки, `excludeIf`, `showIf`, разделы, `filter` подборок, `parent`); одна фасовка по умолчанию; **цена фасовки ≤ штуки × цена за штуку** (защита от устаревшей цены после смены прайса); последнее правило — `when: {}`; `showIf` — только на более ранний вопрос; `feature` варианта — флаг из `features.json`; `excludeIf` — существующие вопросы и варианты; нет стоп-слов D53 («гарантируем результат», «вылечит», «врач рекомендует»…); неизвестная подстановка `{…}`.
 
@@ -77,4 +87,4 @@
 | `utm_*`, `fbclid`, `ttclid`, `yclid` | источник заказа; метки — для передачи заказов в рекламу с сервера (позже) | — |
 **Каждая ссылка для блогера, рекламы, Direct и описания профиля — с `utm_source` (и `promo` для блогера)**, например `/minoksidil?utm_source=instagram&utm_medium=blogger&utm_campaign=anna&promo=anna10`. Instagram в Direct не добавляет `fbclid`: без `utm_source` заказ запишется как «прямой заход» (A7, 12.11.2026). Ответы подбора `o` в Метрику и GA4 не уходят (`pageUrl`).
 `kol` и `cel` действуют только на открытой странице. Источник хранится в браузере 30 дней, новый вход с `utm`, `promo` или меткой заменяет старый (последний переход); при заказе добавляются куки `_fbc`, `_fbp`, `_ttp`. **Хранилище браузера — только после показа страницы** и в try/catch (иначе ошибка гидратации и прыжок вёрстки; во встроенных браузерах оно может не работать). Блоки фасовок — одной высоты. Ключ черновика с версией; позиции с исчезнувшим товаром или фасовкой выбрасываются.
-**Заказ из каталога:** «В заказ» кладёт 1 шт.; в строке заказа — переключатель «1 / 3 (курс 3 мес.) / 6» и «убрать».
+**Добавить товар в заказ:** в каталоге и подборках «В заказ» нет — только «Подробнее» (N57); «Добавить ещё товар» на заказе ведёт в каталог (с витрины — обратно на витрину, N61). В строке заказа — переключатель фасовки и «Убрать».

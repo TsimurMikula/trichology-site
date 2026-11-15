@@ -64,3 +64,65 @@ for (const [name, url, panel] of pages) {
     expect(await coveredPoints(page, panel)).toEqual([]);
   });
 }
+
+/**
+ * Пройти страницу по Tab от начала до конца; вернуть элементы, которые получили фокус, но не видны:
+ * липкая кнопка, уехавшая за край окна (translate), должна выпадать из порядка Tab (п. 8).
+ */
+const offscreenFocus = async (page: Page) => {
+  const bad: string[] = [];
+  for (let i = 0; i < 120; i++) {
+    await page.keyboard.press('Tab');
+    const info = await page.evaluate(() => {
+      const el = document.activeElement;
+      if (!el || el === document.body) return null;
+      const r = el.getBoundingClientRect();
+      const visible = r.bottom > 1 && r.top < window.innerHeight - 1 && r.width > 0;
+      const text = el.textContent.trim().slice(0, 30);
+      return {
+        visible,
+        name: `${el.tagName.toLowerCase()} «${text}»`,
+        footer: !!el.closest('footer'),
+      };
+    });
+    if (!info) break;
+    if (!info.visible) bad.push(info.name);
+    if (info.footer) break; // дошли до подвала — липких кнопок дальше нет
+  }
+  return [...new Set(bad)];
+};
+
+for (const [name, url] of [
+  ['карточка', LOTION],
+  ['витрина /minoksidil', '/minoksidil'],
+  ['главная', '/'],
+] as const) {
+  test(`телефон, ${name}: липкая «Заказать» за краем окна не получает фокус по Tab (п. 8)`, async ({
+    page,
+  }) => {
+    await page.goto(url);
+    await page.waitForLoadState('networkidle');
+    expect(await offscreenFocus(page)).toEqual([]);
+  });
+}
+
+test('телефон: скрытая липкая кнопка возвращается, когда основная ушла за верх окна (п. 8)', async ({
+  page,
+}) => {
+  await page.goto(LOTION);
+  await page.waitForLoadState('networkidle');
+  await page.locator('app-buy-box .button.order').scrollIntoViewIfNeeded();
+  await expect(page.locator('app-sticky-bar')).toBeHidden();
+  await page.evaluate(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+  });
+  await expect(page.locator('app-sticky-bar .button')).toBeVisible();
+
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('.pin .button')).toBeHidden();
+  await page.evaluate(() => {
+    window.scrollTo(0, window.innerHeight * 1.5);
+  });
+  await expect(page.locator('.pin .button')).toBeVisible();
+});

@@ -117,13 +117,19 @@ app-block-list .pin-end {
   }
 }
 
-/* Выезд снизу после первого экрана и уход вниз у конца списка — свойства разные, складываются */
+/*
+ * Выезд снизу после первого экрана и уход вниз у конца списка — свойства разные, складываются.
+ * Уехавшая кнопка скрыта (visibility) и не получает фокус по Tab (п. 8); у pin-out нет «from» для visibility —
+ * берётся итог pin-in.
+ */
 @keyframes pin-in {
   from {
+    visibility: hidden;
     translate: 0 100%;
   }
 
   to {
+    visibility: visible;
     translate: 0 0;
   }
 }
@@ -134,6 +140,7 @@ app-block-list .pin-end {
   }
 
   to {
+    visibility: hidden;
     transform: translateY(100%);
   }
 }

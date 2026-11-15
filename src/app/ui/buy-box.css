@@ -101,12 +101,17 @@ main:has(app-buy-box app-sticky-bar) {
   }
 }
 
+/*
+ * Уехавшая панель ещё и скрыта (visibility) — её «Заказать» не получает фокус по Tab (п. 8).
+ * У visibility нет «from» — берётся итог предыдущей анимации: bar-out прячет в конце, bar-back показывает с начала.
+ */
 @keyframes bar-out {
   from {
     translate: 0 0;
   }
 
   to {
+    visibility: hidden;
     translate: 0 100%;
   }
 }
@@ -117,6 +122,7 @@ main:has(app-buy-box app-sticky-bar) {
   }
 
   to {
+    visibility: visible;
     transform: translateY(-100%);
   }
 }
