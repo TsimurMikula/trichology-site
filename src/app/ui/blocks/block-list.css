@@ -41,10 +41,15 @@ app-block-list .block[data-tone='dark'] {
 }
 
 /*
- * Липкая кнопка первого экрана (телефон): держатель высотой 0 сразу после intro.
- * sticky + top: 100% — кнопка выезжает у низа окна, когда первый экран прокручен, и уходит вместе со списком блоков. Без JS и сдвигов.
+ * Липкая кнопка первого экрана (телефон), без JS (п. 7а.1).
+ * Кнопка прибита к низу окна (fixed): так её двигает сам браузер, когда прячется адресная строка.
+ * У sticky + top: 100% при быстрой прокрутке был зазор и прыжок после остановки.
+ * Выезжает, когда держатель .pin (высота 0, сразу после intro) ушёл за верх окна; уезжает вниз,
+ * когда в окно входит .pin-end (конец списка блоков) — подвал не закрыт. Анимации от прокрутки (view-timeline).
+ * Браузер без них (Firefox) — прежний вариант: sticky-держатель, кнопка уходит вместе со списком.
  */
-app-block-list .pin {
+app-block-list .pin,
+app-block-list .pin-end {
   display: none;
 }
 
@@ -72,5 +77,63 @@ app-block-list .pin {
   app-block-list.has-pin {
     display: block;
     padding-bottom: var(--control-height);
+  }
+
+  @supports (animation-timeline: view()) {
+    app-block-list {
+      timeline-scope: --pin-end;
+    }
+
+    /* Держатель высотой с кнопку (без места в вёрстке): кнопка выезжает, пока он уходит за верх окна */
+    app-block-list .pin {
+      position: static;
+      height: var(--control-height);
+      margin-bottom: calc(-1 * var(--control-height));
+      view-timeline: --pin-start;
+    }
+
+    /* Конец списка — место под кнопку вместо отступа: кнопка уезжает, пока он входит снизу; подвал не закрыт */
+    app-block-list.has-pin {
+      padding-bottom: 0;
+    }
+
+    app-block-list .pin-end {
+      display: block;
+      height: var(--control-height);
+      view-timeline: --pin-end;
+    }
+
+    app-block-list .pin .button {
+      position: fixed;
+      z-index: 5;
+      right: 0;
+      left: 0;
+      animation:
+        pin-in linear both,
+        pin-out linear both;
+      animation-range: exit, entry;
+      animation-timeline: --pin-start, --pin-end;
+    }
+  }
+}
+
+/* Выезд снизу после первого экрана и уход вниз у конца списка — свойства разные, складываются */
+@keyframes pin-in {
+  from {
+    translate: 0 100%;
+  }
+
+  to {
+    translate: 0 0;
+  }
+}
+
+@keyframes pin-out {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(100%);
   }
 }

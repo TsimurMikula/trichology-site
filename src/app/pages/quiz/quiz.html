@@ -55,7 +55,7 @@
   <div class="course">
     <app-pack-switch [options]="o.options" [(selected)]="selected" />
     <app-price-line [price]="price()" [perDay]="perDay()" />
-    <p class="gift" [class.empty]="!gift()">{{ gift() }}</p>
+    <p class="gift" [class.empty]="!gift()">@if (gift(); as text) {🎁 {{ text }}}</p>
   </div>
   <p class="stock">В наличии, доставим {{ deliveryWhen() }}</p>
 

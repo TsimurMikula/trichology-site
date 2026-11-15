@@ -1,13 +1,14 @@
 import {
   Component,
   DestroyRef,
+  Injector,
   afterNextRender,
   computed,
   inject,
   linkedSignal,
   signal,
 } from '@angular/core';
-import { Location } from '@angular/common';
+import { DOCUMENT, Location } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { breadcrumbJsonLd } from '../../../../domain/jsonld';
 import {
@@ -60,6 +61,8 @@ export class QuizPage {
   private readonly attribution = inject(Attribution);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
+  private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
 
   protected readonly site = this.content.site;
   protected readonly payLine = this.content.payLine;
@@ -179,6 +182,13 @@ export class QuizPage {
       const state = startQuiz(quiz, { cel: params.get('cel'), o: params.get('o') }, features);
       this.state.set(state);
       if (state.step.kind === 'done') this.showResult(false);
+      // Нужный шаг уже на экране — показываем подбор (скрипт в index.html прятал вопрос 1)
+      afterNextRender(
+        () => {
+          this.document.documentElement.classList.remove('quiz-wait');
+        },
+        { injector: this.injector },
+      );
     });
   }
 

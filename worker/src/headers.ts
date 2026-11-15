@@ -2,10 +2,12 @@
 // scripts/finish-dist.mjs пишет их в dist/browser/_headers для статики.
 // Только стираемый TypeScript: файл читает и Node (scripts/), и Worker.
 
-// sha256 встроенных скриптов Angular (подмена media у критического CSS). Меняется
+// sha256 встроенных скриптов: Angular (подмена media у критического CSS) и наш в index.html. Меняется
 // вместе с Angular — finish-dist.mjs роняет сборку, если хеша нет в списке.
 export const INLINE_SCRIPT_HASHES: readonly string[] = [
   "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+  // src/index.html: прячет вопрос 1 подбора при ?cel= / ?o=, пока не загрузился скрипт (п. 7а.2)
+  "'sha256-p5bN7w26A4m9nhHNrD9IpMxeYfbtMH6+/jzCqedbg+Q='",
 ];
 
 const SCRIPT_SRC = [

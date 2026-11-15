@@ -17,7 +17,8 @@ import { WhyBlock } from './why';
 
 /**
  * Страница из блоков: общий вывод для главной и страниц из блоков. Новый вид блока — здесь одна строка.
- * После intro — держатель липкой кнопки (CSS, без JS): на телефоне она выезжает, когда первый экран прокручен.
+ * После intro — держатель липкой кнопки, в конце — метка конца списка (CSS, без JS): на телефоне кнопка выезжает,
+ * когда первый экран прокручен, и уходит у конца списка.
  * Каждый блок — в обёртке: `data-tone` переопределяет цвета (блок о тонах не знает), `id` — якорь для «/#kak-zakazat».
  */
 @Component({
@@ -37,56 +38,59 @@ import { WhyBlock } from './why';
     WhyBlock,
   ],
   template: `@for (block of blocks(); track $index) {
-    <section class="block" [attr.data-tone]="block.tone" [attr.id]="block.anchor">
-      @switch (block.type) {
-        @case ('intro') {
-          <app-intro-block [block]="block" />
+      <section class="block" [attr.data-tone]="block.tone" [attr.id]="block.anchor">
+        @switch (block.type) {
+          @case ('intro') {
+            <app-intro-block [block]="block" />
+          }
+          @case ('quizChips') {
+            <app-quiz-chips-block [block]="block" [page]="entry()" />
+          }
+          @case ('hero') {
+            <app-hero-block [block]="block" [product]="product(block.productId)" [kol]="kol()" />
+          }
+          @case ('products') {
+            <app-products-block
+              [block]="block"
+              [products]="products(block.productIds)"
+              [entry]="entry()"
+            />
+          }
+          @case ('steps') {
+            <app-steps-block [block]="block" />
+          }
+          @case ('timeline') {
+            <app-timeline-block [block]="block" />
+          }
+          @case ('why') {
+            <app-why-block [block]="block" />
+          }
+          @case ('faq') {
+            <app-faq-block [block]="block" />
+          }
+          @case ('links') {
+            <app-links-block [block]="block" />
+          }
+          @case ('text') {
+            <app-text-block [block]="block" />
+          }
+          @case ('contacts') {
+            <app-contacts-block [block]="block" />
+          }
         }
-        @case ('quizChips') {
-          <app-quiz-chips-block [block]="block" [page]="entry()" />
-        }
-        @case ('hero') {
-          <app-hero-block [block]="block" [product]="product(block.productId)" [kol]="kol()" />
-        }
-        @case ('products') {
-          <app-products-block
-            [block]="block"
-            [products]="products(block.productIds)"
-            [entry]="entry()"
-          />
-        }
-        @case ('steps') {
-          <app-steps-block [block]="block" />
-        }
-        @case ('timeline') {
-          <app-timeline-block [block]="block" />
-        }
-        @case ('why') {
-          <app-why-block [block]="block" />
-        }
-        @case ('faq') {
-          <app-faq-block [block]="block" />
-        }
-        @case ('links') {
-          <app-links-block [block]="block" />
-        }
-        @case ('text') {
-          <app-text-block [block]="block" />
-        }
-        @case ('contacts') {
-          <app-contacts-block [block]="block" />
-        }
+      </section>
+      @if (block.type === 'intro') {
+        @let to = split(block.action.path);
+        <div class="pin">
+          <a class="button" [routerLink]="to.path" [fragment]="to.fragment">{{
+            block.action.title
+          }}</a>
+        </div>
       }
-    </section>
-    @if (block.type === 'intro') {
-      @let to = split(block.action.path);
-      <div class="pin">
-        <a class="button" [routerLink]="to.path" [fragment]="to.fragment">{{
-          block.action.title
-        }}</a>
-      </div>
     }
-  }`,
+    @if (hasPin()) {
+      <div class="pin-end"></div>
+    }`,
   host: { '[class.has-pin]': 'hasPin()' },
 })
 export class BlockList {

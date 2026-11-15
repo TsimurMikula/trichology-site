@@ -79,6 +79,17 @@ test('телефон: кнопка подбора прилипает к низу
   await page.mouse.wheel(0, 1200);
   await expect.poll(top).toBeLessThan(height);
   await expect(pin).toHaveAttribute('href', '/podbor');
+  // Прибита к низу окна (fixed), а не прилипает в потоке (sticky + top: 100%): у sticky на телефоне,
+  // пока прячется адресная строка, был зазор и прыжок после остановки прокрутки (п. 7а.1)
+  expect(await pin.evaluate((el) => getComputedStyle(el).position)).toBe('fixed');
+  await expect
+    .poll(() => pin.evaluate((el) => Math.round(el.getBoundingClientRect().bottom)))
+    .toBe(height);
+  // У подвала кнопка уходит — подвал не закрыт
+  await page.evaluate(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+  });
+  await expect.poll(top).toBeGreaterThanOrEqual(height);
 });
 
 test('/_bloki: все виды блоков, закрыта от поиска, якорь ведёт к блоку', async ({

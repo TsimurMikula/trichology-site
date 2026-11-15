@@ -16,11 +16,12 @@ import { Attribution } from './core/attribution';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    // scrollPositionRestoration — новая страница открывается сверху, «Назад» возвращает на прежнее место (п. 7а.3);
     // anchorScrolling — ссылки с якорем из меню и блоков («/#kak-zakazat») прокручивают к блоку
     provideRouter(
       routes,
       withComponentInputBinding(),
-      withInMemoryScrolling({ anchorScrolling: 'enabled' }),
+      withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' }),
     ),
     // Источник заказа (utm, метки, промокод) читаем до первого показа: страница заказа очищает адрес
     provideAppInitializer(() => {

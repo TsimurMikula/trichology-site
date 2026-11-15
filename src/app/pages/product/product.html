@@ -33,7 +33,7 @@
           <s>{{ s.full }}</s> экономия {{ s.amount }} }
         </p>
       </div>
-      <p class="gift" [class.empty]="!gift()">{{ gift() }}</p>
+      <p class="gift" [class.empty]="!gift()">@if (gift(); as text) {🎁 {{ text }}}</p>
 
       @if (available()) {
       <p class="stock">В наличии, доставим {{ deliveryWhen() }}</p>

@@ -28,6 +28,11 @@ test.describe('карточка товара', () => {
     await expect(page.getByRole('radio', { name: /3 флакона/ })).toBeChecked();
   });
 
+  test('подарок — со значком 🎁 (п. 7а.4)', async ({ page }) => {
+    await page.goto('/tovar/minoksidil-kirkland-5');
+    await expect(page.locator('app-product .gift')).toHaveText(/^🎁 Дермароллер в подарок$/);
+  });
+
   test('смена фасовки меняет цену и «в день» без прыжка вёрстки', async ({ page }) => {
     await page.goto(LOTION);
     await page.waitForLoadState('networkidle'); // замер после шрифта и стилей: проверяем смену фасовки, а не загрузку

@@ -3,6 +3,11 @@ app-quiz .quiz {
   padding-top: var(--space-4);
 }
 
+/* До гидратации с ?cel= / ?o= в HTML — вопрос 1; класс ставит скрипт в index.html, снимает подбор (п. 7а.2) */
+.quiz-wait app-quiz .quiz {
+  visibility: hidden;
+}
+
 app-quiz .has-bar {
   padding-bottom: 7rem; /* место под липкую панель */
 }

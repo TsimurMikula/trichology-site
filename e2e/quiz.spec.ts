@@ -66,6 +66,29 @@ test.describe('подбор', () => {
     );
   });
 
+  test('?cel= — первый вопрос не мелькает, пока грузится скрипт (п. 7а.2)', async ({ page }) => {
+    // Скрипты задерживаем: так видно, что показывает готовая страница до гидратации
+    await page.route('**/*.js', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.continue();
+    });
+    await page.goto('/podbor?cel=rost', { waitUntil: 'domcontentloaded' });
+    // Снимок сразу, без ожидания: скрипт ещё не пришёл
+    expect(await page.getByRole('heading', { name: 'Что вас беспокоит?' }).isVisible()).toBe(false);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Для кого подбираем?', {
+      timeout: 10_000,
+    });
+  });
+
+  test('без ?cel= и ?o= первый вопрос виден сразу, до скрипта', async ({ page }) => {
+    await page.route('**/*.js', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.continue();
+    });
+    await page.goto('/podbor?ot=tovar', { waitUntil: 'domcontentloaded' });
+    expect(await page.getByRole('heading', { name: 'Что вас беспокоит?' }).isVisible()).toBe(true);
+  });
+
   test('?o= — сразу итог; женщине при беременности — совет без товара', async ({ page }) => {
     await open(page, '/podbor?o=cel-vypadenie_pol-zhen_beremennost-da');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
