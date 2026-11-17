@@ -12,12 +12,14 @@
   "slug": "losyon-protiv-vypadeniya-x",
   "kind": "single",                  // single | bundle
   "section": "vypadenie",            // id из site.json → sections
-  "type": "lotion",                  // lotion | serum | ampoules | shampoo | minoxidil | roller
+  "type": "lotion",                  // lotion | serum | ampoules | shampoo | mask | spray | gel | cream | device | minoxidil | roller
   "name": "Лосьон против выпадения, 100 мл",
   "brand": "…",
   "tag": "Лосьон · 100 мл",          // одна метка «тип · объём» в сетке (N59); меток «выгоднее» нет — экономия считается (N60)
   "purpose": "Когда волосы сыплются сильнее обычного",
   "visible": true, "inStock": true,
+  "onOrder": true,                   // под заказ (N94): «отправим через 1–2 дня» (delivery.json → onOrderDaysMax), ADR 0008
+  "volume": { "group": "dsd-3-1-shampoo", "label": "200 мл" }, // объёмы одного средства — свои товары, «Объём: …» в карточке, в сетке один (N100)
   "price": 95,                       // за 1 шт.
   "unitNames": ["флакон", "флакона", "флаконов"],
   "daysPerUnit": 28,                 // null → нет данных с упаковки (N24)
@@ -41,7 +43,7 @@
 ```
 Миноксидил: `"excludeIf": { "pol": ["zhen"], "beremennost": ["da"] }`.
 
-**card.json** — общее для всех карточек (грузят только карточка и блок курса): `trust` — 3 строки доверия у «Заказать» (их же показывает итог подбора); `course` — один график курса для главной, карточки и витрин (тексты не спорят); `quizSections` — какие `sections` товара итог подбора показывает до покупки («Кому подходит», «Как применять»).
+**card.json** — общее для всех карточек (грузят только карточка и блок курса): `together` — заголовок блока «Применяют вместе» (товары из `together`) и подсказка «Лучше вместе с лосьоном» для типов `hint.types` (шампунь, маска, N98); `trust` — 3 строки доверия у «Заказать» (их же показывает итог подбора); `course` — один график курса для главной, карточки и витрин (тексты не спорят); `quizSections` — какие `sections` товара итог подбора показывает до покупки («Кому подходит», «Как применять»).
 
 **collections.json** (шаблон один для всех): `[{ "path": "/protiv-vypadeniya/syvorotki", "parent": "/protiv-vypadeniya", "filter": { "section": ["vypadenie"], "type": ["serum", "ampoules"] }, "h1": "…", "intro": "…", "text": "…", "faq": [...], "seo": {...} }]`. Индексируется, только если ≥ 2 видимых товаров и есть `text`; иначе страница есть, но `noindex` (и «Сейчас нет» + соседние подборки, если товаров 0).
 

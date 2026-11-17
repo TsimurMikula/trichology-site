@@ -16,11 +16,17 @@ const items = <T extends v.GenericSchema>(item: T) => v.pipe(v.array(item), v.mi
 const quizId = v.pipe(text, v.regex(/^[a-z0-9]+$/, 'только латиница и цифры'));
 const slashPath = v.pipe(text, v.startsWith('/'));
 
+/** Типы товара: подборки фильтруют по ним; подсказка «лучше вместе с лосьоном» — по card.json → together.hint.types. */
 export const PRODUCT_TYPES = [
   'lotion',
   'serum',
   'ampoules',
   'shampoo',
+  'mask',
+  'spray',
+  'gel',
+  'cream',
+  'device',
   'minoxidil',
   'roller',
 ] as const;
@@ -45,6 +51,13 @@ const productSchema = v.strictObject({
   tag: v.optional(text),
   visible: v.boolean(),
   inStock: v.boolean(),
+  /** Под заказ (N94): у нас на складе нет, берём у поставщика после заказа — «отправим через 1–2 дня» (delivery.json). */
+  onOrder: v.optional(v.boolean()),
+  /**
+   * Несколько объёмов одного средства (N100): каждый объём — свой товар; товары с одной `group`
+   * в карточке переключаются строкой «Объём: 100 мл · 200 мл», в сетке — только первый видимый.
+   */
+  volume: v.optional(v.strictObject({ group: id, label: text })),
   price: money,
   unitNames: v.tuple([text, text, text]), // 1 флакон, 2 флакона, 5 флаконов
   unitAcc: v.optional(text), // «за 1 упаковку» — если винительный падеж не совпадает с unitNames[0]
@@ -137,6 +150,14 @@ export const cardSchema = v.strictObject({
   }),
   /** Разделы товара (`sections[].id`), которые итог подбора показывает до покупки (N60): «Кому подходит», «Как применять». */
   quizSections: v.array(key),
+  /**
+   * «Применяют вместе» на карточке — товары из `together` (лосьон ↔ шампунь своей линии).
+   * `hint` — строка под «для чего» у шампуней и масок (N98): «Лучше вместе с лосьоном».
+   */
+  together: v.strictObject({
+    title: text,
+    hint: v.strictObject({ types: items(v.picklist(PRODUCT_TYPES)), text, action: text }),
+  }),
 });
 
 export const deliverySchema = v.pipe(
@@ -147,6 +168,8 @@ export const deliverySchema = v.pipe(
     /** «до бесплатной ещё N BYN» — только когда до порога не больше стольких BYN (N61) */
     nudgeWithin: v.pipe(v.number(), v.minValue(0)),
     handlingDays: days,
+    /** Под заказ: отправим через handlingDays…onOrderDaysMax дней (N94). */
+    onOrderDaysMax: days,
     daysMin: days,
     daysMax: days,
     returns: v.strictObject({ days: count }),
@@ -158,6 +181,14 @@ export const deliverySchema = v.pipe(
       'daysMin не может быть больше daysMax',
     ),
     ['daysMin'],
+  ),
+  v.forward(
+    v.partialCheck(
+      [['handlingDays'], ['onOrderDaysMax']],
+      (d) => d.handlingDays <= d.onOrderDaysMax,
+      'onOrderDaysMax: под заказ не отправим раньше, чем товар в наличии (handlingDays)',
+    ),
+    ['onOrderDaysMax'],
   ),
 );
 

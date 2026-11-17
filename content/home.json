@@ -67,8 +67,16 @@
     },
     {
       "type": "products",
-      "title": "С чего обычно начинают",
-      "productIds": ["lotion-x-100", "serum-x-10", "kirkland-5"]
+      "title": "Есть в наличии",
+      "productIds": [
+        "ttg-tri-energy-55-100",
+        "ttg-dna-peptide-100",
+        "urto-750-100",
+        "dsd-3-4-10amp",
+        "ttg-tri-energy-75-100",
+        "ttg-shampoo-activator-200",
+        "dsd-3-1-shampoo-200"
+      ]
     },
     {
       "type": "timeline",

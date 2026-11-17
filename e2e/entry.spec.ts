@@ -124,12 +124,19 @@ test.describe('посадочные из блоков', () => {
     await expect(page.locator('.line select')).toHaveValue('1');
   });
 
-  test('скрытый товар в списке витрины не показывается и ничего не ломает', async ({ page }) => {
-    const response = await page.goto('/minoksidil');
+  test('скрытый товар в списке блоков не показывается и ничего не ломает', async ({ page }) => {
+    // Служебная страница блоков: в списке 3 товара, один скрыт
+    const response = await page.goto('/_bloki');
     expect(response?.status()).toBe(200);
+    const list = page.locator('app-products-block').first();
     // Товары ниже первого экрана — карточками «Подробнее», как в каталоге (N60)
-    await expect(page.locator('app-products-block app-product-card')).toHaveCount(2);
-    await expect(page.getByText('Шампунь')).toHaveCount(0);
+    await expect(list.locator('app-product-card')).toHaveCount(2);
+    await expect(list.getByText('Шампунь для жирной кожи')).toHaveCount(0);
+  });
+
+  test('/minoksidil: «Если миноксидил не подходит» — лосьоны фокуса (К2а)', async ({ page }) => {
+    await page.goto('/minoksidil');
+    await expect(page.locator('app-products-block app-product-card')).toHaveCount(3);
   });
 
   test('несуществующая витрина — 404', async ({ page }) => {
@@ -216,9 +223,8 @@ test.describe('посадочная без JavaScript (как видит пои�
       'href',
       '/zakaz?tovar=kirkland-5&kol=3',
     );
-    await expect(page.getByRole('link', { name: /Подробнее: Сыворотка/ })).toHaveAttribute(
-      'href',
-      '/tovar/syvorotka-v-ampulah-x',
-    );
+    await expect(
+      page.getByRole('link', { name: 'Подробнее: Лосьон Три-Энерджи фактор 5,5 %, 100 мл' }),
+    ).toHaveAttribute('href', '/tovar/time-to-grow-tri-energy-5-5-100-ml');
   });
 });

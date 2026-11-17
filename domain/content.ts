@@ -115,6 +115,17 @@ const checkProduct = (p: Product, i: number, products: Product[], site: Site): s
     errors.push(`${at}: у одиночного товара не должно быть состава (components)`);
   }
 
+  if (p.volume) {
+    const { group, label } = p.volume;
+    const earlier = products.slice(0, i).filter((x) => x.volume?.group === group);
+    if (earlier.some((x) => x.volume?.label === label)) {
+      errors.push(`${at}: объём «${label}» в группе «${group}» повторяется`);
+    }
+    if (earlier.some((x) => x.type !== p.type)) {
+      errors.push(`${at}: в группе «${group}» товары разного типа — объёмы одного средства`);
+    }
+  }
+
   const defaults = p.packs.filter((pack) => pack.default === true).length;
   if (defaults !== 1) {
     errors.push(`${at}: фасовок по умолчанию ${String(defaults)}, нужна ровно одна`);

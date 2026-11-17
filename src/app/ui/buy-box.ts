@@ -9,6 +9,7 @@ import {
   packView,
 } from '../../../domain/pricing';
 import type { Product } from '../../../domain/schema';
+import { onOrderNote } from '../../../domain/delivery';
 import { Content } from '../core/content';
 import { deliveryWhen } from '../core/delivery-when';
 import { PackSwitch } from './pack-switch';
@@ -46,6 +47,9 @@ export class BuyBox {
   });
 
   protected readonly available = computed(() => this.product().visible && this.product().inStock);
+  /** Под заказ (N94): «Под заказ: отправим через 1–2 дня» вместо «В наличии». */
+  protected readonly onOrder = computed(() => this.product().onOrder === true);
+  protected readonly onOrderNote = onOrderNote(this.delivery);
   protected readonly price = computed(() => formatPrice(this.view().price));
   protected readonly perDay = computed(() => {
     const perDay = this.view().perDay;
@@ -70,5 +74,5 @@ export class BuyBox {
   protected readonly href = computed(() => orderHref(this.product().id, this.view().units));
 
   /** В HTML — «за 2–4 дня»; точные даты ставим после показа (пререндер замораживает время). */
-  protected readonly deliveryWhen = deliveryWhen(this.delivery);
+  protected readonly deliveryWhen = deliveryWhen(this.delivery, { onOrder: this.onOrder });
 }

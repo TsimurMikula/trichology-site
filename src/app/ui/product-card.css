@@ -9,7 +9,7 @@ app-product-card {
 
 app-product-card .photo {
   display: block;
-  background: var(--soft);
+  background: var(--surface);
 }
 
 app-product-card .photo app-photo {
@@ -72,11 +72,9 @@ app-product-card .in > :nth-last-child(2) {
     grid-template-columns: 7rem 1fr;
   }
 
+  /* Квадратное фото поставщика целиком, по верху карточки: растянутое на высоту резало бы флакон */
   app-product-card .photo {
-    --photo-ratio: auto;
-    --photo-height: 100%;
-
-    min-height: 9rem;
+    align-self: start;
   }
 
   app-product-card .in {

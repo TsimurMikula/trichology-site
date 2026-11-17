@@ -14,7 +14,7 @@ import type { ImageShape } from '../../../domain/images';
 export class Photo {
   readonly src = input.required<string>();
   readonly alt = input.required<string>();
-  /** Форма кадра: товар 3:2 (по умолчанию) или фото первого экрана 4:5. */
+  /** Форма кадра: товар — квадрат (по умолчанию) или фото первого экрана 4:5. */
   readonly shape = input<ImageShape>('product');
   readonly priority = input(false);
   /** Подсказка браузеру о ширине кадра; нет — по форме. */

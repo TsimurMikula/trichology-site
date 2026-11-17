@@ -10,6 +10,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import type { BlockOf } from '../../../../domain/schema';
 import { parseEntryParams } from '../../../../domain/entry';
+import { volumeOptions } from '../../../../domain/collection';
 import { breadcrumbJsonLd, productJsonLd } from '../../../../domain/jsonld';
 import { imageUrl } from '../../../../domain/images';
 import { fillTexts, textVars } from '../../../../domain/text';
@@ -85,6 +86,25 @@ export class Product {
       this.product().packs.findIndex((pack) => pack.default === true),
     ),
   );
+
+  /** «Объём: 100 мл · 200 мл» — соседние товары той же группы (N100); один объём — строки нет. */
+  protected readonly volumes = computed(() => volumeOptions(this.product(), this.catalog.products));
+
+  /** «Применяют вместе»: лосьон ↔ шампунь своей линии; видимые и в наличии. */
+  protected readonly together = computed(() =>
+    (this.product().together ?? []).flatMap((id) => {
+      const item = this.catalog.byId(id);
+      return item?.visible === true && item.inStock ? [item] : [];
+    }),
+  );
+  protected readonly togetherTitle = card.together.title;
+  /** «Лучше вместе с лосьоном» — у шампуней и масок, когда есть с чем (N98). */
+  protected readonly pairHint = computed(() => {
+    const { types, text, action } = card.together.hint;
+    return types.includes(this.product().type) && this.together().length > 0
+      ? { text, action }
+      : null;
+  });
 
   protected readonly reviews = computed(() => this.product().reviews ?? []);
   protected readonly faq = computed((): BlockOf<'faq'> | null => {

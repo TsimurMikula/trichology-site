@@ -2,6 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { courseMonths, formatPrice, forUnits, packView, pickPack } from '../../../domain/pricing';
 import type { Product } from '../../../domain/schema';
+import { onOrderNote } from '../../../domain/delivery';
 import { Content } from '../core/content';
 import { Photo } from './photo';
 
@@ -34,6 +35,9 @@ import { Photo } from './photo';
         @if (course(); as text) {
           <p class="course">{{ text }}</p>
         }
+        @if (product().onOrder) {
+          <p class="course">Под заказ: {{ onOrderNote }}</p>
+        }
       } @else {
         <p class="out">Сейчас нет в наличии</p>
       }
@@ -50,6 +54,8 @@ export class ProductCard {
 
   /** «Можно при беременности и ГВ — по инструкции» (site.json, N58). */
   protected readonly safeLabel = inject(Content).site.pregnancySafeLabel;
+  /** «отправим через 1–2 дня» — у товара под заказ (N94). */
+  protected readonly onOrderNote = onOrderNote(inject(Content).delivery);
   protected readonly sizes = '(min-width: 900px) 352px, (min-width: 640px) 50vw, 7rem';
   protected readonly link = computed(() => ['/tovar', this.product().slug]);
   protected readonly price = computed(() =>

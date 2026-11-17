@@ -24,7 +24,21 @@
       <p class="brand">{{ product().brand }}</p>
       <h1>{{ product().name }}</h1>
       <p class="for">{{ product().purpose }}</p>
-      @if (product().pregnancySafe) {
+      @if (pairHint(); as hint) {
+      <p class="pair">
+        {{ hint.text }}
+        <a class="action" [routerLink]="path()" fragment="vmeste">{{ hint.action }}</a>
+      </p>
+      } @if (volumes().length > 0) {
+      <nav class="volumes" aria-label="Объём">
+        <span>Объём:</span>
+        @for (item of volumes(); track item.slug) { @if (item.current) {
+        <span class="chip" aria-current="page">{{ item.label }}</span>
+        } @else {
+        <a class="chip" [routerLink]="['/tovar', item.slug]">{{ item.label }}</a>
+        } }
+      </nav>
+      } @if (product().pregnancySafe) {
       <p class="safe">{{ safeLabel }}</p>
       }
 
@@ -47,6 +61,15 @@
     <section>
       <h2>{{ part.title }}</h2>
       <p>{{ part.text }}</p>
+    </section>
+    } @if (together().length > 0) {
+    <section class="full" id="vmeste">
+      <h2>{{ togetherTitle }}</h2>
+      <div class="cards">
+        @for (item of together(); track item.id) {
+        <app-product-card [product]="item" />
+        }
+      </div>
     </section>
     }
 

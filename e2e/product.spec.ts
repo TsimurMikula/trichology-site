@@ -78,7 +78,7 @@ test.describe('карточка товара', () => {
   test('смена фасовки меняет цену и «в день» без прыжка вёрстки', async ({ page }) => {
     await page.goto(LOTION);
     await page.waitForLoadState('networkidle'); // замер после шрифта и стилей: проверяем смену фасовки, а не загрузку
-    const photoBox = await page.locator('picture').boundingBox();
+    const photoBox = await page.locator('.gallery picture').boundingBox();
     const pageHeight = () => page.evaluate(() => document.documentElement.scrollHeight);
     const before = await pageHeight();
 
@@ -91,15 +91,42 @@ test.describe('карточка товара', () => {
     await expect(page.getByText('510 BYN', { exact: true }).first()).toBeVisible();
     await expect(page.getByText('≈ 3 BYN в день')).toBeVisible();
     expect(await pageHeight()).toBe(before);
-    expect(await page.locator('picture').boundingBox()).toEqual(photoBox);
+    expect(await page.locator('.gallery picture').boundingBox()).toEqual(photoBox);
   });
 
   test('товар без данных о длительности: нет «в день» и курса', async ({ page }) => {
     await page.goto(SERUM);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Сыворотка');
     await expect(page.locator('app-price-line')).toContainText('130 BYN');
-    await expect(page.getByText(/в день/)).toHaveCount(0);
-    await expect(page.getByText(/курс \d/)).toHaveCount(0);
+    // Только блок покупки: ниже, в «Применяют вместе», у лосьона свой курс
+    const buy = page.locator('app-product .buy');
+    await expect(buy.getByText(/в день/)).toHaveCount(0);
+    await expect(buy.getByText(/курс \d/)).toHaveCount(0);
+  });
+
+  test('шампунь: «Лучше вместе с лосьоном» ведёт к «Применяют вместе» с лосьонами линии (N98)', async ({
+    page,
+  }) => {
+    await page.goto('/tovar/time-to-grow-shampun-aktivator-200-ml');
+    await expect(page.locator('app-product .pair')).toContainText('Лучше вместе с лосьоном');
+    await page.locator('app-product .pair').getByRole('link').click();
+    await expect(page).toHaveURL(/#vmeste$/);
+    const together = page.locator('#vmeste');
+    await expect(together.getByRole('heading', { level: 2 })).toHaveText('Применяют вместе');
+    await expect(together.locator('app-product-card')).toHaveCount(3);
+    // У лосьона подсказки нет, но блок «Применяют вместе» с шампунем есть
+    await page.goto('/tovar/time-to-grow-tri-energy-5-5-100-ml');
+    await expect(page.locator('app-product .pair')).toHaveCount(0);
+    await expect(page.locator('#vmeste app-product-card')).toHaveCount(1);
+  });
+
+  test('DSD 3.4: дни по данным производителя — «≈ BYN в день» и «курс 4 мес.» (N100)', async ({
+    page,
+  }) => {
+    await page.goto('/tovar/dsd-de-luxe-3-4-dixidox-forte-10-ampul');
+    await expect(page.getByText('≈ 11,9 BYN в день')).toBeVisible();
+    await expect(page.locator('app-pack-switch')).toContainText('курс 4 мес.');
+    await expect(page.locator('app-product .gift')).toHaveText(/Мини-шампунь DSD 4\.1/);
   });
 
   test('скрытый товар: «Сейчас нет», код 200, закрыт от поиска', async ({ page }) => {

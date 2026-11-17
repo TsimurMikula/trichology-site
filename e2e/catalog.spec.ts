@@ -14,7 +14,8 @@ test.describe('каталог /tovary', () => {
   }) => {
     await page.goto('/tovary');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Все товары и цены');
-    await expect(page.locator('app-product-card')).toHaveCount(3);
+    // 7 товаров фокуса (К2а) + 3 видимые заглушки; скрытая заглушка-шампунь не показывается
+    await expect(page.locator('app-product-card')).toHaveCount(10);
     await expect(page.getByText('Шампунь для жирной кожи')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Средства против выпадения волос' })).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
@@ -77,14 +78,14 @@ test.describe('каталог /tovary', () => {
 });
 
 test.describe('подборки', () => {
-  test('подборка с 2 товарами и текстом: в индексе, с крошками, текстом, вопросами и соседями', async ({
+  test('подборка с товарами и текстом: в индексе, с крошками, текстом, вопросами и соседями', async ({
     page,
   }) => {
     await page.goto('/protiv-vypadeniya');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Средства против выпадения волос',
     );
-    await expect(page.locator('app-product-card')).toHaveCount(2);
+    await expect(page.locator('app-product-card')).toHaveCount(7);
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
@@ -98,11 +99,11 @@ test.describe('подборки', () => {
     expect(await ldTypes(page)).toEqual(['BreadcrumbList', 'ItemList']);
   });
 
-  test('вложенная подборка с 1 товаром: страница есть, но закрыта от поиска; крошка ведёт к родителю', async ({
+  test('вложенная подборка без текста: страница есть, но закрыта от поиска; крошка ведёт к родителю', async ({
     page,
   }) => {
     await page.goto('/protiv-vypadeniya/syvorotki');
-    await expect(page.locator('app-product-card')).toHaveCount(1);
+    await expect(page.locator('app-product-card')).toHaveCount(2);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     await page
       .getByRole('navigation', { name: 'Навигация' })
@@ -111,10 +112,11 @@ test.describe('подборки', () => {
     await expect(page).toHaveURL(/\/protiv-vypadeniya$/);
   });
 
-  test('пустая подборка не даёт 404: «Сейчас нет» и ссылки на другое', async ({ page }) => {
+  // Пустую подборку («Сейчас нет» + соседи) проверяют юнит-тесты collectionView: после К2а пустых нет
+  test('подборка «Уход»: шампуни фокуса, без текста — закрыта от поиска', async ({ page }) => {
     const response = await page.goto('/uhod');
     expect(response?.status()).toBe(200);
-    await expect(page.getByText('Сейчас нет в продаже')).toBeVisible();
+    await expect(page.locator('app-product-card')).toHaveCount(2);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     await expect(page.getByRole('link', { name: 'Средства против выпадения волос' })).toBeVisible();
   });

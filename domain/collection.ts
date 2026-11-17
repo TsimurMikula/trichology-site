@@ -24,12 +24,46 @@ const matches = (collection: Collection, product: Product): boolean => {
   );
 };
 
+/**
+ * Товары для сетки (каталог, подборки): видимые; из объёмов одного средства — только первый (N100),
+ * остальные — переключателем объёма в карточке.
+ */
+export const gridProducts = <T extends Product>(products: readonly T[]): T[] => {
+  const seen = new Set<string>();
+  return products.filter((product) => {
+    if (!product.visible) return false;
+    const group = product.volume?.group;
+    if (group === undefined) return true;
+    if (seen.has(group)) return false;
+    seen.add(group);
+    return true;
+  });
+};
+
+export interface VolumeOption {
+  label: string;
+  slug: string;
+  current: boolean;
+}
+
+/** «Объём: 100 мл · 200 мл» в карточке: видимые товары той же группы в порядке файла; один объём — пусто. */
+export const volumeOptions = (product: Product, products: readonly Product[]): VolumeOption[] => {
+  const group = product.volume?.group;
+  if (group === undefined) return [];
+  const options = products.flatMap((p) =>
+    p.volume?.group === group && (p.visible || p.id === product.id)
+      ? [{ label: p.volume.label, slug: p.slug, current: p.id === product.id }]
+      : [],
+  );
+  return options.length > 1 ? options : [];
+};
+
 export const collectionView = (
   collection: Collection,
   products: readonly Product[],
   collections: readonly Collection[],
 ): CollectionView => {
-  const own = products.filter((product) => matches(collection, product));
+  const own = gridProducts(products.filter((product) => matches(collection, product)));
   const others = collections.filter((c) => c.path !== collection.path);
   const parent = others.filter((c) => c.path === collection.parent);
   const children = others.filter((c) => c.parent === collection.path);

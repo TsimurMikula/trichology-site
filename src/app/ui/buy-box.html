@@ -11,8 +11,11 @@
 <!-- Место под экономию и подарок держим, только если они есть хоть у одной фасовки: смена фасовки не двигает кнопку -->
 @if (hasGifts()) {
 <p class="gift" [class.empty]="!gift()">@if (gift(); as text) {🎁 {{ text }}}</p>
-} @if (available()) {
+} @if (available()) { @if (onOrder()) {
+<p class="stock">Под заказ: {{ onOrderNote }}, доставим {{ deliveryWhen() }}</p>
+} @else {
 <p class="stock">В наличии, доставим {{ deliveryWhen() }}</p>
+}
 <ng-content />
 <p class="delivery-line">{{ deliveryLine() }}</p>
 <a class="button order" [href]="href()" (click)="ordered.emit($event)">Заказать</a>

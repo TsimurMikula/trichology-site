@@ -34,5 +34,13 @@
     ],
     "note": "Сроки примерные: у всех по-разному."
   },
-  "quizSections": ["forWhom", "usage"]
+  "quizSections": ["forWhom", "usage"],
+  "together": {
+    "title": "Применяют вместе",
+    "hint": {
+      "types": ["shampoo", "mask"],
+      "text": "Лучше вместе с лосьоном.",
+      "action": "Какие подходят"
+    }
+  }
 }

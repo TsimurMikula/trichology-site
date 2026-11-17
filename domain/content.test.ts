@@ -9,6 +9,14 @@ const valid = (): ContentInput => ({
       note: 'Сроки примерные.',
     },
     quizSections: ['forWhom'],
+    together: {
+      title: 'Применяют вместе',
+      hint: {
+        types: ['shampoo', 'mask'],
+        text: 'Лучше вместе с лосьоном',
+        action: 'Какие подходят',
+      },
+    },
   },
   site: {
     name: 'Магазин',
@@ -48,6 +56,7 @@ const valid = (): ContentInput => ({
     freeFrom: 150,
     nudgeWithin: 100,
     handlingDays: 1,
+    onOrderDaysMax: 2,
     daysMin: 2,
     daysMax: 4,
     returns: { days: 14 },
@@ -407,6 +416,59 @@ describe('validateContent', () => {
         (c.products[0] as unknown as Record<string, unknown>)['price'] = 'дорого';
       }),
     ).toContain('price');
+  });
+
+  it('новые типы товара проходят схему: маска, спрей, гель, крем, прибор', () => {
+    for (const type of ['mask', 'spray', 'gel', 'cream', 'device'] as const) {
+      expect(
+        errorsOf((c) => {
+          c.products[1]!.type = type;
+        }),
+      ).toBe('');
+    }
+  });
+
+  it('под заказ (onOrder) — допустимое поле товара', () => {
+    expect(
+      errorsOf((c) => {
+        c.products[1]!.onOrder = true;
+      }),
+    ).toBe('');
+  });
+
+  it('объёмы одного товара: подписи в группе не повторяются', () => {
+    expect(
+      errorsOf((c) => {
+        c.products[1]!.type = 'lotion';
+        c.products[0]!.volume = { group: 'x', label: '100 мл' };
+        c.products[1]!.volume = { group: 'x', label: '200 мл' };
+      }),
+    ).toBe('');
+    expect(
+      errorsOf((c) => {
+        c.products[1]!.type = 'lotion';
+        c.products[0]!.volume = { group: 'x', label: '100 мл' };
+        c.products[1]!.volume = { group: 'x', label: '100 мл' };
+      }),
+    ).toMatch(/объём «100 мл» в группе «x» повторяется/);
+  });
+
+  it('объёмы одного товара: в группе товары одного типа', () => {
+    expect(
+      errorsOf((c) => {
+        c.products[0]!.volume = { group: 'x', label: '100 мл' };
+        c.products[1]!.volume = { group: 'x', label: '200 мл' };
+        c.products[1]!.type = 'shampoo';
+      }),
+    ).toMatch(/группе «x».*разного типа/);
+  });
+
+  it('delivery: под заказ отправляем не раньше, чем товар в наличии', () => {
+    expect(
+      errorsOf((c) => {
+        c.delivery.onOrderDaysMax = 0;
+      }),
+    ).toMatch(/onOrderDaysMax/);
   });
 
   it('delivery: daysMin больше daysMax', () => {

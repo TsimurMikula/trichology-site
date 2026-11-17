@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { collectionView } from '../../../../domain/collection';
+import { collectionView, gridProducts } from '../../../../domain/collection';
 import { breadcrumbJsonLd, itemListJsonLd } from '../../../../domain/jsonld';
 import { Catalog as Products } from '../../core/catalog';
 import { collections } from '../../core/collections-data';
@@ -34,7 +34,7 @@ export class CatalogPage {
   /** Разделы, в которых есть что показать. */
   protected readonly groups = computed(() =>
     this.content.site.sections.flatMap((section) => {
-      const items = this.products.filter((p) => p.visible && p.section === section.id);
+      const items = gridProducts(this.products.filter((p) => p.section === section.id));
       return items.length > 0 ? [{ section, items }] : [];
     }),
   );

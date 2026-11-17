@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collectionView } from './collection';
+import { collectionView, gridProducts, volumeOptions } from './collection';
 import type { Collection, Product } from './schema';
 
 const product = (id: string, patch: Partial<Product> = {}): Product => ({
@@ -149,5 +149,39 @@ describe('collectionView: соседние подборки', () => {
     const view = collectionView(growth, catalog.slice(0, 2), all);
     expect(view.empty).toBe(true);
     expect(view.related.map((c) => c.path)).toEqual(['/protiv-vypadeniya']);
+  });
+});
+
+describe('объёмы одного товара (N100)', () => {
+  const v100 = product('act-100', { volume: { group: 'act', label: '100 мл' } });
+  const v200 = product('act-200', { volume: { group: 'act', label: '200 мл' } });
+  const other = product('lotion-z');
+
+  it('в сетке — первый видимый объём группы, остальные товары как были', () => {
+    expect(gridProducts([v200, other, v100]).map((p) => p.id)).toEqual(['act-200', 'lotion-z']);
+  });
+
+  it('первый объём скрыт — в сетке следующий', () => {
+    expect(gridProducts([{ ...v200, visible: false }, v100]).map((p) => p.id)).toEqual(['act-100']);
+  });
+
+  it('подборка показывает один объём группы', () => {
+    expect(collectionView(root, [v100, v200], all).products.map((p) => p.id)).toEqual(['act-100']);
+  });
+
+  it('выбор объёма: видимые товары группы в порядке файла, текущий отмечен', () => {
+    expect(volumeOptions(v100, [v200, other, v100])).toEqual([
+      { label: '200 мл', slug: 'act-200', current: false },
+      { label: '100 мл', slug: 'act-100', current: true },
+    ]);
+  });
+
+  it('один объём в группе или без группы — выбора нет', () => {
+    expect(volumeOptions(v100, [v100, other])).toEqual([]);
+    expect(volumeOptions(other, [v100, v200, other])).toEqual([]);
+  });
+
+  it('скрытый объём в выборе не показываем', () => {
+    expect(volumeOptions(v100, [v100, { ...v200, visible: false }])).toEqual([]);
   });
 });
