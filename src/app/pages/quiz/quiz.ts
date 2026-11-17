@@ -5,13 +5,14 @@ import {
   afterNextRender,
   computed,
   inject,
+  effect,
   linkedSignal,
   signal,
 } from '@angular/core';
 import { DOCUMENT, Location } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { breadcrumbJsonLd } from '../../../../domain/jsonld';
-import type { BlockOf } from '../../../../domain/schema';
+import type { BlockOf, ProductTexts } from '../../../../domain/schema';
 import {
   answerQuestion,
   answerSummary,
@@ -28,6 +29,7 @@ import { Content } from '../../core/content';
 import { card } from '../../core/card-data';
 import { Attribution } from '../../core/attribution';
 import { Draft } from '../../core/draft';
+import { ProductTextsLoader } from '../../core/product-texts';
 import { features, quiz as quizData } from '../../core/quiz-data';
 import { Seo } from '../../core/seo';
 import { Addons, addonLines, addonsTotal, toAddon } from '../../ui/addons';
@@ -58,6 +60,7 @@ export class QuizPage {
   private readonly location = inject(Location);
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
+  private readonly texts = inject(ProductTextsLoader);
 
   protected readonly site = this.content.site;
   protected readonly features = features;
@@ -86,11 +89,21 @@ export class QuizPage {
   });
   protected readonly summary = computed(() => answerSummary(this.quiz, this.answers(), features));
 
-  protected readonly recommendation = computed(() =>
-    this.phase() === 'result'
-      ? recommend(this.quiz, this.answers(), this.catalog.products, features)
-      : null,
+  /** Итог считаем уже на «Подбираем…» — тексты товара успевают загрузиться к показу. */
+  private readonly upcoming = computed(() =>
+    this.phase() === 'question'
+      ? null
+      : recommend(this.quiz, this.answers(), this.catalog.products, features),
   );
+  protected readonly recommendation = computed(() =>
+    this.phase() === 'result' ? this.upcoming() : null,
+  );
+
+  /**
+   * Тексты карточки товара итога (ADR 0009): «Кому подходит», «Как применять».
+   * Не `resource`: он тянет в общий стартовый код ≈ 1,7 КБ на всех страницах.
+   */
+  private readonly offerTexts = signal<{ id: string; texts: ProductTexts } | null>(null);
 
   /** Товар рекомендации, его фасовки и добавки — только когда итог с товаром. */
   protected readonly offer = computed(() => {
@@ -103,7 +116,9 @@ export class QuizPage {
       return addon ? [{ ...toAddon(addon), checked }] : [];
     });
     // До покупки — «Кому подходит», «Как применять» (card.json → quizSections, N60)
-    const about = card.quizSections.flatMap((id) => product.sections.filter((p) => p.id === id));
+    const loaded = this.offerTexts();
+    const sections = loaded?.id === product.id ? loaded.texts.sections : [];
+    const about = card.quizSections.flatMap((id) => sections.filter((p) => p.id === id));
     return { rec, product, addons, about };
   });
 
@@ -148,6 +163,14 @@ export class QuizPage {
   });
 
   constructor() {
+    effect(() => {
+      const rec = this.upcoming();
+      if (rec?.kind !== 'product' || this.offerTexts()?.id === rec.productId) return;
+      const id = rec.productId;
+      void this.texts.load(id).then((texts) => {
+        this.offerTexts.set({ id, texts });
+      });
+    });
     inject(Seo).set({
       title: this.quiz.seo.title,
       description: this.quiz.seo.description,

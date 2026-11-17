@@ -17,6 +17,7 @@ import {
   messagesSchema,
   pagesSchema,
   productsSchema,
+  productTextsSchema,
   promosSchema,
   quizSchema,
   siteSchema,
@@ -32,6 +33,7 @@ import {
   type Page,
   type Messages,
   type Product,
+  type ProductTexts,
   type Promo,
   type Quiz,
   type Site,
@@ -40,6 +42,8 @@ import { ORDER_VARS, placeholdersIn, textVars } from './text';
 
 export interface ContentInput {
   products: Product[];
+  /** Тексты карточек: id товара → `content/product-texts/<id>.json` (ADR 0009). */
+  texts: Record<string, ProductTexts>;
   site: Site;
   delivery: Delivery;
   promos: Promo[];
@@ -136,11 +140,6 @@ const checkProduct = (p: Product, i: number, products: Product[], site: Site): s
       (units) => `${at}: фасовка units=${units} повторяется`,
     ),
   );
-  if (p.sections.some((part) => part.id === 'result')) {
-    errors.push(
-      `${at}: «Когда ждать результат» — один график card.json → course, раздел result не нужен`,
-    );
-  }
   const reviews = p.reviews?.length ?? 0;
   if (reviews > 0 && reviews < 3) {
     errors.push(`${at}: отзывов ${String(reviews)} — нужно от трёх настоящих или ни одного`);
@@ -149,6 +148,26 @@ const checkProduct = (p: Product, i: number, products: Product[], site: Site): s
     if (pack.price !== undefined && toKopecks(pack.price) > toKopecks(p.price) * pack.units) {
       errors.push(
         `${at}: фасовка ${String(pack.units)} шт. дороже, чем ${String(pack.units)} × ${String(p.price)} — прайс устарел?`,
+      );
+    }
+  }
+  return errors;
+};
+
+/** Файл текстов карточки для сообщений об ошибках — его и правят. */
+export const textsFile = (id: string): string => `product-texts/${id}.json`;
+
+/** Тексты карточек: ровно один файл на товар (ADR 0009), срок результата — только общим графиком. */
+const checkTexts = ({ products, texts }: ContentInput): string[] => {
+  const ids = new Set(products.map((p) => p.id));
+  const errors = products
+    .filter((p) => !Object.hasOwn(texts, p.id))
+    .map((p) => `${textsFile(p.id)}: нет текстов карточки товара «${p.id}»`);
+  for (const [id, item] of Object.entries(texts)) {
+    if (!ids.has(id)) errors.push(`${textsFile(id)}: нет товара с таким id в products.json`);
+    if (item.sections.some((part) => part.id === 'result')) {
+      errors.push(
+        `${textsFile(id)}: «Когда ждать результат» — один график card.json → course, раздел result не нужен`,
       );
     }
   }
@@ -526,6 +545,9 @@ const checkQuiz = ({ quiz, products, features }: ContentInput): string[] => {
 export const validateContent = (content: ContentInput): string[] => {
   const schemaErrors = [
     ...issuesOf('products', v.safeParse(productsSchema, content.products)),
+    ...Object.entries(content.texts).flatMap(([id, item]) =>
+      issuesOf(textsFile(id), v.safeParse(productTextsSchema, item)),
+    ),
     ...issuesOf('site', v.safeParse(siteSchema, content.site)),
     ...issuesOf('delivery', v.safeParse(deliverySchema, content.delivery)),
     ...issuesOf('promos', v.safeParse(promosSchema, content.promos)),
@@ -564,6 +586,7 @@ export const validateContent = (content: ContentInput): string[] => {
   );
   products.forEach((p, i) => errors.push(...checkProduct(p, i, products, site)));
   errors.push(
+    ...checkTexts(content),
     ...checkPages(content),
     ...checkNav(content),
     ...checkCollections(content),

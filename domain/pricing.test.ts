@@ -33,10 +33,7 @@ const product = (patch: Partial<Product> = {}): Product => ({
   components: [],
   similar: [],
   excludeIf: {},
-  sections: [],
-  faq: [],
   images: [{ src: 'x', alt: 'x' }],
-  seo: { title: 't', description: 'd' },
   ...patch,
 });
 

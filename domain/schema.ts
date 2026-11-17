@@ -70,18 +70,28 @@ const productSchema = v.strictObject({
   pregnancySafe: v.optional(v.boolean()),
   /** «Применяют вместе»: в итоге подбора — галочкой под предложенным товаром, по умолчанию снята (N58). */
   together: v.optional(v.array(id)),
-  /** Разделы карточки: «Кому подходит», «Как применять», «Состав»… Срок результата — не здесь, а общий график card.json → course. */
-  sections: v.array(v.strictObject({ id: key, title: text, text })),
-  /** Под графиком курса — особенность этого средства («в первые недели волосы могут выпадать сильнее»). */
+  /**
+   * Под графиком курса — особенность этого средства («в первые недели волосы могут выпадать сильнее»).
+   * Здесь, а не в текстах карточки: короткая и нужна сразу — подбору, витринам и главной (ADR 0009).
+   */
   courseNote: v.optional(text),
-  faq: v.array(qa),
   /** Только настоящие отзывы (D51); на карточке — от трёх, иначе блока нет. */
   reviews: v.optional(v.array(v.strictObject({ name: text, city: v.optional(text), text }))),
   images: v.pipe(v.array(v.strictObject({ src: id, alt: text })), v.minLength(1)),
-  seo,
 });
 
 export const productsSchema = v.array(productSchema);
+
+/**
+ * Тексты карточки — `content/product-texts/<id товара>.json` (ADR 0009): секции, вопросы, SEO.
+ * Отдельно от products.json, чтобы список товаров в JS сетки, подбора и заказа не рос с текстами.
+ */
+export const productTextsSchema = v.strictObject({
+  seo,
+  /** Секции карточки: «Кому подходит», «Как применять», «Состав»… Срок результата — не здесь, а общий график card.json → course. */
+  sections: v.array(v.strictObject({ id: key, title: text, text })),
+  faq: v.array(qa),
+});
 
 /** Ссылка на страницу сайта: адрес от корня, можно с якорем — «/#kak-zakazat». */
 const linkSchema = v.strictObject({ title: text, path: slashPath });
@@ -508,6 +518,7 @@ export type AnalyticsConfig = v.InferOutput<typeof analyticsSchema>;
 /** Блок одного вида: `BlockOf<'faq'>`. */
 export type BlockOf<T extends Block['type']> = Extract<Block, { type: T }>;
 export type Product = v.InferOutput<typeof productSchema>;
+export type ProductTexts = v.InferOutput<typeof productTextsSchema>;
 export type Quiz = v.InferOutput<typeof quizSchema>;
 export type QuizQuestion = v.InferOutput<typeof quizQuestionSchema>;
 export type QuizOption = v.InferOutput<typeof quizOptionSchema>;

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { validateContent, type ContentInput } from '../domain/content.ts';
 import {
@@ -14,11 +14,20 @@ import {
 import type { Product, Quiz } from '../domain/schema.ts';
 
 const read = (name: string): unknown => JSON.parse(readFileSync(`content/${name}.json`, 'utf8'));
+/** Тексты карточек: id товара — имя файла (ADR 0009). */
+const readTexts = (): unknown =>
+  Object.fromEntries(
+    readdirSync('content/product-texts')
+      .filter((file) => file.endsWith('.json'))
+      .map((file) => file.slice(0, -'.json'.length))
+      .map((id) => [id, read(`product-texts/${id}`)]),
+  );
 
 describe('настоящий content/', () => {
   it('проходит validateContent (ошибка в данных роняет сборку)', () => {
     const content = {
       products: read('products'),
+      texts: readTexts(),
       site: read('site'),
       delivery: read('delivery'),
       promos: read('promos'),

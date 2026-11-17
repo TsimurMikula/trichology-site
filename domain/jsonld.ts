@@ -23,11 +23,17 @@ export const breadcrumbJsonLd = (site: Pick<Site, 'domain'>, crumbs: readonly Cr
   })),
 });
 
-export const productJsonLd = (product: Product, site: Pick<Site, 'domain'>, path: string) => ({
+/** `description` — описание страницы: у карточки — из её текстов (ADR 0009), у витрины — своё. */
+export const productJsonLd = (
+  product: Product,
+  site: Pick<Site, 'domain'>,
+  path: string,
+  description: string,
+) => ({
   '@context': 'https://schema.org',
   '@type': 'Product',
   name: product.name,
-  description: product.seo.description,
+  description,
   sku: product.id,
   brand: { '@type': 'Brand', name: product.brand },
   image: product.images.map((image) => absoluteUrl(site, imageUrl(image.src, 1200, 'jpg'))),

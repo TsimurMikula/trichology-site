@@ -1,13 +1,15 @@
 // Доделывает dist/browser после ng build:
 // 1. 404.html — Cloudflare ищет страницу 404 именно в этом файле, Angular кладёт её в 404/index.html;
 // 2. _headers — заголовки защиты и долгий кэш JS / CSS для статики (в рабочем окружении Worker статику не трогает);
-// 3. лимиты размера после сжатия (Brotli, как на CDN): стартовый JS каждой страницы, CSS, каждый кусок;
-// 4. проверка: у каждого встроенного <script> хеш есть в CSP, иначе браузер его заблокирует.
+// 3. modulepreload для всех кусков, которые страница импортирует до гидратации (Angular ставит не больше 10);
+// 4. лимиты размера после сжатия (Brotli, как на CDN): стартовый JS каждой страницы, CSS, каждый кусок;
+// 5. проверка: у каждого встроенного <script> хеш есть в CSP, иначе браузер его заблокирует.
 import { createHash } from 'node:crypto';
 import { brotliCompressSync } from 'node:zlib';
 import { copyFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { INLINE_SCRIPT_HASHES, SECURITY_HEADERS } from '../worker/src/headers.ts';
+import { startupScripts, withPreloads } from '../domain/startup-js.ts';
 
 const dir = 'dist/browser';
 const fail = (message) => {
@@ -53,8 +55,9 @@ for (const file of htmlFiles) {
 // ленивый кусок ≤ 60 КБ (ARCHITECTURE §8а). Ограничивают сырой размер ещё и budgets в angular.json.
 const LIMITS_KB = {
   /* 90 → 93 (N51) → 95 (N56): шапка и подвал в main → 97 (N57): не урезать вид ради 1–2 КБ → 99 (N60): общий блок покупки и график курса в подборе → 100 (N101): тексты 39 товаров;
-     до К2в (65 товаров) тексты карточек вынести из общего списка товаров, иначе +10 КБ */
-  initialJs: 100,
+     → 110 (N103, ADR 0009): замер стал честным — вся цепочка статических импортов, а не только 10 modulepreload
+     из HTML (до выноса текстов карточек на деле было 105–113, после — 96–105; при 65 товарах ≈ 109) */
+  initialJs: 110,
   css: 25,
   lazyJs: 60,
 };
@@ -72,7 +75,8 @@ for (const file of readdirSync(dir)) {
   }
 }
 
-// Стартовый JS — на каждой странице (N51): скрипты и modulepreload из её HTML
+// Стартовый JS — на каждой странице (N51): скрипты из её HTML и всё, что они импортируют статически (ADR 0009).
+// Недостающие modulepreload дописываем — иначе браузер узнаёт о куске (например, о списке товаров) цепочкой.
 const pages = [];
 const walk = (folder) => {
   for (const entry of readdirSync(folder, { withFileTypes: true })) {
@@ -82,17 +86,19 @@ const walk = (folder) => {
   }
 };
 walk(dir);
-const initialJsOf = (html) =>
-  [...new Set([...html.matchAll(/(?:src|href)="\/?([^"]+\.js)"/g)].map((m) => m[1]))].reduce(
-    (sum, file) => sum + kb(join(dir, file)),
-    0,
-  );
+const source = (file) => readFileSync(join(dir, file), 'utf8');
 const measured = pages
-  .map((page) => ({
-    page: `/${relative(dir, dirname(page)).replaceAll('\\', '/')}`,
-    size: initialJsOf(readFileSync(page, 'utf8')),
-  }))
+  .map((page) => {
+    const html = readFileSync(page, 'utf8');
+    const { all, missing } = startupScripts(html, source);
+    if (missing.length > 0) writeFileSync(page, withPreloads(html, missing));
+    return {
+      page: `/${relative(dir, dirname(page)).replaceAll('\\', '/')}`,
+      size: all.reduce((sum, file) => sum + kb(join(dir, file)), 0),
+    };
+  })
   .sort((x, y) => y.size - x.size);
+copyFileSync(`${dir}/404/index.html`, `${dir}/404.html`); // с дописанными modulepreload
 const over = measured.filter((m) => m.size > LIMITS_KB.initialJs);
 if (over.length > 0) {
   fail(

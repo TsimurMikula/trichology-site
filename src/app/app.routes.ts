@@ -1,15 +1,30 @@
+import { inject, Injector } from '@angular/core';
 import type { CanMatchFn, ResolveFn, Routes } from '@angular/router';
+import type { ProductTexts } from '../../domain/schema';
 import { site } from './core/site-data';
 
 const siteName: ResolveFn<string> = () => site.name;
 const notFoundTitle: ResolveFn<string> = () => `Страница не найдена — ${site.name}`;
 const loadNotFound = () => import('./pages/not-found/not-found').then((m) => m.NotFound);
 
+/**
+ * Модуль карточки: его Angular предзагружает на странице товара, поэтому проверка адреса и тексты
+ * берутся из него без отдельных запросов до показа (ADR 0009).
+ */
+const loadProductPage = () => import('./pages/product/product');
+
 /** Адрес /tovar/<slug> существует, только если такой товар есть в данных; иначе — 404. */
 const productExists: CanMatchFn = async (_route, segments) => {
   const slug = segments[1]?.path;
-  const { products } = await import('./core/products-data');
-  return slug !== undefined && products.some((p) => p.slug === slug);
+  const { productBySlug } = await loadProductPage();
+  return slug !== undefined && productBySlug(slug) !== undefined;
+};
+
+/** Тексты карточки — до показа: на готовой странице они уже в HTML, гидратация видит тот же текст. */
+const productTexts: ResolveFn<ProductTexts> = async (route) => {
+  const injector = inject(Injector);
+  const page = await loadProductPage();
+  return page.productTexts(injector, route.paramMap.get('slug') ?? '');
 };
 
 /** Данные адресов-страниц грузим вместе: страница из блоков проверяется после подборки, второй запрос не нужен. */
@@ -39,6 +54,8 @@ export const routes: Routes = [
   {
     path: 'tovar/:slug',
     canMatch: [productExists],
+    resolve: { texts: productTexts },
+    // прямой import(): по нему сборка находит, что предзагрузить на странице товара
     loadComponent: () => import('./pages/product/product').then((m) => m.Product),
   },
   {

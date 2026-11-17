@@ -6,9 +6,10 @@ import {
   inject,
   input,
   linkedSignal,
+  type Injector,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import type { BlockOf } from '../../../../domain/schema';
+import type { BlockOf, ProductTexts } from '../../../../domain/schema';
 import { parseEntryParams } from '../../../../domain/entry';
 import { volumeOptions } from '../../../../domain/collection';
 import { breadcrumbJsonLd, productJsonLd } from '../../../../domain/jsonld';
@@ -19,6 +20,8 @@ import { card } from '../../core/card-data';
 import { Catalog } from '../../core/catalog';
 import { Content } from '../../core/content';
 import { Draft } from '../../core/draft';
+import { ProductTextsLoader } from '../../core/product-texts';
+import { products } from '../../core/products-data';
 import { Seo } from '../../core/seo';
 import { Crumbs } from '../../ui/crumbs';
 import { Addons, addonLines, addonsTotal, toAddon } from '../../ui/addons';
@@ -27,6 +30,16 @@ import { Photo } from '../../ui/photo';
 import { ProductCard } from '../../ui/product-card';
 import { FaqBlock } from '../../ui/blocks/faq';
 import { TimelineBlock } from '../../ui/blocks/timeline';
+
+/** Для маршрута: есть ли товар с таким адресом (скрытые тоже — страница покажет «Сейчас нет»). */
+export const productBySlug = (slug: string) => products.find((p) => p.slug === slug);
+
+/** Для маршрута: тексты карточки товара (ADR 0009). */
+export const productTexts = (injector: Injector, slug: string): Promise<ProductTexts> => {
+  const product = productBySlug(slug);
+  if (!product) throw new Error(`Нет товара «${slug}»`);
+  return injector.get(ProductTextsLoader).load(product.id);
+};
 
 /**
  * Карточка товара /tovar/<slug>: две колонки на компьютере (фото липкое слева, покупка справа), на телефоне — одна.
@@ -39,6 +52,8 @@ import { TimelineBlock } from '../../ui/blocks/timeline';
 })
 export class Product {
   readonly slug = input.required<string>();
+  /** Секции, вопросы, SEO — из `product-texts/<id>.json` (resolver маршрута, ADR 0009). */
+  readonly texts = input.required<ProductTexts>();
 
   private readonly content = inject(Content);
   private readonly catalog = inject(Catalog);
@@ -67,6 +82,7 @@ export class Product {
     if (!found) throw new Error(`Нет товара «${this.slug()}»`);
     return fillTexts(found, textVars(this.delivery));
   });
+  protected readonly copy = computed(() => fillTexts(this.texts(), textVars(this.delivery)));
 
   protected readonly path = computed(() => `/tovar/${this.product().slug}`);
   protected readonly section = computed(() => this.content.section(this.product().section));
@@ -111,7 +127,7 @@ export class Product {
 
   protected readonly reviews = computed(() => this.product().reviews ?? []);
   protected readonly faq = computed((): BlockOf<'faq'> | null => {
-    const items = this.product().faq;
+    const items = this.copy().faq;
     return items.length > 0 ? { type: 'faq', title: 'Вопросы', items } : null;
   });
   protected readonly breadcrumbs = computed(() => {
@@ -126,14 +142,15 @@ export class Product {
   constructor() {
     effect(() => {
       const product = this.product();
+      const { seo } = this.copy();
       this.seo.set({
-        title: product.seo.title,
-        description: product.seo.description,
+        title: seo.title,
+        description: seo.description,
         path: this.path(),
         image: product.images[0] ? imageUrl(product.images[0].src, 1200, 'jpg') : undefined,
         noindex: !product.visible,
         jsonLd: [
-          productJsonLd(product, this.site, this.path()),
+          productJsonLd(product, this.site, this.path(), seo.description),
           breadcrumbJsonLd(this.site, this.breadcrumbs()),
         ],
       });

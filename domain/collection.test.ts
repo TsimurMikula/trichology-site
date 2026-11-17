@@ -20,10 +20,7 @@ const product = (id: string, patch: Partial<Product> = {}): Product => ({
   components: [],
   similar: [],
   excludeIf: {},
-  sections: [],
-  faq: [],
   images: [{ src: id, alt: id }],
-  seo: { title: id, description: id },
   ...patch,
 });
 

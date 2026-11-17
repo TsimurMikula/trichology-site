@@ -221,3 +221,43 @@ test.describe('карточка без JavaScript (как видит поиск)
     ]);
   });
 });
+
+test.describe('тексты карточки отдельно от списка товаров (ADR 0009)', () => {
+  const DNA = '/tovar/time-to-grow-dna-peptide-100-ml';
+
+  test('готовая страница: тексты из её HTML, весь стартовый JS назван в HTML — без цепочки запросов', async ({
+    page,
+  }) => {
+    const scripts: string[] = [];
+    page.on('request', (r) => {
+      const { origin, pathname } = new URL(r.url());
+      if (
+        origin === new URL(page.url() || 'http://localhost:8787').origin &&
+        pathname.endsWith('.js')
+      )
+        scripts.push(pathname.slice(1));
+    });
+    const response = await page.goto(DNA);
+    const html = (await response?.text()) ?? '';
+    await page.waitForLoadState('networkidle');
+    // после показа «доставим за 2–4 дня» становится датой — страница ожила
+    await expect(page.getByText(/доставим примерно \d/)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Как применять' })).toBeVisible();
+    await expect(page).toHaveTitle(/DNA\+Peptide/);
+    expect(scripts.length).toBeGreaterThan(0);
+    expect(scripts.filter((file) => !html.includes(`"${file}"`))).toEqual([]);
+  });
+
+  test('переход внутри сайта: тексты товара подгружаются', async ({ page }) => {
+    await page.goto('/tovary');
+    await page.waitForLoadState('networkidle');
+    await page
+      .getByRole('link', { name: /Регулятор роста волос DNA\+Peptide/ })
+      .first()
+      .click();
+    await expect(page).toHaveURL(DNA);
+    await expect(page.getByRole('heading', { name: 'Как применять' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Вопросы' })).toBeVisible();
+    await expect(page).toHaveTitle(/DNA\+Peptide/);
+  });
+});

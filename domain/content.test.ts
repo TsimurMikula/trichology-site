@@ -198,10 +198,7 @@ const valid = (): ContentInput => ({
       components: [],
       similar: ['serum-x-12'],
       excludeIf: {},
-      sections: [{ id: 'return', title: 'Возврат', text: 'Вернуть можно за {returns.days} дней.' }],
-      faq: [{ q: 'Вопрос?', a: 'Ответ.' }],
       images: [{ src: 'lotion-x', alt: 'Флакон лосьона' }],
-      seo: { title: 'Лосьон', description: 'Описание' },
     },
     {
       id: 'serum-x-12',
@@ -221,12 +218,21 @@ const valid = (): ContentInput => ({
       components: [],
       similar: [],
       excludeIf: {},
-      sections: [],
-      faq: [],
       images: [{ src: 'serum-x', alt: 'Флакон сыворотки' }],
-      seo: { title: 'Сыворотка', description: 'Описание' },
     },
   ],
+  texts: {
+    'lotion-x-100': {
+      seo: { title: 'Лосьон', description: 'Описание' },
+      sections: [{ id: 'return', title: 'Возврат', text: 'Вернуть можно за {returns.days} дней.' }],
+      faq: [{ q: 'Вопрос?', a: 'Ответ.' }],
+    },
+    'serum-x-12': {
+      seo: { title: 'Сыворотка', description: 'Описание' },
+      sections: [],
+      faq: [],
+    },
+  },
 });
 
 const errorsOf = (mutate: (c: ContentInput) => void): string => {
@@ -356,9 +362,37 @@ describe('validateContent', () => {
   it('карточка: срок результата — только общим графиком (card.json → course), не разделом товара', () => {
     expect(
       errorsOf((c) => {
-        c.products[0]!.sections.push({ id: 'result', title: 'Когда ждать', text: 'Через месяц.' });
+        c.texts['lotion-x-100']!.sections.push({
+          id: 'result',
+          title: 'Когда ждать',
+          text: 'Через месяц.',
+        });
       }),
     ).toContain('course');
+  });
+
+  it('тексты карточки (product-texts/<id>.json): у каждого товара свой файл', () => {
+    expect(
+      errorsOf((c) => {
+        delete c.texts['serum-x-12'];
+      }),
+    ).toContain('product-texts/serum-x-12.json');
+  });
+
+  it('тексты карточки: файл без товара — ошибка (id переименовали, файл забыли)', () => {
+    expect(
+      errorsOf((c) => {
+        c.texts['net-takogo'] = { seo: { title: 'Т', description: 'О' }, sections: [], faq: [] };
+      }),
+    ).toContain('product-texts/net-takogo.json');
+  });
+
+  it('тексты карточки: ошибка схемы называет файл', () => {
+    expect(
+      errorsOf((c) => {
+        (c.texts['serum-x-12'] as { seo?: unknown }).seo = undefined;
+      }),
+    ).toContain('product-texts/serum-x-12.json');
   });
 
   it('карточка: отзывов нет или не меньше трёх (один-два выглядят подделкой)', () => {
@@ -397,7 +431,7 @@ describe('validateContent', () => {
   it('неизвестная подстановка {…}', () => {
     expect(
       errorsOf((c) => {
-        c.products[0]!.sections = [
+        c.texts['lotion-x-100']!.sections = [
           { id: 'a', title: 'Цена', text: 'Доставка {delivery.cost} BYN' },
         ];
       }),

@@ -62,7 +62,9 @@ export class Page {
         image: photo ? imageUrl(photo.src, 1200, 'jpg') : undefined,
         jsonLd: [
           ...(h1 === undefined ? [] : [breadcrumbJsonLd(this.site, this.crumbs())]),
-          ...(heroProduct ? [productJsonLd(heroProduct, this.site, this.path())] : []),
+          ...(heroProduct
+            ? [productJsonLd(heroProduct, this.site, this.path(), meta.description)]
+            : []),
         ],
       });
     });
