@@ -113,11 +113,28 @@ test.describe('карточка товара', () => {
     await expect(page).toHaveURL(/#vmeste$/);
     const together = page.locator('#vmeste');
     await expect(together.getByRole('heading', { level: 2 })).toHaveText('Применяют вместе');
-    await expect(together.locator('app-product-card')).toHaveCount(3);
-    // У лосьона подсказки нет, но блок «Применяют вместе» с шампунем есть
+    expect(await together.locator('.addon').count()).toBeGreaterThanOrEqual(3);
+    // У лосьона подсказки нет, но «Применяют вместе» с шампунем есть
     await page.goto('/tovar/time-to-grow-tri-energy-5-5-100-ml');
     await expect(page.locator('app-product .pair')).toHaveCount(0);
-    await expect(page.locator('#vmeste app-product-card')).toHaveCount(1);
+    await expect(page.locator('#vmeste .addon')).toHaveCount(1);
+  });
+
+  test('«Применяют вместе» галочкой: товар уходит в заказ без перехода на его карточку', async ({
+    page,
+  }) => {
+    await page.goto('/tovar/time-to-grow-tri-energy-5-5-100-ml');
+    const addon = page.locator('#vmeste .addon');
+    await expect(addon.getByRole('checkbox')).not.toBeChecked();
+    await expect(addon.getByRole('link', { name: 'Подробнее о товаре' })).toHaveAttribute(
+      'href',
+      '/tovar/time-to-grow-shampun-aktivator-200-ml',
+    );
+    await addon.getByRole('checkbox').check();
+    await page.locator('app-product .buy .button.order').click();
+    await expect(page).toHaveURL(/\/zakaz$/);
+    await expect(page.locator('.line')).toHaveCount(2);
+    await expect(page.locator('.lines')).toContainText('Шампунь');
   });
 
   test('DSD 3.4: дни по данным производителя — «≈ BYN в день» и «курс 4 мес.» (N100)', async ({

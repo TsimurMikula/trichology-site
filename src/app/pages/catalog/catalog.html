@@ -4,14 +4,17 @@
   <h1>{{ page.h1 }}</h1>
   <p class="lead">{{ page.intro }}</p>
 
-  @if (filters.length > 0) {
-  <ul class="filters">
-    @for (item of filters; track item.path) {
-    <li>
-      <a [routerLink]="item.path">{{ item.h1 }}</a>
-    </li>
-    }
-  </ul>
+  @for (row of filters; track row.title) {
+  <nav class="filter-row" [attr.aria-label]="row.title">
+    <span class="filter-title">{{ row.title }}</span>
+    <ul class="filters">
+      @for (item of row.links; track item.path) {
+      <li>
+        <a [routerLink]="item.path">{{ item.title }}</a>
+      </li>
+      }
+    </ul>
+  </nav>
   }
   <p class="unsure">
     Не знаете, с чего начать?
@@ -20,10 +23,10 @@
   <!-- Строка оплаты — один раз на экране, над сеткой (DESIGN §5) -->
   <p class="pay">{{ payLine }}</p>
 
-  @for (group of groups(); track group.section.id) {
-  <h2 class="block-title">{{ group.section.title }}</h2>
+  @for (group of groups(); track group.title) {
+  <h2 class="block-title">{{ group.title }}</h2>
   <div class="cards">
-    @for (product of group.items; track product.id) {
+    @for (product of group.products; track product.id) {
     <app-product-card [product]="product" />
     }
   </div>

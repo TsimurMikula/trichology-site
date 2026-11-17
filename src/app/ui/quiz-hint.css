@@ -46,3 +46,10 @@ app-quiz-hint.wide {
     padding-inline: var(--space-8);
   }
 }
+
+/* Телефон: в сетке из двух карточек плитка — на всю ширину ряда (N101) */
+@media (width < 640px) {
+  .cards > app-quiz-hint {
+    grid-column: 1 / -1;
+  }
+}

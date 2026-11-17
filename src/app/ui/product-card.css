@@ -65,29 +65,38 @@ app-product-card .in > :nth-last-child(2) {
   margin-bottom: var(--space-2);
 }
 
-/* Телефон: фото слева узкой колонкой, текст справа */
+/* Телефон: две карточки в ряд (N101) — фото сверху на всю ширину, текст мельче, «для чего» — до 3 строк */
 @media (width < 640px) {
-  app-product-card {
-    display: grid;
-    grid-template-columns: 7rem 1fr;
-  }
-
-  /* Квадратное фото поставщика целиком, по верху карточки: растянутое на высоту резало бы флакон */
-  app-product-card .photo {
-    align-self: start;
-  }
-
   app-product-card .in {
-    padding: var(--space-3) var(--space-4) var(--space-4);
+    gap: var(--space-1);
+    padding: var(--space-3);
   }
 
   app-product-card h3 {
+    font-size: 0.9375rem;
+  }
+
+  app-product-card .for {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: var(--fs-small);
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+  }
+
+  app-product-card .price {
     font-size: var(--fs-body);
   }
 
+  app-product-card small,
+  app-product-card .course {
+    font-size: 0.75rem;
+  }
+
   app-product-card .button {
-    min-height: 2.75rem;
-    font-size: 0.9375rem;
+    min-height: 2.5rem;
+    padding-inline: var(--space-2);
+    font-size: 0.875rem;
   }
 }
 

@@ -9,15 +9,28 @@ const ldTypes = (page: Page) =>
     );
 
 test.describe('каталог /tovary', () => {
-  test('видимые товары по разделам и ссылки-фильтры на подборки; скрытого нет', async ({
+  test('товары группами по типу, чипы «Тип», «Задача», «Бренд» (N101); скрытого нет', async ({
     page,
   }) => {
     await page.goto('/tovary');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Все товары и цены');
-    // 7 товаров фокуса (К2а) + 3 видимые заглушки; скрытая заглушка-шампунь не показывается
-    await expect(page.locator('app-product-card')).toHaveCount(10);
+    // 35 товаров TTG, DSD, URTO (К2б) − 5 вторых объёмов + 3 видимые заглушки; скрытая заглушка-шампунь не показывается
+    await expect(page.locator('app-product-card')).toHaveCount(33);
     await expect(page.getByText('Шампунь для жирной кожи')).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Средства против выпадения волос' })).toBeVisible();
+    const titles = page.locator('app-catalog h2.block-title');
+    await expect(titles.first()).toHaveText('Лосьоны и спреи');
+    await expect(titles.nth(1)).toHaveText('Ампулы и сыворотки');
+    for (const row of ['Тип', 'Задача', 'Бренд']) {
+      await expect(page.getByRole('navigation', { name: row })).toBeVisible();
+    }
+    await expect(
+      page.getByRole('navigation', { name: 'Бренд' }).getByRole('link', { name: 'DSD de Luxe' }),
+    ).toHaveAttribute('href', '/dsd-de-luxe');
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Задача' })
+        .getByRole('link', { name: 'Против выпадения' }),
+    ).toHaveAttribute('href', '/protiv-vypadeniya');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       'https://gustota.by/tovary',
@@ -85,7 +98,8 @@ test.describe('подборки', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Средства против выпадения волос',
     );
-    await expect(page.locator('app-product-card')).toHaveCount(7);
+    // раздел «Против выпадения»: 19 товаров TTG, DSD, URTO + 2 заглушки (вторые объёмы не в сетке)
+    await expect(page.locator('app-product-card')).toHaveCount(21);
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
@@ -94,7 +108,7 @@ test.describe('подборки', () => {
     await expect(page.getByText('Выпадение волос бывает разным')).toBeVisible();
     await expect(page.getByText('Доставка Белпочтой — 5 BYN')).toBeAttached();
     await expect(
-      page.getByRole('link', { name: 'Сыворотки и ампулы против выпадения' }),
+      page.getByRole('link', { name: 'Ампулы и сыворотки против выпадения' }),
     ).toBeVisible();
     expect(await ldTypes(page)).toEqual(['BreadcrumbList', 'ItemList']);
   });
@@ -102,22 +116,24 @@ test.describe('подборки', () => {
   test('вложенная подборка без текста: страница есть, но закрыта от поиска; крошка ведёт к родителю', async ({
     page,
   }) => {
-    await page.goto('/protiv-vypadeniya/syvorotki');
-    await expect(page.locator('app-product-card')).toHaveCount(2);
+    await page.goto('/uhod/shampuni');
+    await expect(page.locator('app-product-card')).toHaveCount(4);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     await page
       .getByRole('navigation', { name: 'Навигация' })
-      .getByRole('link', { name: 'Средства против выпадения волос' })
+      .getByRole('link', { name: 'Шампуни и маски против выпадения' })
       .click();
-    await expect(page).toHaveURL(/\/protiv-vypadeniya$/);
+    await expect(page).toHaveURL(/\/uhod$/);
   });
 
   // Пустую подборку («Сейчас нет» + соседи) проверяют юнит-тесты collectionView: после К2а пустых нет
-  test('подборка «Уход»: шампуни фокуса, без текста — закрыта от поиска', async ({ page }) => {
+  test('подборка «Шампуни и маски»: шампуни и маска одной карточкой на средство, с текстом — в индексе', async ({
+    page,
+  }) => {
     const response = await page.goto('/uhod');
     expect(response?.status()).toBe(200);
-    await expect(page.locator('app-product-card')).toHaveCount(2);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    await expect(page.locator('app-product-card')).toHaveCount(5);
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Средства против выпадения волос' })).toBeVisible();
   });
 
@@ -139,8 +155,9 @@ test.describe('поисковые файлы', () => {
     const xml = await (await request.get('/sitemap.xml')).text();
     expect(xml).toContain('<loc>https://gustota.by/protiv-vypadeniya</loc>');
     expect(xml).toContain('<loc>https://gustota.by/tovary</loc>');
-    expect(xml).not.toContain('/uhod');
-    expect(xml).not.toContain('/syvorotki');
+    expect(xml).toContain('<loc>https://gustota.by/protiv-vypadeniya/syvorotki</loc>');
+    expect(xml).not.toContain('/uhod/shampuni');
+    expect(xml).not.toContain('<loc>https://gustota.by/dsd-de-luxe</loc>');
   });
 
   test('robots.txt — Clean-param и ссылка на sitemap', async ({ request }) => {

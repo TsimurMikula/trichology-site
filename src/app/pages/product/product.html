@@ -42,7 +42,22 @@
       <p class="safe">{{ safeLabel }}</p>
       }
 
-      <app-buy-box [product]="product()" [(selected)]="selected" (ordered)="order($event)" />
+      <app-buy-box
+        [product]="product()"
+        [(selected)]="selected"
+        [extra]="addonsTotal()"
+        (ordered)="order($event)"
+      >
+        @if (together().length > 0) {
+        <app-addons
+          id="vmeste"
+          [items]="together()"
+          [(on)]="togetherOn"
+          [links]="true"
+          [title]="togetherTitle"
+        />
+        }
+      </app-buy-box>
 
       <ul class="checks">
         @for (line of trust; track line.title) {
@@ -61,15 +76,6 @@
     <section>
       <h2>{{ part.title }}</h2>
       <p>{{ part.text }}</p>
-    </section>
-    } @if (together().length > 0) {
-    <section class="full" id="vmeste">
-      <h2>{{ togetherTitle }}</h2>
-      <div class="cards">
-        @for (item of together(); track item.id) {
-        <app-product-card [product]="item" />
-        }
-      </div>
     </section>
     }
 

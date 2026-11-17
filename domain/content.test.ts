@@ -34,6 +34,8 @@ const valid = (): ContentInput => ({
       h1: 'Все товары и цены',
       intro: 'Цены в BYN.',
       seo: { title: 'Товары и цены', description: 'Все товары магазина.' },
+      groups: ['/protiv-vypadeniya'],
+      filters: [{ title: 'Задача', paths: ['/protiv-vypadeniya'] }],
     },
     turnstileSiteKey: '1x00000000000000000000AA',
     contacts: { telegram: 'shop_example', viber: '', phone: '', hours: '', requisites: '' },
@@ -642,6 +644,20 @@ describe('validateContent — подборки (задача 05)', () => {
         collection(c).filter = { type: ['krem' as never] };
       }),
     ).toContain('collections.0.filter');
+  });
+
+  it('бренд в условии есть у товара; группы и чипы каталога — существующие подборки (N101)', () => {
+    expect(
+      errorsOf((c) => {
+        collection(c).filter = { brand: ['Нет такого'] };
+      }),
+    ).toContain('Нет такого');
+    const errors = errorsOf((c) => {
+      c.site.catalog.groups = ['/net-takoj'];
+      c.site.catalog.filters = [{ title: 'Тип', paths: ['/i-takoj-net'] }];
+    });
+    expect(errors).toContain('нет подборки «/net-takoj»');
+    expect(errors).toContain('нет подборки «/i-takoj-net»');
   });
 
   it('стоп-слова D53 и подстановки проверяются и в подборках', () => {

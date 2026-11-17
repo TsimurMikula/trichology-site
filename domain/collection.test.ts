@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collectionView, gridProducts, volumeOptions } from './collection';
+import { catalogGroups, collectionView, gridProducts, volumeOptions } from './collection';
 import type { Collection, Product } from './schema';
 
 const product = (id: string, patch: Partial<Product> = {}): Product => ({
@@ -183,5 +183,46 @@ describe('объёмы одного товара (N100)', () => {
 
   it('скрытый объём в выборе не показываем', () => {
     expect(volumeOptions(v100, [v100, { ...v200, visible: false }])).toEqual([]);
+  });
+});
+
+describe('catalogGroups: каталог по группам-подборкам (N101)', () => {
+  const lotions = collection('/l', { filter: { type: ['lotion', 'spray'] }, short: 'Лосьоны' });
+  const shampoos = collection('/s', { filter: { type: ['shampoo'] } });
+  const ttg = collection('/b', { filter: { brand: ['TTG'] } });
+  const items = [
+    product('lotion', { brand: 'TTG' }),
+    product('spray', { type: 'spray' }),
+    product('shampoo', { type: 'shampoo', brand: 'TTG' }),
+    product('mask', { type: 'mask' }),
+    product('hidden', { visible: false }),
+  ];
+
+  it('каждый видимый товар — в первой подходящей группе, порядок групп — как в списке; название — short или h1', () => {
+    const groups = catalogGroups(['/l', '/s'], [lotions, shampoos, ttg], items);
+    expect(groups.map((g) => [g.title, g.products.map((p) => p.id)])).toEqual([
+      ['Лосьоны', ['lotion', 'spray']],
+      ['/s', ['shampoo']],
+      ['Другое', ['mask']],
+    ]);
+  });
+
+  it('товар без группы — в «Другое» в конце; пустые группы не показываем', () => {
+    const groups = catalogGroups(
+      ['/s', '/l'],
+      [lotions, shampoos],
+      [product('mask', { type: 'mask' }), product('shampoo', { type: 'shampoo' })],
+    );
+    expect(groups.map((g) => [g.title, g.products.map((p) => p.id)])).toEqual([
+      ['/s', ['shampoo']],
+      ['Другое', ['mask']],
+    ]);
+  });
+
+  it('условие по бренду', () => {
+    expect(collectionView(ttg, items, [ttg]).products.map((p) => p.id)).toEqual([
+      'lotion',
+      'shampoo',
+    ]);
   });
 });

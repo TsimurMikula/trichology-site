@@ -21,6 +21,7 @@ import { Content } from '../../core/content';
 import { Draft } from '../../core/draft';
 import { Seo } from '../../core/seo';
 import { Crumbs } from '../../ui/crumbs';
+import { Addons, addonLines, addonsTotal, toAddon } from '../../ui/addons';
 import { BuyBox } from '../../ui/buy-box';
 import { Photo } from '../../ui/photo';
 import { ProductCard } from '../../ui/product-card';
@@ -33,7 +34,7 @@ import { TimelineBlock } from '../../ui/blocks/timeline';
  */
 @Component({
   selector: 'app-product',
-  imports: [RouterLink, BuyBox, Crumbs, Photo, ProductCard, TimelineBlock, FaqBlock],
+  imports: [RouterLink, Addons, BuyBox, Crumbs, Photo, ProductCard, TimelineBlock, FaqBlock],
   templateUrl: './product.html',
 })
 export class Product {
@@ -90,13 +91,15 @@ export class Product {
   /** «Объём: 100 мл · 200 мл» — соседние товары той же группы (N100); один объём — строки нет. */
   protected readonly volumes = computed(() => volumeOptions(this.product(), this.catalog.products));
 
-  /** «Применяют вместе»: лосьон ↔ шампунь своей линии; видимые и в наличии. */
+  /** «Применяют вместе» галочками в блоке покупки: лосьон ↔ шампунь своей линии; видимые и в наличии; галочки сняты. */
   protected readonly together = computed(() =>
     (this.product().together ?? []).flatMap((id) => {
       const item = this.catalog.byId(id);
-      return item?.visible === true && item.inStock ? [item] : [];
+      return item?.visible === true && item.inStock ? [toAddon(item, 1)] : [];
     }),
   );
+  protected readonly togetherOn = linkedSignal(() => this.together().map(() => false));
+  protected readonly addonsTotal = computed(() => addonsTotal(this.together(), this.togetherOn()));
   protected readonly togetherTitle = card.together.title;
   /** «Лучше вместе с лосьоном» — у шампуней и масок, когда есть с чем (N98). */
   protected readonly pairHint = computed(() => {
@@ -153,8 +156,11 @@ export class Product {
     const pack = this.product().packs[this.selected()];
     if (!pack) return;
     event.preventDefault();
-    const line = { productId: this.product().id, units: pack.units };
-    this.draft.add(line, this.path());
+    const lines = [
+      { productId: this.product().id, units: pack.units },
+      ...addonLines(this.together(), this.togetherOn()),
+    ];
+    for (const line of lines) this.draft.add(line, this.path());
     void this.router.navigate(['/zakaz']);
   }
 

@@ -140,39 +140,6 @@ app-quiz .offer .said {
 }
 
 /* «Применяют вместе»: галочка, мини-фото, название и для чего, цена */
-app-quiz .addon {
-  display: flex;
-  gap: var(--space-3);
-  align-items: center;
-  padding: var(--space-3);
-  border: 1px dashed var(--line);
-  border-radius: var(--radius-control);
-  font-size: 0.875rem;
-}
-
-app-quiz .addon-photo {
-  flex: none;
-  width: 4.5rem;
-  overflow: hidden;
-  border-radius: calc(var(--radius-control) - 2px);
-}
-
-app-quiz .addon-text {
-  display: grid;
-  flex: 1;
-  gap: var(--space-1);
-}
-
-app-quiz .addon .addon-text small {
-  color: var(--muted);
-}
-
-app-quiz .addon input {
-  width: 1.25rem;
-  height: 1.25rem;
-  accent-color: var(--primary);
-}
-
 app-quiz .block-title {
   margin: var(--space-6) 0 var(--space-2);
   font-size: var(--fs-body);

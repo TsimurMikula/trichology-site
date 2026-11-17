@@ -404,8 +404,15 @@ const checkHomeAndAnalytics = (content: ContentInput): string[] => {
 };
 
 /** Подборки: адреса уникальны и не заняты страницей из блоков или страницей-кодом (раздел занять можно — это его страница). */
-const checkCollections = ({ collections, landings, pages, site }: ContentInput): string[] => {
+const checkCollections = ({
+  collections,
+  landings,
+  pages,
+  site,
+  products,
+}: ContentInput): string[] => {
   const errors: string[] = [];
+  const brands = new Set(products.map((p) => p.brand));
   const paths = new Set(collections.map((c) => c.path));
   const taken = new Set([...RESERVED_PATHS, ...[...landings, ...pages].map((p) => p.path)]);
   const sections = new Set(site.sections.map((s) => s.id));
@@ -432,7 +439,14 @@ const checkCollections = ({ collections, landings, pages, site }: ContentInput):
     for (const section of c.filter.section ?? []) {
       if (!sections.has(section)) errors.push(`${at}: раздел «${section}» не описан в site.json`);
     }
+    for (const brand of c.filter.brand ?? []) {
+      if (!brands.has(brand)) errors.push(`${at}: бренда «${brand}» нет ни у одного товара`);
+    }
   });
+  const { groups, filters } = site.catalog;
+  for (const path of [...groups, ...filters.flatMap((f) => f.paths)]) {
+    if (!paths.has(path)) errors.push(`site.catalog: нет подборки «${path}»`);
+  }
   return errors;
 };
 

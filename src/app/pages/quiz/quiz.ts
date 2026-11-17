@@ -11,7 +11,6 @@ import {
 import { DOCUMENT, Location } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { breadcrumbJsonLd } from '../../../../domain/jsonld';
-import { formatPrice, packView, pickPack } from '../../../../domain/pricing';
 import type { BlockOf } from '../../../../domain/schema';
 import {
   answerQuestion,
@@ -31,6 +30,7 @@ import { Attribution } from '../../core/attribution';
 import { Draft } from '../../core/draft';
 import { features, quiz as quizData } from '../../core/quiz-data';
 import { Seo } from '../../core/seo';
+import { Addons, addonLines, addonsTotal, toAddon } from '../../ui/addons';
 import { BuyBox } from '../../ui/buy-box';
 import { Photo } from '../../ui/photo';
 import { ProductCard } from '../../ui/product-card';
@@ -45,7 +45,7 @@ type Phase = 'question' | 'profile' | 'result';
 /** Подбор /podbor: вопрос на экран → «Ваши ответы» → рекомендация (товар или совет с товарами). Логика — domain/quiz. */
 @Component({
   selector: 'app-quiz',
-  imports: [RouterLink, BuyBox, Photo, ProductCard, TimelineBlock],
+  imports: [RouterLink, Addons, BuyBox, Photo, ProductCard, TimelineBlock],
   templateUrl: './quiz.html',
 })
 export class QuizPage {
@@ -100,10 +100,7 @@ export class QuizPage {
     if (!product) return null;
     const addons = rec.addons.flatMap(({ productId, checked }) => {
       const addon = this.catalog.byId(productId);
-      if (!addon) return [];
-      const pack = pickPack(addon, null);
-      const { price } = packView(addon, pack);
-      return [{ product: addon, units: pack.units, price, priceText: formatPrice(price), checked }];
+      return addon ? [{ ...toAddon(addon), checked }] : [];
     });
     // До покупки — «Кому подходит», «Как применять» (card.json → quizSections, N60)
     const about = card.quizSections.flatMap((id) => product.sections.filter((p) => p.id === id));
@@ -135,7 +132,7 @@ export class QuizPage {
 
   /** Сумма отмеченных «Применяют вместе», копейки: блок покупки добавляет её к доставке и сумме. */
   protected readonly addonsTotal = computed(() =>
-    (this.offer()?.addons ?? []).reduce((sum, a, i) => sum + (this.addonOn()[i] ? a.price : 0), 0),
+    addonsTotal(this.offer()?.addons ?? [], this.addonOn()),
   );
   /** Строки доверия под «Заказать» — как на карточке (card.json). */
   protected readonly trust = card.trust;
@@ -240,10 +237,6 @@ export class QuizPage {
     if (rec?.kind === 'advice' && rec.rule !== null) this.attribution.noteQuiz(rec.rule);
   }
 
-  protected toggleAddon(i: number): void {
-    this.addonOn.update((on) => on.map((x, j) => (j === i ? !x : x)));
-  }
-
   protected order(event: MouseEvent): void {
     const offer = this.offer();
     const pack = offer?.product.packs[this.selected()];
@@ -251,9 +244,7 @@ export class QuizPage {
     event.preventDefault();
     const lines = [
       { productId: offer.product.id, units: pack.units },
-      ...offer.addons.flatMap((a, i) =>
-        this.addonOn()[i] ? [{ productId: a.product.id, units: a.units }] : [],
-      ),
+      ...addonLines(offer.addons, this.addonOn()),
     ];
     for (const line of lines) {
       this.draft.add(line, PATH);

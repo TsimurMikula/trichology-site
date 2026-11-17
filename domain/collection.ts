@@ -16,11 +16,12 @@ export interface CollectionView {
 }
 
 const matches = (collection: Collection, product: Product): boolean => {
-  const { section, type } = collection.filter;
+  const { section, type, brand } = collection.filter;
   return (
     product.visible &&
     (section === undefined || section.includes(product.section)) &&
-    (type === undefined || type.includes(product.type))
+    (type === undefined || type.includes(product.type)) &&
+    (brand === undefined || brand.includes(product.brand))
   );
 };
 
@@ -77,4 +78,40 @@ export const collectionView = (
     noindex: own.length < MIN_PRODUCTS_FOR_INDEX || collection.text === undefined,
     related,
   };
+};
+
+export interface CatalogGroup {
+  title: string;
+  products: Product[];
+}
+
+/** Название подборки в чипах и заголовках каталога: `short` («Шампуни») или h1. */
+export const collectionTitle = (collection: Collection): string =>
+  collection.short ?? collection.h1;
+
+/**
+ * Каталог /tovary по группам (N101): группы — подборки из `site.json → catalog.groups` в их порядке,
+ * товар — в первой подходящей; не попавшие никуда — «Другое» в конце; пустые группы не показываем.
+ */
+export const catalogGroups = (
+  paths: readonly string[],
+  collections: readonly Collection[],
+  products: readonly Product[],
+): CatalogGroup[] => {
+  const grid = gridProducts(products);
+  const groups = paths.flatMap((path) => {
+    const found = collections.find((c) => c.path === path);
+    return found
+      ? [{ collection: found, title: collectionTitle(found), products: [] as Product[] }]
+      : [];
+  });
+  const other: Product[] = [];
+  for (const product of grid) {
+    const group = groups.find((g) => matches(g.collection, product));
+    (group ? group.products : other).push(product);
+  }
+  return [
+    ...groups.map(({ title, products: items }) => ({ title, products: items })),
+    ...(other.length > 0 ? [{ title: 'Другое', products: other }] : []),
+  ].filter((g) => g.products.length > 0);
 };

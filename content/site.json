@@ -15,7 +15,7 @@
     },
     {
       "id": "uhod",
-      "title": "Уход",
+      "title": "Шампуни и маски",
       "path": "/uhod"
     }
   ],
@@ -32,7 +32,32 @@
     "seo": {
       "title": "Все товары и цены — Густота",
       "description": "Лосьоны, сыворотки, ампулы и другие средства для волос с ценами в BYN. Доставка Белпочтой по Беларуси, оплата при получении."
-    }
+    },
+    "groups": [
+      "/protiv-vypadeniya/losony",
+      "/protiv-vypadeniya/syvorotki",
+      "/uhod/shampuni",
+      "/uhod/maski"
+    ],
+    "filters": [
+      {
+        "title": "Тип",
+        "paths": [
+          "/protiv-vypadeniya/losony",
+          "/protiv-vypadeniya/syvorotki",
+          "/uhod/shampuni",
+          "/uhod/maski"
+        ]
+      },
+      {
+        "title": "Задача",
+        "paths": ["/protiv-vypadeniya", "/dlya-rosta"]
+      },
+      {
+        "title": "Бренд",
+        "paths": ["/time-to-grow", "/dsd-de-luxe", "/optima"]
+      }
+    ]
   },
   "turnstileSiteKey": "1x00000000000000000000AA",
   "contacts": {

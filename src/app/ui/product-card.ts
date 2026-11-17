@@ -56,7 +56,7 @@ export class ProductCard {
   protected readonly safeLabel = inject(Content).site.pregnancySafeLabel;
   /** «отправим через 1–2 дня» — у товара под заказ (N94). */
   protected readonly onOrderNote = onOrderNote(inject(Content).delivery);
-  protected readonly sizes = '(min-width: 900px) 352px, (min-width: 640px) 50vw, 7rem';
+  protected readonly sizes = '(min-width: 900px) 352px, 50vw';
   protected readonly link = computed(() => ['/tovar', this.product().slug]);
   protected readonly price = computed(() =>
     formatPrice(packView(this.product(), pickPack(this.product(), 1)).price),

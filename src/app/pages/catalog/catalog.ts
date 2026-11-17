@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { collectionView, gridProducts } from '../../../../domain/collection';
+import { catalogGroups, collectionTitle, collectionView } from '../../../../domain/collection';
 import { breadcrumbJsonLd, itemListJsonLd } from '../../../../domain/jsonld';
 import { Catalog as Products } from '../../core/catalog';
 import { collections } from '../../core/collections-data';
@@ -31,18 +31,21 @@ export class CatalogPage {
     { name: this.page.h1, path: PATH },
   ];
 
-  /** Разделы, в которых есть что показать. */
+  /** Группы по типу (site.json → catalog.groups, N101): товар — в первой подходящей. */
   protected readonly groups = computed(() =>
-    this.content.site.sections.flatMap((section) => {
-      const items = gridProducts(this.products.filter((p) => p.section === section.id));
-      return items.length > 0 ? [{ section, items }] : [];
-    }),
+    catalogGroups(this.page.groups, collections, this.products),
   );
 
-  /** Верхние подборки, в которых есть товары: «фильтры» страницы. */
-  protected readonly filters = collections.filter(
-    (c) => c.parent === undefined && !collectionView(c, this.products, collections).empty,
-  );
+  /** Ряды чипов «Тип», «Задача», «Бренд» — ссылки на подборки, в которых есть товары. */
+  protected readonly filters = this.page.filters.flatMap(({ title, paths }) => {
+    const links = paths.flatMap((path) => {
+      const found = collections.find((c) => c.path === path);
+      return found && !collectionView(found, this.products, collections).empty
+        ? [{ path, title: collectionTitle(found) }]
+        : [];
+    });
+    return links.length > 0 ? [{ title, links }] : [];
+  });
 
   constructor() {
     const seo = inject(Seo);
@@ -56,7 +59,7 @@ export class CatalogPage {
           itemListJsonLd(
             this.content.site,
             this.groups().flatMap((g) =>
-              g.items.map((p) => ({ name: p.name, path: `/tovar/${p.slug}` })),
+              g.products.map((p) => ({ name: p.name, path: `/tovar/${p.slug}` })),
             ),
           ),
         ],

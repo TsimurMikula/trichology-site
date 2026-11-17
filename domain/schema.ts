@@ -106,6 +106,12 @@ export const siteSchema = v.strictObject({
     h1: text,
     intro: text,
     seo,
+    /** Группы страницы по порядку — адреса подборок (по типу); товар — в первой подходящей (N101). */
+    groups: v.pipe(v.array(slashPath), v.minLength(1)),
+    /** Ряды чипов над товарами: «Тип», «Задача», «Бренд» — адреса подборок; пустые подборки не показываем. */
+    filters: v.array(
+      v.strictObject({ title: text, paths: v.pipe(v.array(slashPath), v.minLength(1)) }),
+    ),
   }),
   /** Публичный ключ Turnstile (сайт). Секрет — только в секретах Worker. */
   turnstileSiteKey: text,
@@ -400,10 +406,17 @@ const collectionSchema = v.strictObject({
     v.strictObject({
       section: v.optional(v.pipe(v.array(id), v.minLength(1))),
       type: v.optional(v.pipe(v.array(v.picklist(PRODUCT_TYPES)), v.minLength(1))),
+      /** Бренд товара как в `products.json → brand` (подборки брендов, N101). */
+      brand: v.optional(v.pipe(v.array(text), v.minLength(1))),
     }),
-    v.check((f) => f.section !== undefined || f.type !== undefined, 'условие подборки пустое'),
+    v.check(
+      (f) => f.section !== undefined || f.type !== undefined || f.brand !== undefined,
+      'условие подборки пустое',
+    ),
   ),
   h1: text,
+  /** Короткое название — в чипах и заголовках групп каталога («Шампуни»); нет — h1. */
+  short: v.optional(text),
   intro: text,
   /** Без текста подборка не попадает в индекс. */
   text: v.optional(text),
