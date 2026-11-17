@@ -68,14 +68,21 @@ test.describe('каталог /tovary', () => {
     expect(after).toBe('cards');
   });
 
-  test('подборка: плитка подбора внутри сетки, после второй карточки (N59)', async ({ page }) => {
+  test('подборка: подбор — строкой перед товарами и блоком после, не в сетке (N102)', async ({
+    page,
+  }) => {
     await page.goto('/protiv-vypadeniya');
-    const hint = page.locator('.cards app-quiz-hint');
-    await expect(hint).toHaveCount(1);
-    await expect(page.locator('.cards').first().locator(':scope > *').nth(2)).toHaveJSProperty(
-      'tagName',
-      'APP-QUIZ-HINT',
+    await expect(page.locator('.cards app-quiz-hint')).toHaveCount(0);
+    const line = page.locator('main > .unsure');
+    await expect(line.getByRole('link', { name: 'Подбор за 1 минуту' })).toHaveAttribute(
+      'href',
+      '/podbor?ot=protiv-vypadeniya',
     );
+    // Строка — перед сеткой товаров
+    await expect(page.locator('main > .unsure ~ .cards')).toHaveCount(1);
+    const block = page.locator('main > app-quiz-hint');
+    await expect(block).toHaveCount(1);
+    expect(await block.evaluate((el) => el.previousElementSibling?.className)).toBe('cards');
   });
 
   test('ссылка «Товары» в шапке ведёт в каталог', async ({ page }) => {

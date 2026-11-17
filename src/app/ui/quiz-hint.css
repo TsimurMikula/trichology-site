@@ -1,9 +1,10 @@
-/* Плитка подбора внутри сетки товаров (N59): занимает место карточки */
+/* Блок подбора после всех товаров — в каталоге и подборках (N60, N102); на компьютере текст слева, кнопка справа */
 app-quiz-hint {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   justify-content: center;
+  margin-top: var(--space-section);
   padding: var(--space-6) var(--space-5);
   border-radius: var(--radius-card);
   background: var(--tint);
@@ -14,8 +15,7 @@ app-quiz-hint .hint-text {
   gap: var(--space-3);
 }
 
-app-quiz-hint h2,
-app-quiz-hint h3 {
+app-quiz-hint h2 {
   margin: 0;
   font-size: 1.25rem;
   line-height: 1.25;
@@ -26,13 +26,8 @@ app-quiz-hint p {
   color: var(--muted);
 }
 
-/* Каталог: отдельный блок после всех разделов (N60) — на компьютере текст слева, кнопка справа */
-app-quiz-hint.wide {
-  margin-top: var(--space-section);
-}
-
 @media (width >= 768px) {
-  app-quiz-hint.wide {
+  app-quiz-hint {
     flex-direction: row;
     gap: var(--space-8);
     align-items: center;
@@ -40,16 +35,9 @@ app-quiz-hint.wide {
     padding: var(--space-8);
   }
 
-  app-quiz-hint.wide .button {
+  app-quiz-hint .button {
     flex: none;
     width: auto;
     padding-inline: var(--space-8);
-  }
-}
-
-/* Телефон: в сетке из двух карточек плитка — на всю ширину ряда (N101) */
-@media (width < 640px) {
-  .cards > app-quiz-hint {
-    grid-column: 1 / -1;
   }
 }

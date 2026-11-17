@@ -108,9 +108,8 @@ app-product .contact {
     align-items: start;
   }
 
+  /* Фото не липкое: колонка покупки выше фото, и оно «сползало» при прокрутке (правка 18.11) */
   app-product .gallery {
-    position: sticky;
-    top: var(--space-5);
     margin: 0;
   }
 

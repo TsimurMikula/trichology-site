@@ -3,19 +3,23 @@
 
   <h1>{{ collection().h1 }}</h1>
   <p class="lead">{{ collection().intro }}</p>
+  <!-- Подбор — строкой перед товарами и блоком после, не плиткой в сетке (N102, как в каталоге) -->
+  <p class="unsure">
+    Не знаете, с чего начать?
+    <a class="action" routerLink="/podbor" [queryParams]="{ ot: quizFrom() }">Подбор за 1 минуту</a>
+  </p>
   <p class="pay">{{ payLine }}</p>
 
   <div class="cards">
-    @for (product of view().products; track product.id; let i = $index, last = $last) {
+    @for (product of view().products; track product.id) {
     <app-product-card [product]="product" />
-    <!-- Плитка подбора — после второй карточки (N59) -->
-    @if (i === 1 || (last && i < 1)) {
-    <app-quiz-hint [from]="quizFrom()" />
-    } } @empty {
+    } @empty {
     <p class="out">Сейчас нет в продаже</p>
     }
   </div>
-  @if (textBlock(); as block) {
+  @if (view().products.length > 0) {
+  <app-quiz-hint [from]="quizFrom()" />
+  } @if (textBlock(); as block) {
   <app-text-block class="measure" [block]="block" />
   } @if (faqBlock(); as block) {
   <app-faq-block [block]="block" />
