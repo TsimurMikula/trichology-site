@@ -3,6 +3,8 @@ import { RouterLink } from '@angular/router';
 import { splitLink } from '../../../../domain/links';
 import type { Block, Product } from '../../../../domain/schema';
 import { Catalog } from '../../core/catalog';
+import { Content } from '../../core/content';
+import { ScrollRestore } from '../../core/scroll-restore';
 import { ProductBrowser } from '../product-browser';
 import { ContactsBlock } from './contacts';
 import { FaqBlock } from './faq';
@@ -39,7 +41,7 @@ import { WhyBlock } from './why';
     TimelineBlock,
     WhyBlock,
   ],
-  template: `@for (block of blocks(); track $index) {
+  template: `@for (block of shown(); track $index) {
       <section class="block" [attr.data-tone]="block.tone" [attr.id]="block.anchor">
         @switch (block.type) {
           @case ('intro') {
@@ -58,6 +60,9 @@ import { WhyBlock } from './why';
           }
           @case ('products') {
             <app-products-block [block]="block" [products]="products(block.productIds)" />
+          }
+          @case ('featured') {
+            <app-products-block [block]="block" [products]="products(featuredIds)" />
           }
           @case ('steps') {
             <app-steps-block [block]="block" />
@@ -87,8 +92,9 @@ import { WhyBlock } from './why';
             @if (block.title; as title) {
               <h2 class="block-title">{{ title }}</h2>
             }
-            <!-- Сетка и фильтры — отдельным куском, когда блок у экрана (N105); до того — ссылка в каталог -->
-            @defer (on viewport; prefetch on idle) {
+            <!-- Сетка и фильтры — отдельным куском, когда блок у экрана (N105) или «Назад» ведёт ниже него (N107);
+                 до того — ссылка в каталог -->
+            @defer (on viewport; when restoring(); prefetch on idle) {
               <app-product-browser [level]="3" />
             } @placeholder {
               <p class="catalog-wait">
@@ -121,7 +127,16 @@ export class BlockList {
   readonly kol = input<number | null>(null);
 
   private readonly catalog = inject(Catalog);
+  private readonly content = inject(Content);
+  /** Идёт возврат «Назад» к месту ниже отложенной сетки — рисуем её сразу (N107). */
+  protected readonly restoring = inject(ScrollRestore).pending;
   protected readonly split = splitLink;
+  /** Товары акцента (N107) — из `site.json → featured`, в блоке их нет. */
+  protected readonly featuredIds = [...this.content.featured];
+  /** Акцент выключен — блока `featured` нет совсем (и пустой обёртки с отступами тоже). */
+  protected readonly shown = computed(() =>
+    this.blocks().filter((b) => b.type !== 'featured' || this.featuredIds.length > 0),
+  );
   /** Кнопка первого экрана прилипает к низу на телефоне — в конце списка нужно место под неё. */
   protected readonly hasPin = computed(() => this.blocks().some((b) => b.type === 'intro'));
 

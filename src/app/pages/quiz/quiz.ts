@@ -64,6 +64,9 @@ export class QuizPage {
 
   protected readonly site = this.content.site;
   protected readonly features = features;
+  /** Метка «Рекомендуем» над итогом, если товар из акцента (N107). */
+  protected readonly featured = this.content.featured;
+  protected readonly pickLabel = this.content.site.featured.label;
   /** Вопрос о беременности — только когда есть товар с пометкой «можно» (N58). */
   protected readonly quiz = quizForCatalog(quizData, this.catalog.products);
 

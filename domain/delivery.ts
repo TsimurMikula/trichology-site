@@ -28,31 +28,15 @@ const dayMonth = (time: number): DayMonth => {
   return { month: date.getUTCMonth() + 1, day: date.getUTCDate() };
 };
 
-type Timing = Pick<Delivery, 'handlingDays' | 'onOrderDaysMax' | 'daysMin' | 'daysMax'>;
+type Timing = Pick<Delivery, 'handlingDays' | 'daysMin' | 'daysMax'>;
 
-/**
- * Окно доставки: сегодня (Минск) + дни на отправку + daysMin…daysMax, без воскресений.
- * Под заказ (`onOrder`) отправим позже — через handlingDays…onOrderDaysMax дней.
- */
-export const deliveryWindow = (now: Date, d: Timing, onOrder = false): DeliveryWindow => {
+/** Окно доставки: сегодня (Минск) + дни на отправку + daysMin…daysMax, без воскресений. */
+export const deliveryWindow = (now: Date, d: Timing): DeliveryWindow => {
   const minsk = now.getTime() + MINSK_OFFSET_MS;
-  const lastHandling = onOrder ? d.onOrderDaysMax : d.handlingDays;
   return {
     from: dayMonth(addDays(minsk, d.handlingDays + d.daysMin)),
-    to: dayMonth(addDays(minsk, lastHandling + d.daysMax)),
+    to: dayMonth(addDays(minsk, d.handlingDays + d.daysMax)),
   };
-};
-
-/** «отправим через 1–2 дня» — у товара под заказ (N94). */
-export const onOrderNote = ({
-  handlingDays,
-  onOrderDaysMax,
-}: Pick<Delivery, 'handlingDays' | 'onOrderDaysMax'>): string => {
-  const range =
-    handlingDays === onOrderDaysMax
-      ? String(onOrderDaysMax)
-      : `${String(handlingDays)}–${String(onOrderDaysMax)}`;
-  return `отправим через ${range} ${plural(onOrderDaysMax, ['день', 'дня', 'дней'])}`;
 };
 
 const MONTHS = [

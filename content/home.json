@@ -66,17 +66,10 @@
       ]
     },
     {
-      "type": "products",
-      "title": "Есть в наличии",
-      "productIds": [
-        "ttg-tri-energy-55-100",
-        "ttg-dna-peptide-100",
-        "urto-750-100",
-        "dsd-3-4-10amp",
-        "ttg-tri-energy-75-100",
-        "ttg-shampoo-activator-200",
-        "dsd-3-1-shampoo-200"
-      ]
+      "type": "featured",
+      "anchor": "rekomenduem",
+      "title": "Рекомендуем",
+      "text": "С этих проще всего начать: подобрали против выпадения — лосьоны, ампулы и шампуни к ним."
     },
     {
       "type": "catalog",

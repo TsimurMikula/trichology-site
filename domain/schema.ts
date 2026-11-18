@@ -63,6 +63,8 @@ export const facetsSchema = items(
   v.strictObject({
     key: id,
     title: text,
+    /** На телефоне группа раскрыта сразу (N107); остальные свёрнуты, пока в них ничего не выбрано. */
+    open: v.optional(v.boolean()),
     options: items(v.strictObject({ id, title: text, filter: productFilterSchema })),
   }),
 );
@@ -92,7 +94,7 @@ const productSchema = v.strictObject({
   concerns: v.optional(v.array(id)),
   visible: v.boolean(),
   inStock: v.boolean(),
-  /** Под заказ (N94): у нас на складе нет, берём у поставщика после заказа — «отправим через 1–2 дня» (delivery.json). */
+  /** Берём у поставщика после заказа (N94). С N107 всё в наличии: поле хранится для учёта, на сайте не показывается и на срок не влияет. */
   onOrder: v.optional(v.boolean()),
   /**
    * Несколько объёмов одного средства (N100): каждый объём — свой товар; товары с одной `group`
@@ -150,6 +152,15 @@ export const siteSchema = v.strictObject({
   payLine: text,
   /** Метка у товаров с pregnancySafe — в сетке и на карточке (N58); здесь, а не в card.json: сетка есть и в подборе. */
   pregnancySafeLabel: text,
+  /**
+   * Акцент на товарах (N107): `on` 1 — блок `featured` на главной, метка `label` в каталоге и подборе, первыми в каталоге;
+   * 0 — ничего этого, товары как все. `productIds` — состав (видимые товары, проверяет validateContent).
+   */
+  featured: v.strictObject({
+    on: v.picklist([0, 1]),
+    label: text,
+    productIds: items(id),
+  }),
   /** Плитка внутри сетки каталога и подборок: «Не знаете, с чего начать?» → подбор (N59). */
   quizHint: v.strictObject({ title: text, text, action: text }),
   /** Страница /tovary: все товары и цены. */
@@ -225,8 +236,6 @@ export const deliverySchema = v.pipe(
     /** «до бесплатной ещё N BYN» — только когда до порога не больше стольких BYN (N61) */
     nudgeWithin: v.pipe(v.number(), v.minValue(0)),
     handlingDays: days,
-    /** Под заказ: отправим через handlingDays…onOrderDaysMax дней (N94). */
-    onOrderDaysMax: days,
     daysMin: days,
     daysMax: days,
     returns: v.strictObject({ days: count }),
@@ -238,14 +247,6 @@ export const deliverySchema = v.pipe(
       'daysMin не может быть больше daysMax',
     ),
     ['daysMin'],
-  ),
-  v.forward(
-    v.partialCheck(
-      [['handlingDays'], ['onOrderDaysMax']],
-      (d) => d.handlingDays <= d.onOrderDaysMax,
-      'onOrderDaysMax: под заказ не отправим раньше, чем товар в наличии (handlingDays)',
-    ),
-    ['onOrderDaysMax'],
   ),
 );
 
@@ -350,6 +351,16 @@ const blockSchema = v.variant('type', [
     ...blockBase,
     title: blockTitle,
     productIds: items(id),
+  }),
+  /**
+   * Товары акцента (N107): состав и переключатель — `site.json → featured`, здесь только заголовок и подзаголовок.
+   * Акцент выключен — блока нет совсем.
+   */
+  v.strictObject({
+    type: v.literal('featured'),
+    ...blockBase,
+    title: text,
+    text: v.optional(text),
   }),
   v.strictObject({
     type: v.literal('steps'),

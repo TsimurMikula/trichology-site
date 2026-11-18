@@ -107,13 +107,26 @@ test.describe('фильтры каталога (N105, ADR 0010)', () => {
     await page.goto('/tovary');
     await page.waitForLoadState('networkidle');
     const sheet = page.getByRole('dialog', { name: 'Фильтры' });
-    await page.getByRole('button', { name: 'Фильтры' }).click();
+    await page.getByRole('button', { name: 'Фильтры', exact: true }).click();
     await expect(sheet).toBeVisible();
+    // Фокус — на «Закрыть», не на первом варианте (N107); раскрыты «Задача» и «Тип», «Причина» и «Бренд» свёрнуты
+    await expect(sheet.getByRole('button', { name: 'Закрыть фильтры' })).toBeFocused();
+    await expect(sheet.getByRole('button', { name: 'Задача' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    await expect(sheet.getByRole('button', { name: 'Бренд' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    await expect(sheet.getByRole('button', { name: /^Kirkland/ })).toBeHidden();
     await sheet.getByRole('button', { name: /^Шампуни/ }).click();
     await expect(page).toHaveURL(/\/tovary\?tip=shampuni$/);
     await expect(sheet.getByRole('button', { name: /^Показать 12 товаров/ })).toBeVisible();
-    // у шампуней нет Kirkland и задачи «после стресса» — варианты видны, но неактивны
+    // у шампуней нет Kirkland и причины «после стресса» — в раскрытой группе варианты видны, но неактивны
+    await sheet.getByRole('button', { name: 'Бренд' }).click();
     await expect(sheet.getByRole('button', { name: /^Kirkland/ })).toBeDisabled();
+    await sheet.getByRole('button', { name: 'Причина' }).click();
     await expect(sheet.getByRole('button', { name: /^После стресса/ })).toBeDisabled();
     await sheet.getByRole('button', { name: /^DSD de Luxe 3$/ }).click();
     await expect(page).toHaveURL(/tip=shampuni&brend=dsd-de-luxe$/);
@@ -121,7 +134,7 @@ test.describe('фильтры каталога (N105, ADR 0010)', () => {
     await expect(sheet).toBeHidden();
     await expect(page.locator('app-product-card')).toHaveCount(3);
     await expect(page.getByText('Найдено 3 товара')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Фильтры (2)' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Фильтры 2' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Убрать фильтр: Шампуни' })).toBeVisible();
 
     await page.goBack();
@@ -131,10 +144,36 @@ test.describe('фильтры каталога (N105, ADR 0010)', () => {
     await page.getByRole('button', { name: 'Сбросить', exact: true }).click();
     await expect(page).toHaveURL(/\/tovary$/);
     await expect(page.locator('app-product-card')).toHaveCount(61);
+    await expect(page.getByText('61 товар', { exact: true })).toBeVisible();
+  });
+
+  test('«Задача» и «Причина» вместе: «и» между группами, выбранное — подписью свёрнутой группы (N107)', async ({
+    page,
+  }) => {
+    await page.goto('/tovary');
+    await page.waitForLoadState('networkidle');
+    const sheet = page.getByRole('dialog', { name: 'Фильтры' });
+    await page.getByRole('button', { name: 'Фильтры', exact: true }).click();
+    await sheet.getByRole('button', { name: /^Для роста/ }).click();
+    await expect(sheet.getByRole('button', { name: 'Показать 30 товаров' })).toBeVisible();
+    await sheet.getByRole('button', { name: 'Причина' }).click();
+    await sheet.getByRole('button', { name: /^Жирная кожа головы/ }).click();
+    await expect(page).toHaveURL(/zadacha=rost&prichina=zhirnaya-kozha$/);
+    await expect(sheet.getByRole('button', { name: 'Показать 3 товара' })).toBeVisible();
+    await sheet.getByRole('button', { name: /^Причина/ }).click();
+    await expect(sheet.getByRole('button', { name: 'Причина Жирная кожа головы' })).toBeVisible();
+    // «Сбросить» в шапке панели — тихой кнопкой, без подчёркивания
+    const reset = sheet.getByRole('button', { name: 'Сбросить', exact: true });
+    await expect(reset).toHaveCSS('text-decoration-line', 'none');
+    await reset.click();
+    await expect(sheet.getByRole('button', { name: 'Показать 61 товар' })).toBeVisible();
+    await sheet.getByRole('button', { name: 'Закрыть фильтры' }).click();
+    await expect(sheet).toBeHidden();
+    await expect(page.locator('app-product-card')).toHaveCount(61);
   });
 
   test('ссылка с фильтрами открывает выбор; неизвестные значения — мимо', async ({ page }) => {
-    await page.goto('/tovary?zadacha=zhirnaya-kozha,net-takoy&utm_source=ig');
+    await page.goto('/tovary?prichina=zhirnaya-kozha,net-takoy&utm_source=ig');
     await expect(page.locator('app-product-card')).toHaveCount(7);
     await expect(
       page.getByRole('button', { name: 'Убрать фильтр: Жирная кожа головы' }),

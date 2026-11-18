@@ -152,6 +152,12 @@ img {
   height: auto;
 }
 
+/* Своя подсветка нажатия Android (серый прямоугольник) мелькала поверх панели фильтров (N107):
+   нажатие видно по самим кнопкам, фокус с клавиатуры — по :focus-visible ниже */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
 :focus-visible {
   outline: 3px solid var(--primary);
   outline-offset: 2px;
@@ -253,6 +259,19 @@ a.button {
   font-weight: 800;
   line-height: 1.12;
   letter-spacing: -0.02em;
+}
+
+/* Метка «Рекомендуем» у товаров акцента (N107): в сетке — поверх фото, в итоге подбора — над названием */
+.pick {
+  width: fit-content;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--tint);
+  color: var(--honey);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .lead {

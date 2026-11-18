@@ -2,7 +2,6 @@ import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { courseMonths, formatPrice, forUnits, packView, pickPack } from '../../../domain/pricing';
 import type { Product } from '../../../domain/schema';
-import { onOrderNote } from '../../../domain/delivery';
 import { Content } from '../core/content';
 import { Photo } from './photo';
 
@@ -11,7 +10,10 @@ import { Photo } from './photo';
   selector: 'app-product-card',
   imports: [Photo, RouterLink],
   // Фото — тоже ссылка на карточку (люди жмут на картинку); для экранного диктора и Tab — дубль, скрыт
-  template: `@if (product().images[0]; as photo) {
+  template: `@if (featured()) {
+      <p class="pick">{{ pickLabel }}</p>
+    }
+    @if (product().images[0]; as photo) {
       <a class="photo" [routerLink]="link()" tabindex="-1" aria-hidden="true">
         <app-photo [src]="photo.src" [alt]="photo.alt" [sizes]="sizes" />
       </a>
@@ -35,9 +37,6 @@ import { Photo } from './photo';
         @if (course(); as text) {
           <p class="course">{{ text }}</p>
         }
-        @if (product().onOrder) {
-          <p class="course">Под заказ: {{ onOrderNote }}</p>
-        }
       } @else {
         <p class="out">Сейчас нет в наличии</p>
       }
@@ -51,11 +50,16 @@ import { Photo } from './photo';
 })
 export class ProductCard {
   readonly product = input.required<Product>();
+  /** Метка «Рекомендуем» у товаров акцента (N107); в самом блоке «Рекомендуем» не нужна — false. */
+  readonly mark = input(true);
 
+  private readonly content = inject(Content);
   /** «Можно при беременности и ГВ — по инструкции» (site.json, N58). */
-  protected readonly safeLabel = inject(Content).site.pregnancySafeLabel;
-  /** «отправим через 1–2 дня» — у товара под заказ (N94). */
-  protected readonly onOrderNote = onOrderNote(inject(Content).delivery);
+  protected readonly safeLabel = this.content.site.pregnancySafeLabel;
+  protected readonly pickLabel = this.content.site.featured.label;
+  protected readonly featured = computed(
+    () => this.mark() && this.content.featured.has(this.product().id),
+  );
   protected readonly sizes = '(min-width: 900px) 352px, 50vw';
   protected readonly link = computed(() => ['/tovar', this.product().slug]);
   protected readonly price = computed(() =>

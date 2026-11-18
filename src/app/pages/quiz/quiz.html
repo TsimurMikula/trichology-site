@@ -45,7 +45,9 @@
     <button type="button" class="action" (click)="back()">Назад</button>
     <button type="button" class="action" (click)="restart()">Пройти заново</button>
   </div>
-  @if (offer(); as o) {
+  @if (offer(); as o) { @if (featured.has(o.product.id)) {
+  <p class="pick">{{ pickLabel }}</p>
+  }
   <h1 class="question">По вашим ответам подходит: {{ o.product.name }}</h1>
   <div class="offer">
     @if (o.product.images[0]; as photo) {

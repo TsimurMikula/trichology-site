@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deliveryDays, deliveryWindow, formatDeliveryWindow, onOrderNote } from './delivery';
+import { deliveryDays, deliveryWindow, formatDeliveryWindow } from './delivery';
 import { deliveryTotal } from './pricing';
 import type { Delivery } from './schema';
 
@@ -9,7 +9,6 @@ const delivery: Delivery = {
   freeFrom: 150,
   nudgeWithin: 100,
   handlingDays: 1,
-  onOrderDaysMax: 2,
   daysMin: 2,
   daysMax: 4,
   returns: { days: 14 },
@@ -54,29 +53,6 @@ describe('deliveryWindow', () => {
     // вт 24.11: +3 → пт 27.11; +7 → ср 2.12
     const w = deliveryWindow(at('2026-11-24T09:00:00+03:00'), { ...delivery, daysMax: 6 });
     expect(formatDeliveryWindow(w)).toBe('27 ноября – 2 декабря');
-  });
-});
-
-describe('deliveryWindow: товар под заказ (N94)', () => {
-  it('отправка через handlingDays…onOrderDaysMax: окно шире на верхней границе', () => {
-    // пн 9.11: от 1 + 2 = чт 12.11; до 2 + 4 = пн 16.11 (вс 15 пропуск)
-    const w = deliveryWindow(at('2026-11-09T09:00:00+03:00'), delivery, true);
-    expect(formatDeliveryWindow(w)).toBe('12–16 ноября');
-  });
-
-  it('без «под заказ» — прежнее окно', () => {
-    const w = deliveryWindow(at('2026-11-09T09:00:00+03:00'), delivery, false);
-    expect(formatDeliveryWindow(w)).toBe('12–14 ноября');
-  });
-
-  it('подпись срока отправки — «отправим через 1–2 дня»', () => {
-    expect(onOrderNote(delivery)).toBe('отправим через 1–2 дня');
-    expect(onOrderNote({ ...delivery, handlingDays: 2, onOrderDaysMax: 5 })).toBe(
-      'отправим через 2–5 дней',
-    );
-    expect(onOrderNote({ ...delivery, handlingDays: 2, onOrderDaysMax: 2 })).toBe(
-      'отправим через 2 дня',
-    );
   });
 });
 

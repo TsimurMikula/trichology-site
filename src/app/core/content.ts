@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { featuredIds } from '../../../domain/featured';
 import { telegramUrl, viberUrl } from '../../../domain/links';
 import { fill, textVars } from '../../../domain/text';
 import { delivery, site } from './site-data';
@@ -10,6 +11,8 @@ export class Content {
   readonly delivery = delivery;
   /** «Оплата на почте… Доставка {delivery.price} BYN» — с подставленными числами. */
   readonly payLine = fill(site.payLine, textVars(delivery));
+  /** Товары акцента (N107): пусто, когда акцент выключен (`site.json → featured.on: 0`). */
+  readonly featured = featuredIds(site.featured);
 
   section(id: string) {
     return site.sections.find((s) => s.id === id);

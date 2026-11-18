@@ -18,6 +18,7 @@ import {
   selectionParams,
   toggleOption,
 } from '../../../domain/facets';
+import { featuredFirst } from '../../../domain/featured';
 import { plural } from '../../../domain/pricing';
 import { Catalog } from '../core/catalog';
 import { collections } from '../core/collections-data';
@@ -47,12 +48,21 @@ export class ProductBrowser {
   private readonly facets = facets;
   private readonly products = inject(Catalog).products;
   private readonly sheet = viewChild<ElementRef<HTMLDialogElement>>('sheet');
+  private readonly close = viewChild<ElementRef<HTMLButtonElement>>('close');
+  /** Группы, которые покупатель сам раскрыл или свернул (телефон); остальные — по `open` из facets.json и выбору. */
+  private readonly expanded = signal<Readonly<Record<string, boolean>>>({});
 
   /** Пререндер не знает адреса: до показа — ничего не выбрано, выбор из адреса — после (как `?kol=`). */
   protected readonly selection = signal<FacetSelection>(parseSelection(this.facets, {}));
   protected readonly view = computed(() => facetView(this.facets, this.products, this.selection()));
+  private readonly featured = inject(Content).featured;
+  /** Товары акцента (N107) — первыми в каждой группе; акцент выключен — порядок как в products.json. */
   protected readonly groups = computed(() =>
-    catalogGroups(this.catalog.groups, collections, this.view().products),
+    catalogGroups(
+      this.catalog.groups,
+      collections,
+      featuredFirst(this.view().products, this.featured),
+    ),
   );
   protected readonly total = computed(() => this.view().products.length);
   protected readonly picked = computed(() => this.view().chips.length);
@@ -88,8 +98,34 @@ export class ProductBrowser {
     this.go(parseSelection(this.facets, {}));
   }
 
+  /** Раскрыта ли группа на телефоне: как решил покупатель; иначе — главная (`open`) или в ней что-то выбрано. */
+  protected isOpen(key: string): boolean {
+    return (
+      this.expanded()[key] ??
+      (this.facets.find((f) => f.key === key)?.open === true ||
+        (this.selection()[key]?.length ?? 0) > 0)
+    );
+  }
+
+  protected toggleGroup(key: string): void {
+    this.expanded.update((state) => ({ ...state, [key]: !this.isOpen(key) }));
+  }
+
+  /** Выбранное в группе — подписью в её строке («Для роста, Жирная кожа головы»). */
+  protected pickedIn(key: string): string {
+    return this.view()
+      .chips.filter((chip) => chip.key === key)
+      .map((chip) => chip.title)
+      .join(', ');
+  }
+
+  /**
+   * Фокус — на «Закрыть»: иначе браузер ставит его на первый вариант внутри панели.
+   * После нажатия пальцем рамки не видно (`:focus-visible`), с клавиатуры — видно.
+   */
   protected openSheet(): void {
     this.sheet()?.nativeElement.showModal();
+    this.close()?.nativeElement.focus();
   }
 
   protected closeSheet(): void {

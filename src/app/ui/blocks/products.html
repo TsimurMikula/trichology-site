@@ -1,9 +1,11 @@
 @if (block().title; as title) {
 <h2 class="block-title">{{ title }}</h2>
+} @if (text(); as text) {
+<p class="lead">{{ text }}</p>
 }
 <div class="cards">
   @for (product of shown(); track product.id) {
-  <app-product-card [product]="product" />
+  <app-product-card [product]="product" [mark]="mark()" />
   } @empty {
   <p class="out">Сейчас нет в продаже</p>
   }

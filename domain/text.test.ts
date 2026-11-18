@@ -8,7 +8,6 @@ const delivery: Delivery = {
   freeFrom: 150,
   nudgeWithin: 100,
   handlingDays: 1,
-  onOrderDaysMax: 2,
   daysMin: 2,
   daysMax: 4,
   returns: { days: 14 },

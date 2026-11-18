@@ -72,9 +72,7 @@ export class Order {
   protected readonly telegramUrl = this.content.telegramUrl;
   protected readonly viberUrl = this.content.viberUrl;
   /** В HTML — «за 2–4 дня»; точные даты — после показа (пререндер замораживает время). */
-  protected readonly when = deliveryWhen(this.delivery, {
-    onOrder: () => this.lines().some((line) => this.catalog.byId(line.productId)?.onOrder === true),
-  });
+  protected readonly when = deliveryWhen(this.delivery);
 
   /** Черновик читается после показа: в HTML пререндера его нет. */
   protected readonly ready = signal(false);

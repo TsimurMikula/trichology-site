@@ -1,4 +1,5 @@
 app-product-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -129,4 +130,15 @@ app-product-card .tag {
   border-radius: var(--radius-control);
   color: var(--muted);
   font-size: var(--fs-small);
+}
+
+/* «Рекомендуем» (N107): в углу фото — видно сразу, не сдвигает текст карточки */
+app-product-card .pick {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  max-width: calc(100% - 2 * var(--space-2));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

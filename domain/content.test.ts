@@ -32,6 +32,7 @@ const valid = (): ContentInput => ({
     sections: [{ id: 'vypadenie', title: 'Против выпадения', path: '/protiv-vypadeniya' }],
     payLine: 'Оплата на почте при получении. Доставка {delivery.price} BYN.',
     pregnancySafeLabel: 'Можно при беременности и ГВ — по инструкции',
+    featured: { on: 1, label: 'Рекомендуем', productIds: ['lotion-x-100'] },
     quizHint: {
       title: 'Не знаете, с чего начать?',
       text: 'Ответьте на вопросы.',
@@ -65,7 +66,6 @@ const valid = (): ContentInput => ({
     freeFrom: 150,
     nudgeWithin: 100,
     handlingDays: 1,
-    onOrderDaysMax: 2,
     daysMin: 2,
     daysMax: 4,
     returns: { days: 14 },
@@ -251,6 +251,19 @@ const errorsOf = (mutate: (c: ContentInput) => void): string => {
 describe('validateContent', () => {
   it('корректные данные проходят', () => {
     expect(validateContent(valid())).toEqual([]);
+  });
+
+  it('акцент (site.featured, N107): товар существует и виден', () => {
+    expect(
+      errorsOf((c) => {
+        c.site.featured.productIds = ['net-takogo'];
+      }),
+    ).toMatch(/site\.featured: нет товара «net-takogo»/);
+    expect(
+      errorsOf((c) => {
+        c.products[0]!.visible = false;
+      }),
+    ).toMatch(/site\.featured: товар «lotion-x-100» скрыт/);
   });
 
   it('дубль id', () => {
@@ -471,7 +484,7 @@ describe('validateContent', () => {
     }
   });
 
-  it('под заказ (onOrder) — допустимое поле товара', () => {
+  it('под заказ (onOrder) — допустимое поле товара (хранится, не показывается — N107)', () => {
     expect(
       errorsOf((c) => {
         c.products[1]!.onOrder = true;
@@ -504,14 +517,6 @@ describe('validateContent', () => {
         c.products[1]!.type = 'shampoo';
       }),
     ).toMatch(/группе «x».*разного типа/);
-  });
-
-  it('delivery: под заказ отправляем не раньше, чем товар в наличии', () => {
-    expect(
-      errorsOf((c) => {
-        c.delivery.onOrderDaysMax = 0;
-      }),
-    ).toMatch(/onOrderDaysMax/);
   });
 
   it('delivery: daysMin больше daysMax', () => {
@@ -595,6 +600,7 @@ describe('validateContent — витрины (задача 04)', () => {
   it('скрытый товар в блоке — не ошибка: страница покажет «Сейчас нет»', () => {
     const c = valid();
     c.products[0]!.visible = false;
+    c.site.featured.productIds = ['serum-x-12'];
     expect(validateContent(c)).toEqual([]);
   });
 

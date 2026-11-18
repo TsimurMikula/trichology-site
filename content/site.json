@@ -21,6 +21,19 @@
   ],
   "payLine": "Оплата на почте при получении. Доставка {delivery.price} BYN, от {delivery.freeFrom} BYN — бесплатно.",
   "pregnancySafeLabel": "Можно при беременности и ГВ — по инструкции",
+  "featured": {
+    "on": 1,
+    "label": "Рекомендуем",
+    "productIds": [
+      "ttg-tri-energy-55-100",
+      "ttg-dna-peptide-100",
+      "urto-750-100",
+      "dsd-3-4-10amp",
+      "ttg-tri-energy-75-100",
+      "ttg-shampoo-activator-200",
+      "dsd-3-1-shampoo-200"
+    ]
+  },
   "quizHint": {
     "title": "Не знаете, с чего начать?",
     "text": "Ответьте на несколько коротких вопросов — покажем, что подходит по вашим ответам.",

@@ -410,9 +410,20 @@ const checkNav = (content: ContentInput): string[] => {
   return errors;
 };
 
+/** Акцент (N107): товары списка существуют и видны — иначе блок «Рекомендуем» и метка врут. */
+const checkFeatured = ({ site, products }: ContentInput): string[] =>
+  site.featured.productIds.flatMap((id) => {
+    const product = products.find((p) => p.id === id);
+    if (!product) return [`site.featured: нет товара «${id}»`];
+    return product.visible ? [] : [`site.featured: товар «${id}» скрыт — уберите из списка`];
+  });
+
 /** Главная и аналитика: товары и ссылки главной существуют, номера счётчиков заполнены. */
 const checkHomeAndAnalytics = (content: ContentInput): string[] => {
-  const errors = checkBlocks(content.home.blocks, 'home', blockContext(content), false);
+  const errors = [
+    ...checkFeatured(content),
+    ...checkBlocks(content.home.blocks, 'home', blockContext(content), false),
+  ];
   const { enabled, counterId } = content.analytics.metrika;
   if (enabled && counterId === 0)
     errors.push('analytics.metrika: включена, но нет номера счётчика');
