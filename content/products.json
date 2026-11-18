@@ -118,7 +118,8 @@
         "src": "urto-750-100",
         "alt": "Флакон и коробка лосьона Optima URTO 750 для стимуляции роста волос, 100 мл"
       }
-    ]
+    ],
+    "together": ["urto-749-shampoo-200", "optima-lotion-100"]
   },
   {
     "id": "dsd-3-4-10amp",
@@ -1415,48 +1416,6 @@
     ]
   },
   {
-    "id": "lotion-x-100",
-    "slug": "losyon-protiv-vypadeniya-x",
-    "kind": "single",
-    "section": "vypadenie",
-    "type": "lotion",
-    "name": "Лосьон против выпадения, 100 мл",
-    "brand": "Бренд-пример",
-    "purpose": "Когда волосы выпадают сильнее обычного",
-    "tag": "Лосьон · 100 мл",
-    "visible": true,
-    "inStock": true,
-    "price": 95,
-    "unitNames": ["флакон", "флакона", "флаконов"],
-    "daysPerUnit": 28,
-    "packs": [
-      {
-        "units": 1
-      },
-      {
-        "units": 3,
-        "price": 270,
-        "default": true,
-        "gift": "Мерная пипетка и памятка по применению"
-      },
-      {
-        "units": 6,
-        "price": 510,
-        "gift": "Мерная пипетка и памятка по применению"
-      }
-    ],
-    "components": [],
-    "similar": ["serum-x-10", "kirkland-5"],
-    "excludeIf": {},
-    "together": ["serum-x-10", "shampoo-x-oily"],
-    "images": [
-      {
-        "src": "lotion-x",
-        "alt": "Флакон лосьона против выпадения с пипеткой"
-      }
-    ]
-  },
-  {
     "id": "kirkland-5",
     "slug": "minoksidil-kirkland-5",
     "kind": "single",
@@ -1488,7 +1447,7 @@
       }
     ],
     "components": [],
-    "similar": ["lotion-x-100"],
+    "similar": [],
     "excludeIf": {
       "pol": ["zhen"],
       "beremennost": ["da"]
@@ -1502,55 +1461,185 @@
     ]
   },
   {
-    "id": "serum-x-10",
-    "slug": "syvorotka-v-ampulah-x",
+    "id": "fabao-101b-120",
+    "slug": "fabao-zhangguang-101b-loson-120-ml",
     "kind": "single",
     "section": "vypadenie",
-    "type": "ampoules",
-    "name": "Сыворотка в ампулах для густоты, 10 шт.",
-    "brand": "Бренд-пример",
-    "purpose": "Ежедневный уход за кожей головы при редеющих волосах",
-    "tag": "Ампулы · 10 шт.",
+    "type": "lotion",
+    "name": "Лосьон Zhangguang 101B против выпадения, 120 мл",
+    "brand": "Fabao",
+    "purpose": "Растительный лосьон при выпадении и истончении волос, для жирной кожи головы",
+    "tag": "Лосьон · 120 мл",
     "visible": true,
     "inStock": true,
-    "price": 130,
-    "unitNames": ["упаковка", "упаковки", "упаковок"],
-    "unitAcc": "упаковку",
+    "onOrder": true,
+    "price": 200,
+    "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1,
-        "default": true
+        "units": 1
       },
       {
         "units": 3,
-        "price": 360
+        "default": true,
+        "gift": "Мини-шампунь DSD 4.1, 25 мл"
+      },
+      {
+        "units": 6,
+        "gift": "2 мини-шампуня DSD 4.1 по 25 мл"
       }
     ],
     "components": [],
-    "similar": ["lotion-x-100"],
+    "similar": ["fabao-101-essence-120", "fabao-101g-120"],
     "excludeIf": {},
-    "together": ["lotion-x-100", "shampoo-x-oily"],
+    "together": ["fabao-shampoo-360", "fabao-101-essence-120"],
+    "courseNote": "Производитель советует курс не меньше 2–3 месяцев — 2 флакона.",
     "images": [
       {
-        "src": "serum-x",
-        "alt": "Упаковка ампул-сыворотки для густоты волос"
+        "src": "fabao-101b-120",
+        "alt": "Флакон лосьона Fabao Zhangguang 101B, 120 мл"
       }
     ]
   },
   {
-    "id": "shampoo-x-oily",
-    "slug": "shampun-dlya-zhirnoj-kozhi-x",
+    "id": "fabao-101g-120",
+    "slug": "fabao-zhangguang-101g-loson-120-ml",
+    "kind": "single",
+    "section": "vypadenie",
+    "type": "lotion",
+    "name": "Лосьон Zhangguang 101G для жирной кожи головы, 120 мл",
+    "brand": "Fabao",
+    "purpose": "Лосьон при выпадении на фоне жирной кожи головы и перхоти, с салициловой кислотой",
+    "tag": "Лосьон · 120 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 200,
+    "unitNames": ["флакон", "флакона", "флаконов"],
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1
+      },
+      {
+        "units": 3,
+        "default": true,
+        "gift": "Мини-шампунь DSD 4.1, 25 мл"
+      },
+      {
+        "units": 6,
+        "gift": "2 мини-шампуня DSD 4.1 по 25 мл"
+      }
+    ],
+    "components": [],
+    "similar": ["fabao-101b-120", "fabao-101-ginseng-120"],
+    "excludeIf": {},
+    "together": ["fabao-shampoo-360"],
+    "images": [
+      {
+        "src": "fabao-101g-120",
+        "alt": "Флакон лосьона Fabao Zhangguang 101G, 120 мл"
+      }
+    ]
+  },
+  {
+    "id": "fabao-101-ginseng-120",
+    "slug": "fabao-zhangguang-101-ginseng-loson-120-ml",
+    "kind": "single",
+    "section": "vypadenie",
+    "type": "lotion",
+    "name": "Питательный лосьон Zhangguang 101 Ginseng, 120 мл",
+    "brand": "Fabao",
+    "purpose": "Питательный лосьон с женьшенем для сухой кожи головы и при очаговом выпадении",
+    "tag": "Лосьон · 120 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 215,
+    "unitNames": ["флакон", "флакона", "флаконов"],
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1
+      },
+      {
+        "units": 3,
+        "default": true,
+        "gift": "Мини-шампунь DSD 4.1, 25 мл"
+      },
+      {
+        "units": 6,
+        "gift": "2 мини-шампуня DSD 4.1 по 25 мл"
+      }
+    ],
+    "components": [],
+    "similar": ["fabao-101-essence-120", "fabao-101b-120"],
+    "excludeIf": {},
+    "together": ["fabao-shampoo-360"],
+    "images": [
+      {
+        "src": "fabao-101-ginseng-120",
+        "alt": "Флакон питательного лосьона Fabao Zhangguang 101 Ginseng с женьшенем, 120 мл"
+      }
+    ]
+  },
+  {
+    "id": "fabao-101-essence-120",
+    "slug": "fabao-zhangguang-101-essence-loson-120-ml",
+    "kind": "single",
+    "section": "rost",
+    "type": "lotion",
+    "name": "Лосьон Zhangguang 101 Essence против истончения, 120 мл",
+    "brand": "Fabao",
+    "purpose": "Питательный лосьон против истончения волос — пара к 101B",
+    "tag": "Лосьон · 120 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 215,
+    "unitNames": ["флакон", "флакона", "флаконов"],
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1
+      },
+      {
+        "units": 3,
+        "default": true,
+        "gift": "Мини-шампунь DSD 4.1, 25 мл"
+      },
+      {
+        "units": 6,
+        "gift": "2 мини-шампуня DSD 4.1 по 25 мл"
+      }
+    ],
+    "components": [],
+    "similar": ["fabao-101-ginseng-120", "fabao-101b-120"],
+    "excludeIf": {},
+    "together": ["fabao-101b-120", "fabao-shampoo-360"],
+    "courseNote": "Производитель советует чередовать с лосьоном 101B через день.",
+    "images": [
+      {
+        "src": "fabao-101-essence-120",
+        "alt": "Флакон лосьона Fabao Zhangguang 101 Preventing Hair Loss & Intensive Essence, 120 мл"
+      }
+    ]
+  },
+  {
+    "id": "fabao-shampoo-360",
+    "slug": "fabao-zhangguang-101-shampun-360-ml",
     "kind": "single",
     "section": "uhod",
     "type": "shampoo",
-    "name": "Шампунь для жирной кожи головы, 250 мл",
-    "brand": "Бренд-пример",
-    "purpose": "Бережное очищение кожи головы",
-    "tag": "Шампунь · 250 мл",
-    "visible": false,
-    "inStock": false,
-    "price": 40,
+    "name": "Шампунь Zhangguang 101 против истончения и выпадения, 360 мл",
+    "brand": "Fabao",
+    "purpose": "Шампунь при выпадении и истончении — очищает кожу перед лосьоном",
+    "tag": "Шампунь · 360 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 135,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -1560,12 +1649,978 @@
       }
     ],
     "components": [],
-    "similar": ["lotion-x-100", "serum-x-10"],
+    "similar": ["hairmeet-shampoo-255", "trichoprotector-shampoo-aga-250"],
+    "excludeIf": {},
+    "together": ["fabao-101b-120", "fabao-101-essence-120"],
+    "images": [
+      {
+        "src": "fabao-shampoo-360",
+        "alt": "Флакон шампуня Fabao Zhangguang 101 против истончения и выпадения, 360 мл"
+      }
+    ]
+  },
+  {
+    "id": "hairmeet-serum-loss-10amp",
+    "slug": "hairmeet-syvorotka-protiv-vypadeniya-10-ampul",
+    "kind": "single",
+    "section": "vypadenie",
+    "type": "ampoules",
+    "name": "Сыворотка Hairmeet против выпадения волос, 10 ампул",
+    "brand": "Hairmeet",
+    "purpose": "Ампулы против выпадения на растительных экстрактах — ампула на день",
+    "tag": "Ампулы · 10 × 5 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 160,
+    "unitNames": ["упаковка", "упаковки", "упаковок"],
+    "unitAcc": "упаковку",
+    "daysPerUnit": 10,
+    "packs": [
+      {
+        "units": 1
+      },
+      {
+        "units": 3,
+        "default": true,
+        "gift": "Мини-шампунь DSD 4.1, 25 мл"
+      },
+      {
+        "units": 6,
+        "gift": "2 мини-шампуня DSD 4.1 по 25 мл"
+      }
+    ],
+    "components": [],
+    "similar": ["hairmeet-serum-growth-10amp", "myrica-folikan-2x50"],
+    "excludeIf": {},
+    "together": ["hairmeet-shampoo-255"],
+    "courseNote": "Производитель советует курс не меньше 4 упаковок.",
+    "images": [
+      {
+        "src": "hairmeet-serum-loss-10amp",
+        "alt": "Коробка сыворотки Hairmeet Anti Hair Loss Serum, 10 ампул по 5 мл"
+      }
+    ]
+  },
+  {
+    "id": "hairmeet-serum-growth-10amp",
+    "slug": "hairmeet-syvorotka-dlya-rosta-volos-10-ampul",
+    "kind": "single",
+    "section": "rost",
+    "type": "ampoules",
+    "name": "Сыворотка Hairmeet для роста волос, 10 ампул",
+    "brand": "Hairmeet",
+    "purpose": "Ампулы при медленном росте волос — ампула на день",
+    "tag": "Ампулы · 10 × 5 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 160,
+    "unitNames": ["упаковка", "упаковки", "упаковок"],
+    "unitAcc": "упаковку",
+    "daysPerUnit": 10,
+    "packs": [
+      {
+        "units": 1
+      },
+      {
+        "units": 3,
+        "default": true,
+        "gift": "Мини-шампунь DSD 4.1, 25 мл"
+      },
+      {
+        "units": 6,
+        "gift": "2 мини-шампуня DSD 4.1 по 25 мл"
+      }
+    ],
+    "components": [],
+    "similar": ["hairmeet-serum-loss-10amp", "myrica-folikan-2x50"],
+    "excludeIf": {},
+    "together": ["hairmeet-shampoo-255"],
+    "courseNote": "Производитель советует курс не меньше 4 упаковок.",
+    "images": [
+      {
+        "src": "hairmeet-serum-growth-10amp",
+        "alt": "Коробка сыворотки Hairmeet Hair Regrowth Serum, 10 ампул по 5 мл"
+      }
+    ]
+  },
+  {
+    "id": "hairmeet-shampoo-255",
+    "slug": "hairmeet-shampun-protiv-vypadeniya-255-ml",
+    "kind": "single",
+    "section": "uhod",
+    "type": "shampoo",
+    "name": "Шампунь Hairmeet против выпадения, 255 мл",
+    "brand": "Hairmeet",
+    "purpose": "Шампунь против выпадения с экстрактами платикладуса и имбиря",
+    "tag": "Шампунь · 255 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 125,
+    "unitNames": ["флакон", "флакона", "флаконов"],
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1,
+        "default": true
+      }
+    ],
+    "components": [],
+    "similar": ["fabao-shampoo-360", "trichoprotector-shampoo-aga-250"],
+    "excludeIf": {},
+    "together": ["hairmeet-serum-loss-10amp", "hairmeet-serum-growth-10amp"],
+    "images": [
+      {
+        "src": "hairmeet-shampoo-255",
+        "alt": "Флакон шампуня Hairmeet Anti-Hair Loss Shampoo, 255 мл"
+      }
+    ]
+  },
+  {
+    "id": "hairmeet-led-comb",
+    "slug": "hairmeet-led-rascheska-dlya-rosta-volos",
+    "kind": "single",
+    "section": "rost",
+    "type": "device",
+    "name": "LED-расчёска Hairmeet для роста волос",
+    "brand": "Hairmeet",
+    "purpose": "Домашний прибор: красный свет, нанесение лосьона и ионизация",
+    "tag": "Прибор",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 680,
+    "unitNames": ["расчёска", "расчёски", "расчёсок"],
+    "unitAcc": "расчёску",
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1,
+        "default": true
+      }
+    ],
+    "components": [],
+    "similar": [],
     "excludeIf": {},
     "images": [
       {
-        "src": "shampoo-x",
-        "alt": "Флакон шампуня для жирной кожи головы"
+        "src": "hairmeet-led-comb",
+        "alt": "Белая LED-расчёска Hairmeet на подставке-зарядке"
+      }
+    ]
+  },
+  {
+    "id": "trichoprotector-kopyrrol-plus-100",
+    "slug": "trichoprotector-kopyrrol-plus-100-ml",
+    "kind": "single",
+    "section": "rost",
+    "type": "lotion",
+    "name": "Лосьон Kopyrrol+ для интенсивной стимуляции роста, 100 мл",
+    "brand": "Trichoprotector",
+    "purpose": "Копиррол 5 % и пептид Capixyl — при значительном поредении, когда не подходит миноксидил",
+    "tag": "Лосьон · 100 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 215,
+    "unitNames": ["флакон", "флакона", "флаконов"],
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1
+      },
+      {
+        "units": 3,
+        "default": true,
+        "gift": "Мини-шампунь DSD 4.1, 25 мл"
+      },
+      {
+        "units": 6,
+        "gift": "2 мини-шампуня DSD 4.1 по 25 мл"
+      }
+    ],
+    "components": [],
+    "similar": ["trichoprotector-kopyrrol-5-100", "trichoprotector-base-100"],
+    "excludeIf": {},
+    "together": ["trichoprotector-shampoo-aga-250"],
+    "images": [
+      {
+        "src": "trichoprotector-kopyrrol-plus-100",
+        "alt": "Флакон и коробка лосьона Trichoprotector Kopyrrol+, 100 мл"
+      }
+    ]
+  },
+  {
+    "id": "trichoprotector-kopyrrol-2-100",
+    "slug": "trichoprotector-kopyrrol-2-100-ml",
+    "kind": "single",
+    "section": "rost",
+    "type": "lotion",
+    "name": "Лосьон Kopyrrol 2 % для роста волос, 100 мл",
+    "brand": "Trichoprotector",
+    "purpose": "Лосьон с копирролом 2 % — при начальном поредении",
+    "tag": "Лосьон · 100 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 215,
+    "unitNames": ["флакон", "флакона", "флаконов"],
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1
+      },
+      {
+        "units": 3,
+        "default": true,
+        "gift": "Мини-шампунь DSD 4.1, 25 мл"
+      },
+      {
+        "units": 6,
+        "gift": "2 мини-шампуня DSD 4.1 по 25 мл"
+      }
+    ],
+    "components": [],
+    "similar": ["trichoprotector-kopyrrol-5-100", "trichoprotector-base-100"],
+    "excludeIf": {},
+    "together": ["trichoprotector-shampoo-aga-250"],
+    "courseNote": "Активный курс — каждый день не меньше 3–4 месяцев.",
+    "images": [
+      {
+        "src": "trichoprotector-kopyrrol-2-100",
+        "alt": "Флакон и коробка лосьона Trichoprotector Kopyrrol 2 %, 100 мл"
+      }
+    ]
+  },
+  {
+    "id": "trichoprotector-kopyrrol-5-100",
+    "slug": "trichoprotector-kopyrrol-5-100-ml",
+    "kind": "single",
+    "section": "rost",
+    "type": "lotion",
+    "name": "Лосьон Kopyrrol 5 % для роста волос, 100 мл",
+    "brand": "Trichoprotector",
+    "purpose": "Лосьон с копирролом 5 % — при заметном поредении",
+    "tag": "Лосьон · 100 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 215,
+    "unitNames": ["флакон", "флакона", "флаконов"],
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1
+      },
+      {
+        "units": 3,
+        "default": true,
+        "gift": "Мини-шампунь DSD 4.1, 25 мл"
+      },
+      {
+        "units": 6,
+        "gift": "2 мини-шампуня DSD 4.1 по 25 мл"
+      }
+    ],
+    "components": [],
+    "similar": ["trichoprotector-kopyrrol-2-100", "trichoprotector-kopyrrol-plus-100"],
+    "excludeIf": {},
+    "together": ["trichoprotector-shampoo-aga-250"],
+    "courseNote": "Активный курс — каждый день не меньше 3–4 месяцев.",
+    "images": [
+      {
+        "src": "trichoprotector-kopyrrol-5-100",
+        "alt": "Флакон и коробка лосьона Trichoprotector Kopyrrol 5 %, 100 мл"
+      }
+    ]
+  },
+  {
+    "id": "trichoprotector-base-100",
+    "slug": "trichoprotector-base-100-ml",
+    "kind": "single",
+    "section": "vypadenie",
+    "type": "lotion",
+    "name": "Лосьон Base от выпадения и для роста волос, 100 мл",
+    "brand": "Trichoprotector",
+    "purpose": "Пептидный лосьон без копиррола и спирта — для курса и поддержки",
+    "tag": "Лосьон · 100 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 215,
+    "unitNames": ["флакон", "флакона", "флаконов"],
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1
+      },
+      {
+        "units": 3,
+        "default": true,
+        "gift": "Мини-шампунь DSD 4.1, 25 мл"
+      },
+      {
+        "units": 6,
+        "gift": "2 мини-шампуня DSD 4.1 по 25 мл"
+      }
+    ],
+    "components": [],
+    "similar": ["trichoprotector-kopyrrol-2-100", "trichoprotector-kopyrrol-plus-100"],
+    "excludeIf": {},
+    "together": ["trichoprotector-shampoo-aga-250"],
+    "courseNote": "Активный курс — каждый день не меньше 3–4 месяцев, поддерживающий — 2–3 раза в неделю 2–3 месяца.",
+    "images": [
+      {
+        "src": "trichoprotector-base-100",
+        "alt": "Флакон лосьона Trichoprotector Base, 100 мл"
+      }
+    ]
+  },
+  {
+    "id": "trichoprotector-shampoo-aga-250",
+    "slug": "trichoprotector-shampun-aga-250-ml",
+    "kind": "single",
+    "section": "uhod",
+    "type": "shampoo",
+    "name": "Шампунь AGA для выпадающих и редеющих волос, 250 мл",
+    "brand": "Trichoprotector",
+    "purpose": "Ежедневный шампунь с кофеином для редеющих волос — готовит кожу к лосьону",
+    "tag": "Шампунь · 250 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 87,
+    "unitNames": ["флакон", "флакона", "флаконов"],
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1,
+        "default": true
+      }
+    ],
+    "components": [],
+    "similar": ["hairmeet-shampoo-255", "follicel-shampoo-250"],
+    "excludeIf": {},
+    "together": ["trichoprotector-kopyrrol-2-100", "trichoprotector-base-100"],
+    "images": [
+      {
+        "src": "trichoprotector-shampoo-aga-250",
+        "alt": "Флакон шампуня Trichoprotector AGA, 250 мл"
+      }
+    ]
+  },
+  {
+    "id": "follicel-lotion-120",
+    "slug": "follicel-peptidnyj-loson-4x30-ml",
+    "kind": "single",
+    "section": "rost",
+    "type": "lotion",
+    "name": "Пептидный лосьон Фоллицель для роста волос, 4 флакона по 30 мл",
+    "brand": "Фоллицель",
+    "purpose": "Пептидный лосьон для роста волос и против выпадения — курсом",
+    "tag": "Лосьон · 4 × 30 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 270,
+    "unitNames": ["упаковка", "упаковки", "упаковок"],
+    "unitAcc": "упаковку",
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1
+      },
+      {
+        "units": 3,
+        "default": true,
+        "gift": "Мини-шампунь DSD 4.1, 25 мл"
+      },
+      {
+        "units": 6,
+        "gift": "2 мини-шампуня DSD 4.1 по 25 мл"
+      }
+    ],
+    "components": [],
+    "similar": ["follicel-activator-50", "trichoprotector-base-100"],
+    "excludeIf": {},
+    "together": ["follicel-shampoo-250"],
+    "courseNote": "Курс — не меньше 3 месяцев, потом поддержка — 2 раза в неделю.",
+    "images": [
+      {
+        "src": "follicel-lotion-120",
+        "alt": "Коробка и 4 флакона пептидного лосьона Фоллицель по 30 мл"
+      }
+    ]
+  },
+  {
+    "id": "follicel-activator-50",
+    "slug": "follicel-aktivator-rosta-kopirrol-5-50-ml",
+    "kind": "single",
+    "section": "rost",
+    "type": "lotion",
+    "name": "Активатор роста волос Фоллицель с копирролом 5 %, 50 мл",
+    "brand": "Фоллицель",
+    "purpose": "Копиррол 5 % с пептидами — для интенсивной стимуляции роста",
+    "tag": "Лосьон · 50 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 150,
+    "unitNames": ["флакон", "флакона", "флаконов"],
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1
+      },
+      {
+        "units": 3,
+        "default": true,
+        "gift": "Мини-шампунь DSD 4.1, 25 мл"
+      },
+      {
+        "units": 6,
+        "gift": "2 мини-шампуня DSD 4.1 по 25 мл"
+      }
+    ],
+    "components": [],
+    "similar": ["follicel-lotion-120", "trichoprotector-kopyrrol-5-100"],
+    "excludeIf": {},
+    "together": ["follicel-shampoo-250"],
+    "images": [
+      {
+        "src": "follicel-activator-50",
+        "alt": "Флакон и коробка активатора роста волос Фоллицель с копирролом 5 %, 50 мл"
+      }
+    ]
+  },
+  {
+    "id": "follicel-shampoo-250",
+    "slug": "follicel-shampun-dlya-stimulyacii-rosta-250-ml",
+    "kind": "single",
+    "section": "uhod",
+    "type": "shampoo",
+    "name": "Шампунь Фоллицель для стимуляции роста волос, 250 мл",
+    "brand": "Фоллицель",
+    "purpose": "Очищающий шампунь с Procapil — к курсу лосьона Фоллицель",
+    "tag": "Шампунь · 250 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 95,
+    "unitNames": ["флакон", "флакона", "флаконов"],
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1,
+        "default": true
+      }
+    ],
+    "components": [],
+    "similar": ["trichoprotector-shampoo-aga-250", "hairmeet-shampoo-255"],
+    "excludeIf": {},
+    "together": ["follicel-lotion-120", "follicel-activator-50"],
+    "images": [
+      {
+        "src": "follicel-shampoo-250",
+        "alt": "Флакон шампуня Фоллицель для стимуляции роста волос, 250 мл"
+      }
+    ]
+  },
+  {
+    "id": "myrica-folikan-2x50",
+    "slug": "myrica-folikan-al-pg-2x50-ml",
+    "kind": "single",
+    "section": "vypadenie",
+    "type": "serum",
+    "name": "Сыворотка-активатор Фоликан AL / PG, 2 флакона по 50 мл",
+    "brand": "Myrica",
+    "purpose": "Две сыворотки без миноксидила — против выпадения и для роста, по очереди",
+    "tag": "Сыворотка · 2 × 50 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 235,
+    "unitNames": ["упаковка", "упаковки", "упаковок"],
+    "unitAcc": "упаковку",
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1
+      },
+      {
+        "units": 3,
+        "default": true,
+        "gift": "Мини-шампунь DSD 4.1, 25 мл"
+      },
+      {
+        "units": 6,
+        "gift": "2 мини-шампуня DSD 4.1 по 25 мл"
+      }
+    ],
+    "components": [],
+    "similar": ["myrica-steifolia-100", "hairmeet-serum-loss-10amp"],
+    "excludeIf": {},
+    "together": ["myrica-ds5-shampoo-100"],
+    "courseNote": "Курс — не меньше 4 месяцев; AL и PG — по очереди, через день.",
+    "images": [
+      {
+        "src": "myrica-folikan-2x50",
+        "alt": "Коробка и два флакона сыворотки Myrica Фоликан AL и PG по 50 мл"
+      }
+    ]
+  },
+  {
+    "id": "myrica-steifolia-100",
+    "slug": "myrica-stejfoliya-syvorotka-100-ml",
+    "kind": "single",
+    "section": "vypadenie",
+    "type": "serum",
+    "name": "Сыворотка Стейфолия для кожи головы и волос, 100 мл",
+    "brand": "Myrica",
+    "purpose": "Масляная сыворотка при истончении волос — 1–3 раза в неделю перед мытьём",
+    "tag": "Сыворотка · 100 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 255,
+    "unitNames": ["флакон", "флакона", "флаконов"],
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1
+      },
+      {
+        "units": 3,
+        "default": true,
+        "gift": "Мини-шампунь DSD 4.1, 25 мл"
+      },
+      {
+        "units": 6,
+        "gift": "2 мини-шампуня DSD 4.1 по 25 мл"
+      }
+    ],
+    "components": [],
+    "similar": ["myrica-folikan-2x50"],
+    "excludeIf": {},
+    "together": ["myrica-ds5-shampoo-100"],
+    "images": [
+      {
+        "src": "myrica-steifolia-100",
+        "alt": "Флакон масляной сыворотки Myrica Стейфолия, 100 мл"
+      }
+    ]
+  },
+  {
+    "id": "myrica-ds5-shampoo-100",
+    "slug": "myrica-ds-5-tverdyj-shampun-100-g",
+    "kind": "single",
+    "section": "uhod",
+    "type": "shampoo",
+    "name": "Твёрдый шампунь-концентрат DS-5, 100 г",
+    "brand": "Myrica",
+    "purpose": "Твёрдый шампунь без сульфатов для волос, склонных к истончению",
+    "tag": "Шампунь · брусок 100 г",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 41,
+    "unitNames": ["брусок", "бруска", "брусков"],
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1,
+        "default": true
+      }
+    ],
+    "components": [],
+    "similar": ["fabao-shampoo-360", "trichoprotector-shampoo-aga-250"],
+    "excludeIf": {},
+    "together": ["myrica-folikan-2x50"],
+    "images": [
+      {
+        "src": "myrica-ds5-shampoo-100",
+        "alt": "Коробка и брусок твёрдого шампуня Myrica DS-5, 100 г"
+      }
+    ]
+  },
+  {
+    "id": "urto-749-shampoo-200",
+    "slug": "optima-urto-749-shampun-200-ml",
+    "kind": "single",
+    "section": "uhod",
+    "type": "shampoo",
+    "name": "Шампунь URTO 749 для стимуляции роста волос, 200 мл",
+    "brand": "Optima",
+    "purpose": "Шампунь — первый шаг программы URTO вместе с лосьоном 750",
+    "tag": "Шампунь · 200 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 160,
+    "unitNames": ["флакон", "флакона", "флаконов"],
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1,
+        "default": true
+      }
+    ],
+    "components": [],
+    "similar": ["optima-shampoo-250"],
+    "excludeIf": {},
+    "together": ["urto-750-100"],
+    "images": [
+      {
+        "src": "urto-749-shampoo-200",
+        "alt": "Флакон и коробка шампуня Optima URTO 749, 200 мл"
+      }
+    ]
+  },
+  {
+    "id": "optima-lotion-100",
+    "slug": "optima-loson-anticaduta-100-ml",
+    "kind": "single",
+    "section": "vypadenie",
+    "type": "lotion",
+    "name": "Лосьон Anticaduta от выпадения волос, 100 мл",
+    "brand": "Optima",
+    "purpose": "Лосьон от выпадения через день — после курса ампульного тоника",
+    "tag": "Лосьон · 100 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 105,
+    "unitNames": ["флакон", "флакона", "флаконов"],
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1
+      },
+      {
+        "units": 3,
+        "default": true,
+        "gift": "Мини-шампунь DSD 4.1, 25 мл"
+      },
+      {
+        "units": 6,
+        "gift": "2 мини-шампуня DSD 4.1 по 25 мл"
+      }
+    ],
+    "components": [],
+    "similar": ["urto-750-100", "nautilus-512-palmetto-100"],
+    "excludeIf": {},
+    "together": ["optima-tonic-12amp", "optima-shampoo-250"],
+    "images": [
+      {
+        "src": "optima-lotion-100",
+        "alt": "Белый флакон лосьона Optima Lozione Anticaduta, 100 мл"
+      }
+    ]
+  },
+  {
+    "id": "optima-tonic-12amp",
+    "slug": "optima-aktivnyj-tonik-ot-vypadeniya-12-ampul",
+    "kind": "single",
+    "section": "vypadenie",
+    "type": "ampoules",
+    "name": "Активный тоник от выпадения волос, 12 ампул",
+    "brand": "Optima",
+    "purpose": "Ампулы от выпадения — одна вечером, курс от 5 недель",
+    "tag": "Ампулы · 12 × 8 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 224,
+    "unitNames": ["упаковка", "упаковки", "упаковок"],
+    "unitAcc": "упаковку",
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1
+      },
+      {
+        "units": 3,
+        "default": true,
+        "gift": "Мини-шампунь DSD 4.1, 25 мл"
+      },
+      {
+        "units": 6,
+        "gift": "2 мини-шампуня DSD 4.1 по 25 мл"
+      }
+    ],
+    "components": [],
+    "similar": ["dsd-3-4-10amp", "hairmeet-serum-loss-10amp"],
+    "excludeIf": {},
+    "together": ["optima-lotion-100", "optima-shampoo-250"],
+    "courseNote": "Курс — не меньше 5 недель при активном выпадении и не меньше 10 недель при медленном росте.",
+    "images": [
+      {
+        "src": "optima-tonic-12amp",
+        "alt": "Коробка и ампулы активного тоника Optima от выпадения, 12 × 8 мл"
+      }
+    ]
+  },
+  {
+    "id": "optima-shampoo-250",
+    "slug": "optima-shampun-anticaduta-250-ml",
+    "kind": "single",
+    "section": "uhod",
+    "type": "shampoo",
+    "name": "Шампунь Anticaduta от выпадения волос, 250 мл",
+    "brand": "Optima",
+    "purpose": "Мягкий шампунь от выпадения — после маски Optima",
+    "tag": "Шампунь · 250 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 100,
+    "unitNames": ["флакон", "флакона", "флаконов"],
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1,
+        "default": true
+      }
+    ],
+    "components": [],
+    "similar": ["urto-749-shampoo-200"],
+    "excludeIf": {},
+    "together": ["optima-mask-200", "optima-tonic-12amp"],
+    "images": [
+      {
+        "src": "optima-shampoo-250",
+        "alt": "Белый флакон шампуня Optima Shampoo Anticaduta, 250 мл"
+      }
+    ]
+  },
+  {
+    "id": "optima-mask-200",
+    "slug": "optima-maska-anticaduta-200-ml",
+    "kind": "single",
+    "section": "uhod",
+    "type": "mask",
+    "name": "Маска Anticaduta от выпадения для кожи головы, 200 мл",
+    "brand": "Optima",
+    "purpose": "Маска для кожи головы перед мытьём — готовит её к лосьонам",
+    "tag": "Маска · 200 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 140,
+    "unitNames": ["флакон", "флакона", "флаконов"],
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1,
+        "default": true
+      }
+    ],
+    "components": [],
+    "similar": ["dsd-4-3-mask-200"],
+    "excludeIf": {},
+    "together": ["optima-shampoo-250"],
+    "images": [
+      {
+        "src": "optima-mask-200",
+        "alt": "Флакон с дозатором маски Optima Maschera Anticaduta, 200 мл"
+      }
+    ]
+  },
+  {
+    "id": "nautilus-512-palmetto-100",
+    "slug": "nautilus-512-palmetto-loson-100-ml",
+    "kind": "single",
+    "section": "vypadenie",
+    "type": "lotion",
+    "name": "Лосьон 512 Palmetto от выпадения, 100 мл",
+    "brand": "Nautilus",
+    "purpose": "Лосьон с карликовой пальмой при раннем истончении и выпадении",
+    "tag": "Лосьон · 100 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 70,
+    "unitNames": ["флакон", "флакона", "флаконов"],
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1
+      },
+      {
+        "units": 3,
+        "default": true,
+        "gift": "Мини-шампунь DSD 4.1, 25 мл"
+      },
+      {
+        "units": 6,
+        "gift": "2 мини-шампуня DSD 4.1 по 25 мл"
+      }
+    ],
+    "components": [],
+    "similar": ["nautilus-caffeine-100", "optima-lotion-100"],
+    "excludeIf": {},
+    "courseNote": "Первый месяц — каждый день, потом через день; оценивать результат — не раньше чем через 3 месяца.",
+    "images": [
+      {
+        "src": "nautilus-512-palmetto-100",
+        "alt": "Флакон лосьона Nautilus 512 Palmetto, 100 мл"
+      }
+    ]
+  },
+  {
+    "id": "nautilus-caffeine-100",
+    "slug": "nautilus-loson-ot-vypadeniya-s-kofeinom-100-ml",
+    "kind": "single",
+    "section": "vypadenie",
+    "type": "lotion",
+    "name": "Лосьон от выпадения с кофеином, 100 мл",
+    "brand": "Nautilus",
+    "purpose": "Лосьон с кофеином при выпадении после стресса, болезни или лекарств",
+    "tag": "Лосьон · 100 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 60,
+    "unitNames": ["флакон", "флакона", "флаконов"],
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1
+      },
+      {
+        "units": 3,
+        "default": true,
+        "gift": "Мини-шампунь DSD 4.1, 25 мл"
+      },
+      {
+        "units": 6,
+        "gift": "2 мини-шампуня DSD 4.1 по 25 мл"
+      }
+    ],
+    "components": [],
+    "similar": ["nautilus-512-palmetto-100"],
+    "excludeIf": {},
+    "images": [
+      {
+        "src": "nautilus-caffeine-100",
+        "alt": "Флакон 3D-лосьона Nautilus от выпадения волос с кофеином, 100 мл"
+      }
+    ]
+  },
+  {
+    "id": "nautilus-kopeksil-gel-50",
+    "slug": "nautilus-kopexil-complex-gel-50-ml",
+    "kind": "single",
+    "section": "vypadenie",
+    "type": "gel",
+    "name": "Утренний гель Kopexil Complex с кофеином, 50 мл",
+    "brand": "Nautilus",
+    "purpose": "Утренний гель с копексилом и кофеином против выпадения",
+    "tag": "Гель · 50 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 112,
+    "unitNames": ["флакон", "флакона", "флаконов"],
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1
+      },
+      {
+        "units": 3,
+        "default": true,
+        "gift": "Мини-шампунь DSD 4.1, 25 мл"
+      },
+      {
+        "units": 6,
+        "gift": "2 мини-шампуня DSD 4.1 по 25 мл"
+      }
+    ],
+    "components": [],
+    "similar": ["nautilus-kopeksil-cream-50"],
+    "excludeIf": {},
+    "together": ["nautilus-kopeksil-cream-50"],
+    "images": [
+      {
+        "src": "nautilus-kopeksil-gel-50",
+        "alt": "Флакон с дозатором геля Nautilus Kopexil Complex с кофеином, 50 мл"
+      }
+    ]
+  },
+  {
+    "id": "nautilus-kopeksil-cream-50",
+    "slug": "nautilus-kopexil-palmetto-krem-50-ml",
+    "kind": "single",
+    "section": "vypadenie",
+    "type": "cream",
+    "name": "Вечерний крем Kopexil Palmetto, 50 мл",
+    "brand": "Nautilus",
+    "purpose": "Вечерний крем с копексилом и карликовой пальмой против выпадения",
+    "tag": "Крем · 50 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 123,
+    "unitNames": ["упаковка", "упаковки", "упаковок"],
+    "unitAcc": "упаковку",
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1
+      },
+      {
+        "units": 3,
+        "default": true,
+        "gift": "Мини-шампунь DSD 4.1, 25 мл"
+      },
+      {
+        "units": 6,
+        "gift": "2 мини-шампуня DSD 4.1 по 25 мл"
+      }
+    ],
+    "components": [],
+    "similar": ["nautilus-kopeksil-gel-50"],
+    "excludeIf": {},
+    "together": ["nautilus-kopeksil-gel-50"],
+    "images": [
+      {
+        "src": "nautilus-kopeksil-cream-50",
+        "alt": "Упаковка крема Nautilus Kopexil Palmetto для стимуляции роста волос, 50 мл"
+      }
+    ]
+  },
+  {
+    "id": "nautilus-kudzitol-250",
+    "slug": "nautilus-kudzitol-shampun-250-ml",
+    "kind": "single",
+    "section": "uhod",
+    "type": "shampoo",
+    "name": "Мужской шампунь Кудзитол от выпадения с кофеином, 250 мл",
+    "brand": "Nautilus",
+    "purpose": "Мужской шампунь с кофеином при выпадении и медленном росте",
+    "tag": "Шампунь · 250 мл",
+    "visible": true,
+    "inStock": true,
+    "onOrder": true,
+    "price": 60,
+    "unitNames": ["флакон", "флакона", "флаконов"],
+    "daysPerUnit": null,
+    "packs": [
+      {
+        "units": 1,
+        "default": true
+      }
+    ],
+    "components": [],
+    "similar": ["hairmeet-shampoo-255", "trichoprotector-shampoo-aga-250"],
+    "excludeIf": {},
+    "images": [
+      {
+        "src": "nautilus-kudzitol-250",
+        "alt": "Флакон с дозатором мужского шампуня Nautilus Кудзитол с кофеином"
       }
     ]
   }

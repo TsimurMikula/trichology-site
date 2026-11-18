@@ -1,7 +1,12 @@
 // Общее для e2e: адрес основного товара, заполнение получателя, отправка заказа, сбор нарушений CSP.
 import type { Page } from '@playwright/test';
 
-export const LOTION = '/tovar/losyon-protiv-vypadeniya-x';
+/** Основной товар e2e: в наличии, есть «дней на упаковку», курс 1 / 3 / 6, «Применяют вместе» (DSD 3.4). */
+export const LOTION = '/tovar/dsd-de-luxe-3-4-dixidox-forte-10-ampul';
+export const LOTION_ID = 'dsd-3-4-10amp';
+export const LOTION_NAME = 'Лосьон Диксидокс Де Люкс форте 3.4, 10 ампул';
+/** Товар со скидкой за курс (цена фасовки ниже штук × цена) — Kirkland. */
+export const KIRKLAND = '/tovar/minoksidil-kirkland-5';
 
 /** Поля получателя на /zakaz; `index` — заполнить и необязательный индекс. */
 export const fillRecipient = async (page: Page, { index = false } = {}) => {

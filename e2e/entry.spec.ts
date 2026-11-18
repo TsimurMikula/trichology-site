@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { LOTION, fillRecipient, submitOrder } from './helpers';
+import { LOTION, LOTION_ID, LOTION_NAME, fillRecipient, submitOrder } from './helpers';
 
-const HIDDEN_ID = 'shampoo-x-oily';
-const SERUM = '/tovar/syvorotka-v-ampulah-x';
+/** Второй товар заказа: без скидки за курс, 1 упаковка — 123 BYN (крем Nautilus Kopexil Palmetto). */
+const SERUM = '/tovar/nautilus-kopexil-palmetto-krem-50-ml';
+const SERUM_ID = 'nautilus-kopeksil-cream-50';
 
 test.describe('входы из рекламы: параметры ссылки', () => {
   test('kol, promo, utm и метка клика: фасовка выбрана, код и источник попали в заказ', async ({
@@ -11,19 +12,19 @@ test.describe('входы из рекламы: параметры ссылки',
     await page.goto(
       `${LOTION}?kol=6&promo=anna10&utm_source=instagram&utm_medium=reels&utm_campaign=osen&utm_term=lotion&utm_content=v2&fbclid=AbC123`,
     );
-    await expect(page.getByRole('radio', { name: /6 флаконов/ })).toBeChecked();
-    await expect(page.locator('app-price-line')).toContainText('510 BYN');
+    await expect(page.getByRole('radio', { name: /6 упаковок/ })).toBeChecked();
+    await expect(page.locator('app-price-line')).toContainText('1422 BYN');
 
     await page.getByRole('link', { name: 'Заказать' }).first().click();
     await expect(page).toHaveURL(/\/zakaz$/);
-    // 510 − 10 % = 459, доставка бесплатно; код подставлен без ввода
+    // 1422 − 10 % = 1279,8, доставка бесплатно; код подставлен без ввода
     await expect(page.getByLabel('Промокод')).toHaveValue('ANNA10');
-    await expect(page.locator('.row.sum')).toContainText('459 BYN');
+    await expect(page.locator('.row.sum')).toContainText('1279,80 BYN');
 
     await fillRecipient(page);
     const order = await submitOrder(page);
     expect(order.promo).toBe('ANNA10');
-    expect(order.lines).toEqual([{ productId: 'lotion-x-100', units: 6 }]);
+    expect(order.lines).toEqual([{ productId: LOTION_ID, units: 6 }]);
     expect(order.attribution).toMatchObject({
       source: 'instagram',
       medium: 'reels',
@@ -38,10 +39,10 @@ test.describe('входы из рекламы: параметры ссылки',
 
   test('неверные kol и promo не ломают страницу', async ({ page }) => {
     await page.goto(`${LOTION}?kol=77&promo=%3Cscript%3E`);
-    await expect(page.getByRole('radio', { name: /3 флакона/ })).toBeChecked();
+    await expect(page.getByRole('radio', { name: /3 упаковки/ })).toBeChecked();
     await page.locator('.button.order').click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ваш заказ');
-    await expect(page.locator('.line')).toContainText('Лосьон против выпадения, 100 мл');
+    await expect(page.locator('.line')).toContainText(LOTION_NAME);
     await expect(page.getByLabel('Промокод')).toBeHidden();
   });
 
@@ -124,14 +125,14 @@ test.describe('посадочные из блоков', () => {
     await expect(page.locator('.line select')).toHaveValue('1');
   });
 
-  test('скрытый товар в списке блоков не показывается и ничего не ломает', async ({ page }) => {
-    // Служебная страница блоков: в списке 3 товара, один скрыт
+  test('товары в списке блоков — карточками «Подробнее» (N60)', async ({ page }) => {
+    // Служебная страница блоков: в списке 3 товара. Скрытых товаров в каталоге нет —
+    // что скрытый товар не показывается, проверяют юнит-тесты domain
     const response = await page.goto('/_bloki');
     expect(response?.status()).toBe(200);
     const list = page.locator('app-products-block').first();
-    // Товары ниже первого экрана — карточками «Подробнее», как в каталоге (N60)
-    await expect(list.locator('app-product-card')).toHaveCount(2);
-    await expect(list.getByText('Шампунь для жирной кожи')).toHaveCount(0);
+    await expect(list.locator('app-product-card')).toHaveCount(3);
+    await expect(list.getByRole('link', { name: /^Подробнее/ })).toHaveCount(3);
   });
 
   test('/minoksidil: «Если миноксидил не подходит» — лосьоны фокуса (К2а)', async ({ page }) => {
@@ -144,9 +145,8 @@ test.describe('посадочные из блоков', () => {
     expect(response?.status()).toBe(404);
   });
 
-  test('скрытый товар по ссылке в заказ: пусто, страница работает', async ({ page }) => {
-    await page.goto(`/zakaz?tovar=${HIDDEN_ID}&kol=1`);
-    await expect(page.getByText('Убрали из заказа то, чего сейчас нет')).toBeVisible();
+  test('товара нет по ссылке в заказ: пусто, страница работает', async ({ page }) => {
+    await page.goto('/zakaz?tovar=net-takogo-tovara&kol=1');
     await expect(page.getByText('В заказе пока ничего нет.')).toBeVisible();
   });
 });
@@ -165,7 +165,8 @@ test.describe('несколько позиций в заказе', () => {
     );
     await page.goto(SERUM);
     await page.waitForLoadState('networkidle');
-    await page.getByRole('radio', { name: /1 упаковка/ }).check({ force: true });
+    await page.getByText('1 упаковка', { exact: true }).click();
+    await expect(page.getByRole('radio', { name: /1 упаковка/ })).toBeChecked();
     await page.locator('.button.order').click();
     await expect(page).toHaveURL(/\/zakaz$/);
     await expect(page.locator('.line')).toHaveCount(2);
@@ -174,18 +175,18 @@ test.describe('несколько позиций в заказе', () => {
       'href',
       '/tovary',
     );
-    // 150 + 130 = 280 + доставка 5 (бесплатно от 300)
-    await expect(page.locator('.row.sum')).toContainText('285 BYN');
+    // 150 + 123 = 273 + доставка 5 (бесплатно от 300)
+    await expect(page.locator('.row.sum')).toContainText('278 BYN');
 
     await page
-      .locator('.line', { hasText: 'Сыворотка' })
+      .locator('.line', { hasText: 'Kopexil' })
       .getByRole('combobox')
-      .selectOption({ label: '3 упаковки — 360 BYN' });
-    // 150 + 360 = 510 — выше порога бесплатной доставки
-    await expect(page.locator('.row.sum')).toContainText('510 BYN');
+      .selectOption({ label: '3 упаковки — 369 BYN' });
+    // 150 + 369 = 519 — выше порога бесплатной доставки
+    await expect(page.locator('.row.sum')).toContainText('519 BYN');
 
     await page
-      .locator('.line', { hasText: 'Сыворотка' })
+      .locator('.line', { hasText: 'Kopexil' })
       .getByRole('button', { name: 'Убрать' })
       .click();
     await expect(page.locator('.line')).toHaveCount(1);
@@ -202,7 +203,7 @@ test.describe('несколько позиций в заказе', () => {
     await page.getByRole('combobox').selectOption({ index: 1 });
     await fillRecipient(page);
     const order = await submitOrder(page);
-    expect(order.lines).toEqual([{ productId: 'serum-x-10', units: 3 }]);
+    expect(order.lines).toEqual([{ productId: SERUM_ID, units: 3 }]);
   });
 });
 

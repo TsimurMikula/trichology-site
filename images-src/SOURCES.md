@@ -5,13 +5,10 @@
 | Файл | Для чего | Unsplash photo-id |
 |---|---|---|
 | `home-hero.jpg` | первый экран главной, 4:5 (с 18.11 — женщина с рукой в волосах, Joshua Rondeau, N102) | 1604004215402-e0be233f39be (страница `RXANJoNk3EI`) |
-| `lotion-x.jpg` | заглушка лосьона, 3:2 | 1707539160277-e39464517645 |
-| `serum-x.jpg` | заглушка сыворотки, 3:2 | 1710410815589-dd83514104d0 |
 | `kirkland-5.jpg` | заглушка Kirkland 5 %, 3:2 | 1679394270597-e90694d70350 |
 
-Страница фото: `https://unsplash.com/photos/<id>`. `shampoo-x.svg` — прежняя заглушка.
+Страница фото: `https://unsplash.com/photos/<id>`.
 Обрезка до формы кадра — `sharp` с `attention` (держит в кадре контрастный предмет).
-`lotion-x.jpg` подготовлен вручную (13.11, сессия 3): исходник вертикальный 2:3, флакон в 3:2 не помещался — вырезана полоса 2000×1480 (сверху 1170 px) и расширена по бокам зеркально до 2220×1480; флакон с пипеткой виден целиком.
 
 ## Фото товаров (К1, 17.11.2026, N97)
 
@@ -61,7 +58,7 @@
 | `products/nautilus-caffeine-100.jpg` | megahair.by (URL фото — `7t-catalog/nautilus.md`) | 1000×1000 |  |
 | `products/nautilus-kopeksil-gel-50.jpg` | megahair.by (URL фото — `7t-catalog/nautilus.md`) | 1000×1000 |  |
 | `products/nautilus-kopeksil-cream-50.jpg` | megahair.by (URL фото — `7t-catalog/nautilus.md`) | 1000×1000 |  |
-| `products/nautilus-kudzitol-200.jpg` | megahair.by (URL фото — `7t-catalog/nautilus.md`) | 855×1280 |  |
+| `products/nautilus-kudzitol-250.jpg` | megahair.by (URL фото — `7t-catalog/nautilus.md`) | 855×1280 | объём 250 мл по сайту (в прайсе 200), id — `nautilus-kudzitol-250` |
 | `products/fabao-101b-120.webp` | https://megahair.by/product/loson-zhangguang-101b-hair-tonic-120-ml/ | 1200×1200 |  |
 | `products/fabao-101g-120.webp` | https://megahair.by/product/loson-zhangguang-101g-hair-tonic-120-ml/ | 1200×1200 |  |
 | `products/fabao-101-ginseng-120.png` | https://megahair.by/product/pitatelnyj-loson-zhangguang-101ginseng-s-ekstraktom-zhenshenya-fabao-120ml-kopirovat/ | 400×400 | мало (< 800 px) — нужен оригинал |

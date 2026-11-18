@@ -1,31 +1,20 @@
 import { expect, test } from '@playwright/test';
 import site from '../content/site.json' with { type: 'json' };
-import { LOTION, watchCsp } from './helpers';
+import { KIRKLAND, LOTION, LOTION_NAME, watchCsp } from './helpers';
 
-const SERUM = '/tovar/syvorotka-v-ampulah-x';
-const HIDDEN = '/tovar/shampun-dlya-zhirnoj-kozhi-x';
+/** Товар без данных о длительности (daysPerUnit: null). */
+const SERUM = '/tovar/dsd-de-luxe-4-4-loson-s-keratinom-10-ampul';
 
 test.describe('карточка товара', () => {
   test('цена, «в день», подарок и доставка по умолчанию (фасовка из данных)', async ({ page }) => {
     await page.goto(LOTION);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Лосьон против выпадения, 100 мл',
-    );
-    await expect(page.locator('app-price-line')).toContainText('270 BYN');
-    await expect(page.getByText('≈ 3,2 BYN в день')).toBeVisible();
-    await expect(page.getByText('Мерная пипетка и памятка по применению')).toBeVisible();
-    // Карточка в две колонки (задача 15): строки доверия, экономия курса и порог бесплатной доставки
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(LOTION_NAME);
+    await expect(page.locator('app-price-line')).toContainText('711 BYN');
+    await expect(page.getByText('≈ 11,9 BYN в день')).toBeVisible();
+    await expect(page.locator('app-product .gift')).toHaveText(/Мини-шампунь DSD 4\.1, 25 мл/);
+    // Карточка в две колонки (задача 15): строки доверия; курс без скидки — экономии нет (N25)
     await expect(page.locator('.checks')).toContainText('Оплата при получении.');
-    await expect(page.locator('p.saving')).toHaveText('285 BYN экономия 15 BYN');
-    await expect(page.locator('.delivery-line')).toHaveText(
-      'Доставка 5 BYN · до бесплатной ещё 30 BYN',
-    );
-    // «Выгоднее» — цифрой у каждой фасовки, одним правилом (N60)
-    await expect(page.locator('app-pack-switch small.saving')).toHaveText([
-      '',
-      '−15 BYN',
-      '−60 BYN',
-    ]);
+    await expect(page.locator('p.saving')).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Когда ждать результат' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Подбор за 1 минуту' })).toHaveAttribute(
       'href',
@@ -33,9 +22,29 @@ test.describe('карточка товара', () => {
     );
     // после показа вместо «за 2–4 дня» ставится дата
     await expect(page.getByText(/В наличии, доставим примерно \d/)).toBeVisible();
-    await expect(page.getByRole('radio', { name: /3 флакона/ })).toBeChecked();
+    await expect(page.getByRole('radio', { name: /3 упаковки/ })).toBeChecked();
+    await expect(page.locator('.delivery-line')).toHaveText('Доставка бесплатно');
+  });
+
+  test('порог бесплатной доставки: «до бесплатной ещё N BYN», с курсом — бесплатно', async ({
+    page,
+  }) => {
+    await page.goto('/tovar/nautilus-512-palmetto-loson-100-ml');
+    await expect(page.locator('.delivery-line')).toHaveText(
+      'Доставка 5 BYN · до бесплатной ещё 90 BYN',
+    );
     await page.getByText('6 флаконов').click();
     await expect(page.locator('.delivery-line')).toHaveText('Доставка бесплатно');
+  });
+
+  test('скидка за курс — цифрой у каждой фасовки, одним правилом (N60)', async ({ page }) => {
+    await page.goto(KIRKLAND);
+    await expect(page.locator('p.saving')).toHaveText('165 BYN экономия 15 BYN');
+    await expect(page.locator('app-pack-switch small.saving')).toHaveText([
+      '',
+      '−15 BYN',
+      '−60 BYN',
+    ]);
   });
 
   test('телефон: на экране всегда одна «Заказать» — липкая панель, только когда основная кнопка ушла (п. 7а.5)', async ({
@@ -71,33 +80,33 @@ test.describe('карточка товара', () => {
   });
 
   test('подарок — со значком 🎁 (п. 7а.4)', async ({ page }) => {
-    await page.goto('/tovar/minoksidil-kirkland-5');
+    await page.goto(KIRKLAND);
     await expect(page.locator('app-product .gift')).toHaveText(/^🎁 Дермароллер в подарок$/);
   });
 
   test('смена фасовки меняет цену и «в день» без прыжка вёрстки', async ({ page }) => {
-    await page.goto(LOTION);
+    await page.goto(KIRKLAND);
     await page.waitForLoadState('networkidle'); // замер после шрифта и стилей: проверяем смену фасовки, а не загрузку
     const photoBox = await page.locator('.gallery picture').boundingBox();
     const pageHeight = () => page.evaluate(() => document.documentElement.scrollHeight);
     const before = await pageHeight();
 
     await page.getByText('1 флакон', { exact: true }).click();
-    await expect(page.getByText('95 BYN', { exact: true }).first()).toBeVisible();
-    await expect(page.getByText('≈ 3,4 BYN в день')).toBeVisible();
+    await expect(page.getByText('55 BYN', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('≈ 1,8 BYN в день')).toBeVisible();
     expect(await pageHeight()).toBe(before);
 
     await page.getByText('6 флаконов', { exact: true }).click();
-    await expect(page.getByText('510 BYN', { exact: true }).first()).toBeVisible();
-    await expect(page.getByText('≈ 3 BYN в день')).toBeVisible();
+    await expect(page.getByText('270 BYN', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('≈ 1,5 BYN в день')).toBeVisible();
     expect(await pageHeight()).toBe(before);
     expect(await page.locator('.gallery picture').boundingBox()).toEqual(photoBox);
   });
 
   test('товар без данных о длительности: нет «в день» и курса', async ({ page }) => {
     await page.goto(SERUM);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Сыворотка');
-    await expect(page.locator('app-price-line')).toContainText('130 BYN');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('лосьон с кератином');
+    await expect(page.locator('app-price-line')).toContainText('624 BYN');
     // Только блок покупки: ниже, в «Применяют вместе», у лосьона свой курс
     const buy = page.locator('app-product .buy');
     await expect(buy.getByText(/в день/)).toHaveCount(0);
@@ -146,14 +155,6 @@ test.describe('карточка товара', () => {
     await expect(page.locator('app-product .gift')).toHaveText(/Мини-шампунь DSD 4\.1/);
   });
 
-  test('скрытый товар: «Сейчас нет», код 200, закрыт от поиска', async ({ page }) => {
-    const response = await page.goto(HIDDEN);
-    expect(response?.status()).toBe(200);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Сейчас нет');
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
-    await expect(page.getByRole('link', { name: 'Заказать' })).toHaveCount(0);
-  });
-
   test('несуществующий товар — 404', async ({ page }) => {
     const response = await page.goto('/tovar/net-takogo');
     expect(response?.status()).toBe(404);
@@ -177,24 +178,22 @@ test.describe('карточка без JavaScript (как видит поиск)
 
   test('в HTML есть H1, цена, canonical, Open Graph, JSON-LD', async ({ page }) => {
     await page.goto(LOTION);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Лосьон против выпадения, 100 мл',
-    );
-    await expect(page.locator('app-price-line')).toContainText('270 BYN');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(LOTION_NAME);
+    await expect(page.locator('app-price-line')).toContainText('711 BYN');
     await expect(page.getByText(/В наличии, доставим за 2–4 дня/)).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       `${site.domain}${LOTION}`,
     );
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Лосьон/);
-    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /Лосьон/);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Диксидокс/);
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /3\.4/);
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
       'content',
       `${site.domain}${LOTION}`,
     );
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       'content',
-      /^https:\/\/gustota\.by\/img\/lotion-x-1200\.jpg$/,
+      /^https:\/\/gustota\.by\/img\/dsd-3-4-10amp-1200\.jpg$/,
     );
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
 
@@ -207,7 +206,7 @@ test.describe('карточка без JavaScript (как видит поиск)
       offers: { price: string; priceCurrency: string; availability: string };
     };
     expect(product.offers).toMatchObject({
-      price: '95.00',
+      price: '237.00',
       priceCurrency: 'BYN',
       availability: 'https://schema.org/InStock',
     });
@@ -217,7 +216,7 @@ test.describe('карточка без JavaScript (как видит поиск)
     expect(crumbs.itemListElement.map((c) => c.name)).toEqual([
       site.name,
       'Против выпадения',
-      'Лосьон против выпадения, 100 мл',
+      LOTION_NAME,
     ]);
   });
 });

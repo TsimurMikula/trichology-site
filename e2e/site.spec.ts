@@ -133,7 +133,7 @@ test('/_bloki: все виды блоков, закрыта от поиска, �
   ]) {
     await expect(page.locator(`app-${type}-block`).first(), type).toBeAttached();
   }
-  await expect(page.locator('app-product-card')).toHaveCount(2); // скрытый шампунь не показан
+  await expect(page.locator('app-product-card')).toHaveCount(3);
   await expect(page.locator('section.block[data-tone="soft"]')).toHaveCount(1);
   await page.getByRole('link', { name: 'К вопросам ниже' }).click();
   await expect(page).toHaveURL(/\/_bloki#voprosy$/);

@@ -1,6 +1,6 @@
 // Липкие панели внизу экрана (телефон) — поверх всей страницы при любой прокрутке (п. 7в.1).
 import { expect, test, type Page } from '@playwright/test';
-import { LOTION } from './helpers';
+import { LOTION, LOTION_ID } from './helpers';
 
 /**
  * Прокрутить страницу сверху вниз шагами по 60 px; в каждой точке, где панель на экране,
@@ -50,7 +50,7 @@ const pages: [string, string, string][] = [
     '/podbor?o=cel-vypadenie_pol-muzh_gde-vsya_kak-gody_kozha-normalnaya',
     'app-sticky-bar',
   ],
-  ['заказ', '/zakaz?tovar=lotion-x-100&kol=3', 'app-sticky-bar'],
+  ['заказ', `/zakaz?tovar=${LOTION_ID}&kol=3`, 'app-sticky-bar'],
   ['главная', '/', '.pin .button'],
 ];
 

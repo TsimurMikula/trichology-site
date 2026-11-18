@@ -26,7 +26,7 @@ const scrollToBottom = (page: Page) =>
 test.describe('переходы', () => {
   for (const from of FROM) {
     test(`со страницы ${from} — новая страница открывается сверху`, async ({ page }) => {
-      test.setTimeout(120_000); // десятки переходов
+      test.setTimeout(from === '/tovary' ? 480_000 : 120_000); // десятки переходов; в каталоге — все 61 карточка
       await page.goto(from);
       await page.waitForLoadState('networkidle');
       const hrefs = (await internalLinks(page)).filter((href) => href !== from);

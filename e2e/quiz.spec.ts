@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { fillRecipient, submitOrder } from './helpers';
+import { LOTION, LOTION_NAME, fillRecipient, submitOrder } from './helpers';
 
 /** Подбор работает с JS: кнопки вариантов — после гидратации. */
 const open = async (page: Page, url: string) => {
@@ -68,8 +68,8 @@ test.describe('подбор', () => {
     await expect(page.getByRole('heading', { name: 'Что можно сейчас' })).toBeVisible();
     await expect(page.getByText('Решение о применении принимаете вы')).toBeVisible();
     await expect(page.locator('app-product-card')).toHaveCount(2);
-    await page.getByRole('link', { name: 'Подробнее: Лосьон против выпадения, 100 мл' }).click();
-    await expect(page).toHaveURL(/\/tovar\/losyon-protiv-vypadeniya-x$/);
+    await page.getByRole('link', { name: `Подробнее: ${LOTION_NAME}` }).click();
+    await expect(page).toHaveURL(new RegExp(`${LOTION}$`));
   });
 
   test('?cel=rost — первый ответ выбран, начинаем со второго вопроса', async ({ page }) => {
@@ -181,29 +181,25 @@ test.describe('подбор', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Что вас беспокоит?');
   });
 
-  test('итог: фото товара, «Применяют вместе» галочкой и порог бесплатной доставки (N58)', async ({
-    page,
-  }) => {
+  test('итог: фото товара, «Применяют вместе» галочкой — сумма и заказ (N58)', async ({ page }) => {
     await open(page, '/podbor?o=cel-vypadenie_pol-muzh_gde-vsya_kak-gody_kozha-normalnaya');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'По вашим ответам подходит: Лосьон против выпадения, 100 мл',
+      'По вашим ответам подходит: Лосьон Три-Энерджи фактор 5,5 %, 100 мл',
     );
     await expect(page.locator('.offer app-photo img')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Применяют вместе' })).toBeVisible();
-    const serum = page.getByRole('checkbox', { name: /Сыворотка в ампулах/ });
-    await expect(serum).not.toBeChecked();
-    await expect(page.locator('.delivery-line')).toHaveText(
-      'Доставка 5 BYN · до бесплатной ещё 30 BYN',
-    );
-    await expect(page.locator('app-sticky-bar b')).toHaveText('275 BYN');
-
-    await serum.check();
+    const shampoo = page.getByRole('checkbox', { name: /Шампунь-Активатор/ });
+    await expect(shampoo).not.toBeChecked();
+    // курс 3 × 389 — выше порога бесплатной доставки
     await expect(page.locator('.delivery-line')).toHaveText('Доставка бесплатно');
-    await expect(page.locator('app-sticky-bar b')).toHaveText('400 BYN');
+    await expect(page.locator('app-sticky-bar b')).toHaveText('1167 BYN');
+
+    await shampoo.check();
+    await expect(page.locator('app-sticky-bar b')).toHaveText('1297 BYN');
     await page.locator('.button.order').click();
     await expect(page).toHaveURL(/\/zakaz$/);
     await expect(page.locator('.line')).toHaveCount(2);
-    await expect(page.locator('.lines')).toContainText('Сыворотка в ампулах');
+    await expect(page.locator('.lines')).toContainText('Шампунь-Активатор');
   });
 
   test('итог: сначала всё о товаре, покупка внизу (N60)', async ({ page }) => {

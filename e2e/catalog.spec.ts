@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openMenu } from './helpers';
+import { LOTION_NAME, openMenu } from './helpers';
 
 const ldTypes = (page: Page) =>
   page
@@ -14,8 +14,8 @@ test.describe('каталог /tovary', () => {
   }) => {
     await page.goto('/tovary');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Все товары и цены');
-    // 35 товаров TTG, DSD, URTO (К2б) − 5 вторых объёмов + 3 видимые заглушки; скрытая заглушка-шампунь не показывается
-    await expect(page.locator('app-product-card')).toHaveCount(33);
+    // 65 товаров К2 + Kirkland − 5 вторых объёмов (в сетке один объём, N100)
+    await expect(page.locator('app-product-card')).toHaveCount(61);
     await expect(page.getByText('Шампунь для жирной кожи')).toHaveCount(0);
     const titles = page.locator('app-catalog h2.block-title');
     await expect(titles.first()).toHaveText('Лосьоны и спреи');
@@ -43,7 +43,7 @@ test.describe('каталог /tovary', () => {
   }) => {
     await page.goto('/tovary');
     await expect(page.getByText('Оплата на почте при получении.')).toHaveCount(1);
-    await page.getByRole('link', { name: 'Подробнее: Лосьон против выпадения, 100 мл' }).click();
+    await page.getByRole('link', { name: `Подробнее: ${LOTION_NAME}` }).click();
     await expect(page).toHaveURL(/\/tovar\//);
     await page.getByRole('link', { name: 'Заказать' }).first().click();
     await expect(page).toHaveURL(/\/zakaz$/);
@@ -53,9 +53,9 @@ test.describe('каталог /tovary', () => {
     page,
   }) => {
     await page.goto('/tovary');
-    const lotion = page.locator('app-product-card', { hasText: 'Лосьон против выпадения' });
-    await expect(lotion.locator('.brand')).toHaveText('Бренд-пример');
-    await expect(lotion.locator('.tag')).toHaveText('Лосьон · 100 мл');
+    const lotion = page.locator('app-product-card', { hasText: LOTION_NAME });
+    await expect(lotion.locator('.brand')).toHaveText('DSD de Luxe');
+    await expect(lotion.locator('.tag')).toHaveText('Ампулы · 10 × 10 мл');
     // Не внутри раздела: в сетках нет, сам блок — после последней сетки
     await expect(page.locator('.cards app-quiz-hint')).toHaveCount(0);
     const hint = page.locator('main > app-quiz-hint');
@@ -105,8 +105,8 @@ test.describe('подборки', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Средства против выпадения волос',
     );
-    // раздел «Против выпадения»: 19 товаров TTG, DSD, URTO + 2 заглушки (вторые объёмы не в сетке)
-    await expect(page.locator('app-product-card')).toHaveCount(21);
+    // раздел «Против выпадения»: 33 товара, второй объём сыворотки DSD 4.5 не в сетке
+    await expect(page.locator('app-product-card')).toHaveCount(32);
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
@@ -124,7 +124,8 @@ test.describe('подборки', () => {
     page,
   }) => {
     await page.goto('/uhod/shampuni');
-    await expect(page.locator('app-product-card')).toHaveCount(4);
+    // 15 шампуней − 3 вторых объёма (DSD 3.1, 4.1, TTG Активатор)
+    await expect(page.locator('app-product-card')).toHaveCount(12);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     await page
       .getByRole('navigation', { name: 'Навигация' })
@@ -139,7 +140,8 @@ test.describe('подборки', () => {
   }) => {
     const response = await page.goto('/uhod');
     expect(response?.status()).toBe(200);
-    await expect(page.locator('app-product-card')).toHaveCount(5);
+    // 12 шампуней + 2 маски (DSD 4.3 — одной карточкой на два объёма, Optima)
+    await expect(page.locator('app-product-card')).toHaveCount(14);
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Средства против выпадения волос' })).toBeVisible();
   });

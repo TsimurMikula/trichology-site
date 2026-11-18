@@ -231,7 +231,7 @@
         "type": "hero",
         "headline": "Все блоки на одной странице",
         "text": "Служебная страница: так выглядит каждый блок. Оплата на почте при получении, доставка {delivery.price} BYN.",
-        "productId": "lotion-x-100"
+        "productId": "ttg-tri-energy-55-100"
       },
       {
         "type": "quizChips",
@@ -269,7 +269,7 @@
       {
         "type": "products",
         "title": "Блок products — товары карточками",
-        "productIds": ["lotion-x-100", "serum-x-10", "shampoo-x-oily"]
+        "productIds": ["ttg-tri-energy-55-100", "dsd-3-4-10amp", "dsd-3-1-shampoo-200"]
       },
       {
         "type": "steps",

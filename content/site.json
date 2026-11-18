@@ -31,13 +31,15 @@
     "intro": "Средства против выпадения и для роста волос. Цены в BYN.",
     "seo": {
       "title": "Все товары и цены — Густота",
-      "description": "Лосьоны, сыворотки, ампулы и другие средства для волос с ценами в BYN. Доставка Белпочтой по Беларуси, оплата при получении."
+      "description": "Лосьоны, ампулы, сыворотки, шампуни, маски и приборы для волос с ценами в BYN. Доставка Белпочтой по Беларуси, оплата при получении."
     },
     "groups": [
       "/protiv-vypadeniya/losony",
       "/protiv-vypadeniya/syvorotki",
+      "/protiv-vypadeniya/geli-i-kremy",
       "/uhod/shampuni",
-      "/uhod/maski"
+      "/uhod/maski",
+      "/pribory"
     ],
     "filters": [
       {
@@ -45,8 +47,10 @@
         "paths": [
           "/protiv-vypadeniya/losony",
           "/protiv-vypadeniya/syvorotki",
+          "/protiv-vypadeniya/geli-i-kremy",
           "/uhod/shampuni",
-          "/uhod/maski"
+          "/uhod/maski",
+          "/pribory"
         ]
       },
       {
@@ -55,7 +59,17 @@
       },
       {
         "title": "Бренд",
-        "paths": ["/time-to-grow", "/dsd-de-luxe", "/optima"]
+        "paths": [
+          "/time-to-grow",
+          "/dsd-de-luxe",
+          "/optima",
+          "/fabao",
+          "/trichoprotector",
+          "/myrica",
+          "/follicel",
+          "/hairmeet",
+          "/nautilus"
+        ]
       }
     ]
   },

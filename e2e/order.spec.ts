@@ -1,31 +1,34 @@
 import { expect, test, type Page } from '@playwright/test';
-import { LOTION, fillRecipient, watchCsp } from './helpers';
+import { KIRKLAND, fillRecipient, watchCsp } from './helpers';
+
+/** Заказ — на Kirkland: курс 3 шт. = 150 BYN, ниже порога бесплатной доставки, суммы целые. */
+const KIRKLAND_NAME = 'Миноксидил 5 % Kirkland, 60 мл';
 
 const startOrder = async (page: Page) => {
-  await page.goto(LOTION);
+  await page.goto(KIRKLAND);
   await page.getByRole('link', { name: 'Заказать' }).first().click();
   await expect(page).toHaveURL(/\/zakaz$/);
-  await expect(page.locator('.line')).toContainText('Лосьон против выпадения, 100 мл');
+  await expect(page.locator('.line')).toContainText(KIRKLAND_NAME);
   await expect(page.locator('.line select')).toHaveValue('3');
 };
 
 test.describe('сквозной заказ', () => {
   test('карточка → заказ → «Заказ принят» с номером и суммой', async ({ page }) => {
     await startOrder(page);
-    await expect(page.getByText('Мерная пипетка и памятка по применению')).toBeVisible();
-    await expect(page.locator('.row.sum')).toContainText('275 BYN');
+    await expect(page.getByText('Дермароллер в подарок')).toBeVisible();
+    await expect(page.locator('.row.sum')).toContainText('155 BYN');
     await fillRecipient(page, { index: true });
     await page.getByText('Есть промокод?').click();
     await page.getByLabel('Промокод').fill('anna10');
-    await expect(page.getByText('Скидка 27 BYN')).toBeVisible();
-    await expect(page.locator('.row.sum')).toContainText('248 BYN');
+    await expect(page.getByText('Скидка 15 BYN')).toBeVisible();
+    await expect(page.locator('.row.sum')).toContainText('140 BYN');
 
     await page.getByRole('button', { name: 'Заказать' }).click();
     // сервер проверяет капчу у Cloudflare по сети — до 3 с
     await expect(page).toHaveURL(/\/spasibo\?n=\d{4,}$/, { timeout: 15_000 });
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Заказ принят');
     await expect(page.getByText(/Заказ № \d{4,}\./)).toBeVisible();
-    await expect(page.getByText('248 BYN', { exact: true })).toBeVisible();
+    await expect(page.getByText('140 BYN', { exact: true })).toBeVisible();
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   });
 
@@ -40,7 +43,7 @@ test.describe('сквозной заказ', () => {
     await expect(page.locator('.row.sum')).toContainText('300 BYN');
     await page.getByText('Есть промокод?').click();
     await page.getByLabel('Промокод').fill('ANNA10');
-    await expect(page.locator('.row.sum')).toContainText('248 BYN');
+    await expect(page.locator('.row.sum')).toContainText('140 BYN');
   });
 
   test('после заказа черновик пуст', async ({ page }) => {
@@ -94,7 +97,7 @@ test.describe('сквозной заказ', () => {
     await fillRecipient(page, { index: true });
     await page.getByRole('button', { name: 'Заказать' }).click();
     await expect(page.getByRole('button', { name: 'Отправить заказ в Telegram' })).toBeVisible();
-    await expect(page.locator('.ready-text')).toContainText('Лосьон против выпадения, 100 мл ×3');
+    await expect(page.locator('.ready-text')).toContainText(`${KIRKLAND_NAME} ×3`);
     await expect(page.locator('.ready-text')).toContainText('Иванова Анна');
     await expect(page).toHaveURL(/\/zakaz$/);
   });
@@ -115,17 +118,17 @@ test.describe('сквозной заказ', () => {
 test.describe('заказ до загрузки скриптов', () => {
   test('без JavaScript «Заказать» — ссылка с товаром и фасовкой', async ({ browser }) => {
     const page = await browser.newPage({ javaScriptEnabled: false });
-    await page.goto(LOTION);
+    await page.goto(KIRKLAND);
     await expect(page.getByRole('link', { name: 'Заказать' }).first()).toHaveAttribute(
       'href',
-      '/zakaz?tovar=lotion-x-100&kol=3',
+      '/zakaz?tovar=kirkland-5&kol=3',
     );
     await page.close();
   });
 
   test('ссылка ?tovar=…&kol=6 кладёт товар в заказ и очищает адрес', async ({ page }) => {
-    await page.goto('/zakaz?tovar=lotion-x-100&kol=6');
-    await expect(page.locator('.line')).toContainText('Лосьон против выпадения, 100 мл');
+    await page.goto('/zakaz?tovar=kirkland-5&kol=6');
+    await expect(page.locator('.line')).toContainText(KIRKLAND_NAME);
     await expect(page.locator('.line select')).toHaveValue('6');
     await expect(page).toHaveURL(/\/zakaz$/);
   });
@@ -134,10 +137,10 @@ test.describe('заказ до загрузки скриптов', () => {
 test.describe('защита /api/order', () => {
   const order = {
     clientOrderId: 'e2e-guard-0001',
-    lines: [{ productId: 'lotion-x-100', units: 3 }],
+    lines: [{ productId: 'kirkland-5', units: 3 }],
     recipient: { name: 'Иванова Анна', phone: '+375291234567' },
     office: { city: 'Минск', index: null },
-    clientTotal: 27500,
+    clientTotal: 15500,
   };
 
   test('чужой сайт → 403', async ({ request }) => {
@@ -154,6 +157,6 @@ test.describe('защита /api/order', () => {
       data: { ...order, clientTotal: 100 },
     });
     expect(response.status()).toBe(409);
-    expect(await response.json()).toEqual({ total: 27500 });
+    expect(await response.json()).toEqual({ total: 15500 });
   });
 });
