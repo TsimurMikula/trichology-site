@@ -5,14 +5,14 @@ const product = (id: string) => ({ id });
 
 describe('featuredIds: акцент на товарах (N107)', () => {
   it('акцент включён (1) — товары из списка', () => {
-    expect([...featuredIds({ on: 1, label: 'Рекомендуем', productIds: ['a', 'b'] })]).toEqual([
+    expect([...featuredIds({ on: 1, productIds: ['a', 'b'] })]).toEqual([
       'a',
       'b',
     ]);
   });
 
   it('акцент выключен (0) — пусто: ни блока, ни меток, ни порядка', () => {
-    expect(featuredIds({ on: 0, label: 'Рекомендуем', productIds: ['a', 'b'] }).size).toBe(0);
+    expect(featuredIds({ on: 0, productIds: ['a', 'b'] }).size).toBe(0);
   });
 });
 
