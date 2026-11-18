@@ -1,12 +1,13 @@
 // Проверка content/*.json: схемы + связи между файлами, которые схема не видит.
 // Возвращает список ошибок (пустой — данные верны). Ошибка в данных роняет сборку.
 import * as v from 'valibot';
-import { collectionView } from './collection';
+import { collectionView, gridProducts, matchesFilter } from './collection';
 import { splitLink } from './links';
 import { toKopecks } from './pricing';
 import {
   analyticsSchema,
   cardSchema,
+  facetsSchema,
   collectionsSchema,
   deliverySchema,
   featuresSchema,
@@ -23,6 +24,7 @@ import {
   siteSchema,
   type AnalyticsConfig,
   type Card,
+  type Facet,
   type Delivery,
   type Home,
   type Block,
@@ -57,6 +59,8 @@ export interface ContentInput {
   analytics: AnalyticsConfig;
   quiz: Quiz;
   card: Card;
+  /** Фильтры каталога (N105). */
+  facets: Facet[];
 }
 
 /** Стоп-слова D53: обещания результата и «врач рекомендует». */
@@ -462,11 +466,37 @@ const checkCollections = ({
       if (!brands.has(brand)) errors.push(`${at}: бренда «${brand}» нет ни у одного товара`);
     }
   });
-  const { groups, filters } = site.catalog;
-  for (const path of [...groups, ...filters.flatMap((f) => f.paths)]) {
+  const { groups, links } = site.catalog;
+  for (const path of [...groups, ...links.flatMap((f) => f.paths)]) {
     if (!paths.has(path)) errors.push(`site.catalog: нет подборки «${path}»`);
   }
   return errors;
+};
+
+/** Фильтры каталога (N105): ключи и варианты без повторов, у каждого варианта есть товар, задачи товаров описаны. */
+const checkFacets = (facets: readonly Facet[], products: readonly Product[]): string[] => {
+  const grid = gridProducts(products);
+  const concerns = new Set(facets.flatMap((f) => f.options.flatMap((o) => o.filter.concern ?? [])));
+  return [
+    ...duplicates(
+      facets.map((f) => f.key),
+      (key) => `facets: ключ фильтра «${key}» повторяется`,
+    ),
+    ...facets.flatMap((facet) => [
+      ...duplicates(
+        facet.options.map((o) => o.id),
+        (id) => `facets (${facet.key}): вариант «${id}» повторяется`,
+      ),
+      ...facet.options
+        .filter((o) => !grid.some((p) => matchesFilter(o.filter, p)))
+        .map((o) => `facets (${facet.key}): вариант «${o.id}» — ни одного товара`),
+    ]),
+    ...products.flatMap((p) =>
+      (p.concerns ?? [])
+        .filter((c) => !concerns.has(c))
+        .map((c) => `products (${p.id}): задача «${c}» — нет варианта фильтра в facets.json`),
+    ),
+  ];
 };
 
 /** Подбор: ссылки на вопросы, варианты, товары и флаги; showIf — только назад; последнее правило — для всех. */
@@ -560,6 +590,7 @@ export const validateContent = (content: ContentInput): string[] => {
     ...issuesOf('analytics', v.safeParse(analyticsSchema, content.analytics)),
     ...issuesOf('quiz', v.safeParse(quizSchema, content.quiz)),
     ...issuesOf('card', v.safeParse(cardSchema, content.card)),
+    ...issuesOf('facets', v.safeParse(facetsSchema, content.facets)),
   ];
   if (schemaErrors.length > 0) return schemaErrors;
 
@@ -590,6 +621,7 @@ export const validateContent = (content: ContentInput): string[] => {
     ...checkPages(content),
     ...checkNav(content),
     ...checkCollections(content),
+    ...checkFacets(content.facets, content.products),
     ...checkHomeAndAnalytics(content),
     ...checkQuiz(content),
   );

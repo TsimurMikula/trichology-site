@@ -1,4 +1,7 @@
+<!-- Одна фасовка — выбирать не из чего: только цена, без переключателя (N105) -->
+@if (options().length > 1) {
 <app-pack-switch [options]="options()" [(selected)]="selected" />
+}
 <div class="price-row">
   <app-price-line [price]="price()" [perDay]="perDay()" />
   @if (hasSavings()) {
@@ -8,9 +11,10 @@
   </p>
   }
 </div>
-<!-- Место под экономию и подарок держим, только если они есть хоть у одной фасовки: смена фасовки не двигает кнопку -->
-@if (hasGifts()) {
-<p class="gift" [class.empty]="!gift()">@if (gift(); as text) {🎁 {{ text }}}</p>
+<!-- Место под экономию держим, только если она есть хоть у одной фасовки: смена фасовки не двигает кнопку.
+     Подарок: свой у выбранной фасовки или подсказка о курсе с подарком — строка не пустует (N105) -->
+@if (gift(); as g) {
+<p class="gift" [class.hint]="!g.own">🎁 {{ g.text }}</p>
 } @if (available()) { @if (onOrder()) {
 <p class="stock">Под заказ: {{ onOrderNote }}, доставим {{ deliveryWhen() }}</p>
 } @else {

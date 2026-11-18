@@ -79,6 +79,11 @@
       ]
     },
     {
+      "type": "catalog",
+      "anchor": "vse-tovary",
+      "title": "Все товары"
+    },
+    {
       "type": "timeline",
       "tone": "dark",
       "title": "Как идёт курс",

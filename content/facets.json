@@ -1,0 +1,188 @@
+[
+  {
+    "key": "tip",
+    "title": "Тип",
+    "options": [
+      {
+        "id": "losony",
+        "title": "Лосьоны и спреи",
+        "filter": {
+          "type": ["lotion", "spray"]
+        }
+      },
+      {
+        "id": "ampuly",
+        "title": "Ампулы и сыворотки",
+        "filter": {
+          "type": ["ampoules", "serum"]
+        }
+      },
+      {
+        "id": "geli-i-kremy",
+        "title": "Гели и кремы",
+        "filter": {
+          "type": ["gel", "cream"]
+        }
+      },
+      {
+        "id": "shampuni",
+        "title": "Шампуни",
+        "filter": {
+          "type": ["shampoo"]
+        }
+      },
+      {
+        "id": "maski",
+        "title": "Маски",
+        "filter": {
+          "type": ["mask"]
+        }
+      },
+      {
+        "id": "pribory",
+        "title": "Приборы",
+        "filter": {
+          "type": ["device"]
+        }
+      },
+      {
+        "id": "minoksidil",
+        "title": "Миноксидил",
+        "filter": {
+          "type": ["minoxidil"]
+        }
+      }
+    ]
+  },
+  {
+    "key": "zadacha",
+    "title": "Задача",
+    "options": [
+      {
+        "id": "posle-stressa",
+        "title": "После стресса или болезни",
+        "filter": {
+          "concern": ["posle-stressa"]
+        }
+      },
+      {
+        "id": "istonchenie",
+        "title": "Поредение и истончение",
+        "filter": {
+          "concern": ["istonchenie"]
+        }
+      },
+      {
+        "id": "rost",
+        "title": "Для роста",
+        "filter": {
+          "concern": ["rost"]
+        }
+      },
+      {
+        "id": "povrezhdennye",
+        "title": "Повреждённые, ломкие",
+        "filter": {
+          "concern": ["povrezhdennye"]
+        }
+      },
+      {
+        "id": "zhirnaya-kozha",
+        "title": "Жирная кожа головы",
+        "filter": {
+          "concern": ["zhirnaya-kozha"]
+        }
+      },
+      {
+        "id": "suhaya-kozha",
+        "title": "Сухая кожа головы",
+        "filter": {
+          "concern": ["suhaya-kozha"]
+        }
+      },
+      {
+        "id": "perhot",
+        "title": "Перхоть и зуд",
+        "filter": {
+          "concern": ["perhot"]
+        }
+      }
+    ]
+  },
+  {
+    "key": "brend",
+    "title": "Бренд",
+    "options": [
+      {
+        "id": "time-to-grow",
+        "title": "Time to Grow",
+        "filter": {
+          "brand": ["Time to Grow"]
+        }
+      },
+      {
+        "id": "dsd-de-luxe",
+        "title": "DSD de Luxe",
+        "filter": {
+          "brand": ["DSD de Luxe"]
+        }
+      },
+      {
+        "id": "optima",
+        "title": "Optima",
+        "filter": {
+          "brand": ["Optima"]
+        }
+      },
+      {
+        "id": "fabao",
+        "title": "Fabao",
+        "filter": {
+          "brand": ["Fabao"]
+        }
+      },
+      {
+        "id": "trichoprotector",
+        "title": "Trichoprotector",
+        "filter": {
+          "brand": ["Trichoprotector"]
+        }
+      },
+      {
+        "id": "myrica",
+        "title": "Myrica",
+        "filter": {
+          "brand": ["Myrica"]
+        }
+      },
+      {
+        "id": "follicel",
+        "title": "Фоллицель",
+        "filter": {
+          "brand": ["Фоллицель"]
+        }
+      },
+      {
+        "id": "hairmeet",
+        "title": "Hairmeet",
+        "filter": {
+          "brand": ["Hairmeet"]
+        }
+      },
+      {
+        "id": "nautilus",
+        "title": "Nautilus",
+        "filter": {
+          "brand": ["Nautilus"]
+        }
+      },
+      {
+        "id": "kirkland",
+        "title": "Kirkland",
+        "filter": {
+          "brand": ["Kirkland Signature"]
+        }
+      }
+    ]
+  }
+]

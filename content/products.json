@@ -9,6 +9,7 @@
     "brand": "Time to Grow",
     "purpose": "Лосьон с копирролом при заметном поредении и истончении волос",
     "tag": "Лосьон · 100 мл",
+    "concerns": ["istonchenie"],
     "visible": true,
     "inStock": true,
     "price": 389,
@@ -16,11 +17,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -50,6 +51,7 @@
     "brand": "Time to Grow",
     "purpose": "Пептидный лосьон без миноксидила при выпадении и для роста волос",
     "tag": "Лосьон · 100 мл",
+    "concerns": ["rost", "zhirnaya-kozha"],
     "visible": true,
     "inStock": true,
     "price": 444,
@@ -57,11 +59,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -91,6 +93,7 @@
     "brand": "Optima",
     "purpose": "Лосьон-стимулятор роста при выпадении волос у женщин и мужчин",
     "tag": "Лосьон · 100 мл",
+    "concerns": ["istonchenie", "rost"],
     "visible": true,
     "inStock": true,
     "price": 160,
@@ -98,11 +101,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -131,6 +134,7 @@
     "brand": "DSD de Luxe",
     "purpose": "Ампулы против выпадения волос при гормональном и диффузном выпадении",
     "tag": "Ампулы · 10 × 10 мл",
+    "concerns": ["rost"],
     "visible": true,
     "inStock": true,
     "price": 237,
@@ -139,11 +143,11 @@
     "daysPerUnit": 20,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -173,6 +177,7 @@
     "brand": "Time to Grow",
     "purpose": "Самая высокая концентрация копиррола в линейке — при выраженном поредении",
     "tag": "Лосьон · 100 мл",
+    "concerns": ["istonchenie"],
     "visible": true,
     "inStock": true,
     "price": 404,
@@ -180,11 +185,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -291,6 +296,7 @@
     "brand": "Time to Grow",
     "purpose": "Лосьон с копирролом: с этой концентрации производитель советует начинать",
     "tag": "Лосьон · 100 мл",
+    "concerns": ["istonchenie"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -299,11 +305,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -333,6 +339,7 @@
     "brand": "Time to Grow",
     "purpose": "Экзосомно-пептидный лосьон без миноксидила и копиррола для густоты и толщины волос",
     "tag": "Лосьон · 100 мл",
+    "concerns": ["istonchenie", "rost"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -341,11 +348,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -375,6 +382,7 @@
     "brand": "Time to Grow",
     "purpose": "Лосьон с липосомальным кофеином и пептидами, без миноксидила",
     "tag": "Лосьон · 100 мл",
+    "concerns": ["rost"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -383,11 +391,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -416,6 +424,7 @@
     "brand": "Time to Grow",
     "purpose": "Лосьон с липосомальным кофеином и пептидами — версия без NeuroStab",
     "tag": "Лосьон · 100 мл",
+    "concerns": ["rost"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -424,11 +433,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -457,6 +466,7 @@
     "brand": "Time to Grow",
     "purpose": "Пептидный лосьон для прочности и роста волос, в том числе после окрашивания",
     "tag": "Лосьон · 100 мл",
+    "concerns": ["rost", "povrezhdennye"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -465,11 +475,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -498,6 +508,7 @@
     "brand": "Time to Grow",
     "purpose": "При остром выпадении — после стресса или болезни; не стимулятор роста",
     "tag": "Лосьон · 100 мл",
+    "concerns": ["posle-stressa"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -506,11 +517,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -539,6 +550,7 @@
     "brand": "Time to Grow",
     "purpose": "Мягкий лосьон без спирта при выпадении — для сухой и чувствительной кожи головы",
     "tag": "Лосьон · 100 мл",
+    "concerns": ["suhaya-kozha"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -547,11 +559,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -580,6 +592,7 @@
     "brand": "Time to Grow",
     "purpose": "Детский несмываемый лосьон при выпадении и слабом росте волос — с 2 лет",
     "tag": "Лосьон · 100 мл",
+    "concerns": ["rost"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -588,11 +601,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -620,6 +633,7 @@
     "brand": "Time to Grow",
     "purpose": "Вспомогательный спрей для кожи головы: перхоть, зуд и, как дополнение, выпадение",
     "tag": "Спрей · 100 мл",
+    "concerns": ["perhot"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -628,11 +642,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -711,11 +725,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -745,6 +759,7 @@
     "brand": "DSD de Luxe",
     "purpose": "Лёгкий ежедневный лосьон при выпадении и истончении волос",
     "tag": "Лосьон · 100 мл",
+    "concerns": ["istonchenie", "rost"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -753,11 +768,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -786,6 +801,7 @@
     "brand": "DSD de Luxe",
     "purpose": "Спрей с капиксилом и красным клевером при андрогенетическом и диффузном выпадении",
     "tag": "Лосьон-спрей · 100 мл",
+    "concerns": ["zhirnaya-kozha", "perhot"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -794,11 +810,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -827,6 +843,7 @@
     "brand": "DSD de Luxe",
     "purpose": "Лосьон с концентратом CEGABA и клетками яблока при сильном выпадении",
     "tag": "Лосьон · 50 + 10 мл",
+    "concerns": ["rost"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -836,11 +853,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -869,6 +886,7 @@
     "brand": "DSD de Luxe",
     "purpose": "Концентрат CEGABA и клеток яблока в ампулах при сильном выпадении",
     "tag": "Ампулы · 10 × 10 мл",
+    "concerns": ["rost"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -878,11 +896,11 @@
     "daysPerUnit": 30,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -912,6 +930,7 @@
     "brand": "DSD de Luxe",
     "purpose": "Лосьон на зоны поредения с CEGABA и плацентой",
     "tag": "Лосьон · 3 × 35 мл",
+    "concerns": ["istonchenie", "rost"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -921,11 +940,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -954,6 +973,7 @@
     "brand": "DSD de Luxe",
     "purpose": "Ампулы с аминопирролом и мелатонином, когда редеет пробор",
     "tag": "Ампулы · 10 × 10 мл",
+    "concerns": ["istonchenie", "rost"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -963,11 +983,11 @@
     "daysPerUnit": 30,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -1005,11 +1025,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -1038,6 +1058,7 @@
     "brand": "DSD de Luxe",
     "purpose": "Мягкий лосьон-спрей при сезонном выпадении и ослабленных волосах",
     "tag": "Лосьон-спрей · 150 мл",
+    "concerns": ["rost"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -1046,11 +1067,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -1079,6 +1100,7 @@
     "brand": "DSD de Luxe",
     "purpose": "Ампулы двойного действия: против выпадения и для повреждённых волос",
     "tag": "Ампулы · 10 × 10 мл",
+    "concerns": ["povrezhdennye"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -1088,11 +1110,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -1121,6 +1143,7 @@
     "brand": "DSD de Luxe",
     "purpose": "Несмываемая сыворотка для повреждённых волос — по описанию, помогает и росту",
     "tag": "Сыворотка · 50 мл",
+    "concerns": ["rost", "povrezhdennye"],
     "volume": {
       "group": "dsd-4-5-serum",
       "label": "50 мл"
@@ -1134,11 +1157,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -1167,6 +1190,7 @@
     "brand": "DSD de Luxe",
     "purpose": "Несмываемая сыворотка для повреждённых волос — большой объём",
     "tag": "Сыворотка · 200 мл",
+    "concerns": ["rost", "povrezhdennye"],
     "volume": {
       "group": "dsd-4-5-serum",
       "label": "200 мл"
@@ -1275,6 +1299,7 @@
     "brand": "DSD de Luxe",
     "purpose": "Шампунь против выпадения для окрашенных и повреждённых волос",
     "tag": "Шампунь · 200 мл",
+    "concerns": ["povrezhdennye"],
     "volume": {
       "group": "dsd-4-1-shampoo",
       "label": "200 мл"
@@ -1312,6 +1337,7 @@
     "brand": "DSD de Luxe",
     "purpose": "Шампунь против выпадения для окрашенных и повреждённых волос",
     "tag": "Шампунь · 500 мл",
+    "concerns": ["povrezhdennye"],
     "volume": {
       "group": "dsd-4-1-shampoo",
       "label": "500 мл"
@@ -1349,6 +1375,7 @@
     "brand": "DSD de Luxe",
     "purpose": "Маска для кожи головы и волос: структура волос и профилактика выпадения",
     "tag": "Маска · 200 мл",
+    "concerns": ["povrezhdennye"],
     "volume": {
       "group": "dsd-4-3-mask",
       "label": "200 мл"
@@ -1387,6 +1414,7 @@
     "brand": "DSD de Luxe",
     "purpose": "Маска для кожи головы и волос: структура волос и профилактика выпадения",
     "tag": "Маска · 500 мл",
+    "concerns": ["povrezhdennye"],
     "volume": {
       "group": "dsd-4-3-mask",
       "label": "500 мл"
@@ -1425,6 +1453,7 @@
     "brand": "Kirkland Signature",
     "purpose": "Для роста волос на макушке",
     "tag": "Миноксидил · 60 мл",
+    "concerns": ["rost"],
     "visible": true,
     "inStock": true,
     "price": 55,
@@ -1432,18 +1461,18 @@
     "daysPerUnit": 30,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
         "price": 150,
-        "default": true,
-        "gift": "Дермароллер в подарок"
+        "gift": "Дермароллер"
       },
       {
         "units": 6,
         "price": 270,
-        "gift": "Дермароллер в подарок"
+        "gift": "Дермароллер"
       }
     ],
     "components": [],
@@ -1470,6 +1499,7 @@
     "brand": "Fabao",
     "purpose": "Растительный лосьон при выпадении и истончении волос, для жирной кожи головы",
     "tag": "Лосьон · 120 мл",
+    "concerns": ["istonchenie", "rost", "zhirnaya-kozha"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -1478,11 +1508,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -1512,6 +1542,7 @@
     "brand": "Fabao",
     "purpose": "Лосьон при выпадении на фоне жирной кожи головы и перхоти, с салициловой кислотой",
     "tag": "Лосьон · 120 мл",
+    "concerns": ["zhirnaya-kozha", "perhot"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -1520,11 +1551,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -1553,6 +1584,7 @@
     "brand": "Fabao",
     "purpose": "Питательный лосьон с женьшенем для сухой кожи головы и при очаговом выпадении",
     "tag": "Лосьон · 120 мл",
+    "concerns": ["suhaya-kozha", "perhot"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -1561,11 +1593,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -1594,6 +1626,7 @@
     "brand": "Fabao",
     "purpose": "Питательный лосьон против истончения волос — пара к 101B",
     "tag": "Лосьон · 120 мл",
+    "concerns": ["istonchenie", "rost"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -1602,11 +1635,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -1636,6 +1669,7 @@
     "brand": "Fabao",
     "purpose": "Шампунь при выпадении и истончении — очищает кожу перед лосьоном",
     "tag": "Шампунь · 360 мл",
+    "concerns": ["povrezhdennye"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -1669,6 +1703,7 @@
     "brand": "Hairmeet",
     "purpose": "Ампулы против выпадения на растительных экстрактах — ампула на день",
     "tag": "Ампулы · 10 × 5 мл",
+    "concerns": ["istonchenie", "zhirnaya-kozha"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -1678,11 +1713,11 @@
     "daysPerUnit": 10,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -1712,6 +1747,7 @@
     "brand": "Hairmeet",
     "purpose": "Ампулы при медленном росте волос — ампула на день",
     "tag": "Ампулы · 10 × 5 мл",
+    "concerns": ["rost"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -1721,11 +1757,11 @@
     "daysPerUnit": 10,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -1755,6 +1791,7 @@
     "brand": "Hairmeet",
     "purpose": "Шампунь против выпадения с экстрактами платикладуса и имбиря",
     "tag": "Шампунь · 255 мл",
+    "concerns": ["istonchenie"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -1788,6 +1825,7 @@
     "brand": "Hairmeet",
     "purpose": "Домашний прибор: красный свет, нанесение лосьона и ионизация",
     "tag": "Прибор",
+    "concerns": ["rost"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -1821,6 +1859,7 @@
     "brand": "Trichoprotector",
     "purpose": "Копиррол 5 % и пептид Capixyl — при значительном поредении, когда не подходит миноксидил",
     "tag": "Лосьон · 100 мл",
+    "concerns": ["posle-stressa", "istonchenie"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -1829,11 +1868,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -1862,6 +1901,7 @@
     "brand": "Trichoprotector",
     "purpose": "Лосьон с копирролом 2 % — при начальном поредении",
     "tag": "Лосьон · 100 мл",
+    "concerns": ["istonchenie"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -1870,11 +1910,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -1904,6 +1944,7 @@
     "brand": "Trichoprotector",
     "purpose": "Лосьон с копирролом 5 % — при заметном поредении",
     "tag": "Лосьон · 100 мл",
+    "concerns": ["istonchenie"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -1912,11 +1953,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -1954,11 +1995,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -1988,6 +2029,7 @@
     "brand": "Trichoprotector",
     "purpose": "Ежедневный шампунь с кофеином для редеющих волос — готовит кожу к лосьону",
     "tag": "Шампунь · 250 мл",
+    "concerns": ["istonchenie"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -2021,6 +2063,7 @@
     "brand": "Фоллицель",
     "purpose": "Пептидный лосьон для роста волос и против выпадения — курсом",
     "tag": "Лосьон · 4 × 30 мл",
+    "concerns": ["posle-stressa", "rost"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -2030,11 +2073,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -2064,6 +2107,7 @@
     "brand": "Фоллицель",
     "purpose": "Копиррол 5 % с пептидами — для интенсивной стимуляции роста",
     "tag": "Лосьон · 50 мл",
+    "concerns": ["posle-stressa", "rost"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -2072,11 +2116,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -2105,6 +2149,7 @@
     "brand": "Фоллицель",
     "purpose": "Очищающий шампунь с Procapil — к курсу лосьона Фоллицель",
     "tag": "Шампунь · 250 мл",
+    "concerns": ["zhirnaya-kozha"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -2138,6 +2183,7 @@
     "brand": "Myrica",
     "purpose": "Две сыворотки без миноксидила — против выпадения и для роста, по очереди",
     "tag": "Сыворотка · 2 × 50 мл",
+    "concerns": ["rost"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -2147,11 +2193,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -2181,6 +2227,7 @@
     "brand": "Myrica",
     "purpose": "Масляная сыворотка при истончении волос — 1–3 раза в неделю перед мытьём",
     "tag": "Сыворотка · 100 мл",
+    "concerns": ["posle-stressa", "istonchenie", "povrezhdennye"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -2189,11 +2236,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -2222,6 +2269,7 @@
     "brand": "Myrica",
     "purpose": "Твёрдый шампунь без сульфатов для волос, склонных к истончению",
     "tag": "Шампунь · брусок 100 г",
+    "concerns": ["istonchenie"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -2288,6 +2336,7 @@
     "brand": "Optima",
     "purpose": "Лосьон от выпадения через день — после курса ампульного тоника",
     "tag": "Лосьон · 100 мл",
+    "concerns": ["istonchenie", "rost"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -2296,11 +2345,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -2329,6 +2378,7 @@
     "brand": "Optima",
     "purpose": "Ампулы от выпадения — одна вечером, курс от 5 недель",
     "tag": "Ампулы · 12 × 8 мл",
+    "concerns": ["posle-stressa", "istonchenie", "rost"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -2338,11 +2388,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -2372,6 +2422,7 @@
     "brand": "Optima",
     "purpose": "Мягкий шампунь от выпадения — после маски Optima",
     "tag": "Шампунь · 250 мл",
+    "concerns": ["istonchenie", "rost"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -2405,6 +2456,7 @@
     "brand": "Optima",
     "purpose": "Маска для кожи головы перед мытьём — готовит её к лосьонам",
     "tag": "Маска · 200 мл",
+    "concerns": ["istonchenie", "rost"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -2438,6 +2490,7 @@
     "brand": "Nautilus",
     "purpose": "Лосьон с карликовой пальмой при раннем истончении и выпадении",
     "tag": "Лосьон · 100 мл",
+    "concerns": ["istonchenie"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -2446,11 +2499,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -2479,6 +2532,7 @@
     "brand": "Nautilus",
     "purpose": "Лосьон с кофеином при выпадении после стресса, болезни или лекарств",
     "tag": "Лосьон · 100 мл",
+    "concerns": ["posle-stressa", "rost"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -2487,11 +2541,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -2519,6 +2573,7 @@
     "brand": "Nautilus",
     "purpose": "Утренний гель с копексилом и кофеином против выпадения",
     "tag": "Гель · 50 мл",
+    "concerns": ["posle-stressa", "rost"],
     "visible": true,
     "inStock": true,
     "onOrder": true,
@@ -2527,11 +2582,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -2569,11 +2624,11 @@
     "daysPerUnit": null,
     "packs": [
       {
-        "units": 1
+        "units": 1,
+        "default": true
       },
       {
         "units": 3,
-        "default": true,
         "gift": "Мини-шампунь DSD 4.1, 25 мл"
       },
       {
@@ -2602,6 +2657,7 @@
     "brand": "Nautilus",
     "purpose": "Мужской шампунь с кофеином при выпадении и медленном росте",
     "tag": "Шампунь · 250 мл",
+    "concerns": ["rost", "zhirnaya-kozha"],
     "visible": true,
     "inStock": true,
     "onOrder": true,

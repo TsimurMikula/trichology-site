@@ -4,6 +4,7 @@ import {
   deliveryTotal,
   formatPerDay,
   formatPrice,
+  giftLine,
   orderHref,
   packChoices,
   packView,
@@ -64,8 +65,8 @@ export class BuyBox {
   protected readonly hasSavings = computed(() =>
     this.product().packs.some((p) => packView(this.product(), p).saving > 0),
   );
-  protected readonly gift = computed(() => this.product().packs[this.selected()]?.gift);
-  protected readonly hasGifts = computed(() => this.product().packs.some((p) => p.gift));
+  /** Подарок выбранной фасовки или подсказка «От 3 флаконов — подарок: …»; null — подарков нет. */
+  protected readonly gift = computed(() => giftLine(this.product(), this.selected()));
   private readonly goods = computed(() => this.view().price + this.extra());
   protected readonly deliveryLine = computed(() => deliveryNote(this.goods(), this.delivery));
   protected readonly total = computed(() =>

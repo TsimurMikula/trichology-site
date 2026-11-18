@@ -86,8 +86,8 @@ export interface PackChoice {
   label: string;
   /** «курс 3 мес.»; без курса (меньше 2 мес. или нет срока с упаковки) — цена фасовки. */
   caption: string;
-  /** «−15 BYN» — экономия против покупки по одной; null — нет. */
-  saving: string | null;
+  /** Строка под ценой: «−15 BYN» (экономия против покупки по одной) и / или «+ подарок»; null — строки нет (N105). */
+  note: string | null;
 }
 
 /** Подписи фасовок для выбора — одно правило для всех товаров (п. 7б.5: не «выгоднее», а цифра). */
@@ -98,9 +98,32 @@ export const packChoices = (product: Product): PackChoice[] =>
     return {
       label: unitsLabel(view.units, product.unitNames),
       caption: months >= 2 ? `курс ${String(months)} мес.` : formatPrice(view.price),
-      saving: view.saving > 0 ? `−${formatPrice(view.saving)}` : null,
+      note:
+        [view.saving > 0 ? `−${formatPrice(view.saving)}` : '', pack.gift ? '+ подарок' : '']
+          .filter(Boolean)
+          .join(' ') || null,
     };
   });
+
+/**
+ * Строка подарка в блоке покупки: подарок выбранной фасовки (`own`) или, если его нет, подсказка о ближайшей
+ * фасовке с подарком — «От 3 флаконов — подарок: …» (N105: по умолчанию 1 шт., курс заметен, но не выбран; N68, N78).
+ * Подарков нет ни у одной фасовки — null.
+ */
+export const giftLine = (
+  product: Pick<Product, 'packs' | 'unitNames'>,
+  selected: number,
+): { text: string; own: boolean } | null => {
+  const own = product.packs[selected]?.gift;
+  if (own) return { text: own, own: true };
+  const next = product.packs.find((p) => p.gift !== undefined);
+  return next?.gift
+    ? {
+        text: `От ${String(next.units)} ${product.unitNames[2]} — подарок: ${next.gift}`,
+        own: false,
+      }
+    : null;
+};
 
 /** Позиция в запросе: товар + фасовка (штук). */
 export interface OrderLine {

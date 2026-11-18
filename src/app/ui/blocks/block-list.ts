@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { splitLink } from '../../../../domain/links';
 import type { Block, Product } from '../../../../domain/schema';
 import { Catalog } from '../../core/catalog';
+import { ProductBrowser } from '../product-browser';
 import { ContactsBlock } from './contacts';
 import { FaqBlock } from './faq';
 import { HeroBlock } from './hero';
@@ -29,6 +30,7 @@ import { WhyBlock } from './why';
     HeroBlock,
     IntroBlock,
     LinksBlock,
+    ProductBrowser,
     ProductsBlock,
     QuizChipsBlock,
     RouterLink,
@@ -80,6 +82,19 @@ import { WhyBlock } from './why';
           }
           @case ('contacts') {
             <app-contacts-block [block]="block" />
+          }
+          @case ('catalog') {
+            @if (block.title; as title) {
+              <h2 class="block-title">{{ title }}</h2>
+            }
+            <!-- Сетка и фильтры — отдельным куском, когда блок у экрана (N105); до того — ссылка в каталог -->
+            @defer (on viewport; prefetch on idle) {
+              <app-product-browser [level]="3" />
+            } @placeholder {
+              <p class="catalog-wait">
+                <a class="action" routerLink="/tovary">Открыть весь каталог</a>
+              </p>
+            }
           }
         }
       </section>

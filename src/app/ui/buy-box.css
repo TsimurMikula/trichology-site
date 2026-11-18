@@ -39,8 +39,11 @@ app-buy-box .gift {
   line-height: 1.25rem;
 }
 
-app-buy-box .gift.empty {
-  visibility: hidden;
+/* Подсказка о курсе с подарком, когда выбрана фасовка без него (N105): тише, чем сам подарок */
+app-buy-box .gift.hint {
+  background: none;
+  padding-inline: 0;
+  color: var(--muted);
 }
 
 app-buy-box .stock {

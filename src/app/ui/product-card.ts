@@ -63,11 +63,13 @@ export class ProductCard {
   );
   /** Одно правило для всех товаров (N61): цена — всегда «за 1 флакон / упаковку». */
   protected readonly unit = computed(() => forUnits(1, this.product()));
-  /** «курс 3 мес. — 270 BYN», если фасовка по умолчанию — курс со сроком с упаковки; иначе строки нет. */
+  /** «курс 3 мес. — 270 BYN» по первой фасовке-курсу (больше 1 шт.) со сроком с упаковки; иначе строки нет (N61, N105). */
   protected readonly course = computed(() => {
     const product = this.product();
-    const course = packView(product, pickPack(product, null));
-    return course.units > 1 && course.courseDays !== null
+    const pack = product.packs.find((p) => p.units > 1);
+    if (!pack) return null;
+    const course = packView(product, pack);
+    return course.courseDays !== null
       ? `курс ${String(courseMonths(course.courseDays))} мес. — ${formatPrice(course.price)}`
       : null;
   });

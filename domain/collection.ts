@@ -1,5 +1,5 @@
 // Подборка: какие товары в неё входят, попадёт ли она в поиск и какие страницы предложить рядом.
-import type { Collection, Product } from './schema';
+import type { Collection, Product, ProductFilter } from './schema';
 
 /** Сколько видимых товаров нужно, чтобы подборка попала в индекс. */
 const MIN_PRODUCTS_FOR_INDEX = 2;
@@ -15,15 +15,19 @@ export interface CollectionView {
   related: Collection[];
 }
 
-const matches = (collection: Collection, product: Product): boolean => {
-  const { section, type, brand } = collection.filter;
+/** Товар подходит под условие (подборка, вариант фильтра каталога): все заданные поля совпадают. */
+export const matchesFilter = (filter: ProductFilter, product: Product): boolean => {
+  const { section, type, brand, concern } = filter;
   return (
-    product.visible &&
     (section === undefined || section.includes(product.section)) &&
     (type === undefined || type.includes(product.type)) &&
-    (brand === undefined || brand.includes(product.brand))
+    (brand === undefined || brand.includes(product.brand)) &&
+    (concern === undefined || concern.some((c) => product.concerns?.includes(c) === true))
   );
 };
+
+const matches = (collection: Collection, product: Product): boolean =>
+  product.visible && matchesFilter(collection.filter, product);
 
 /**
  * Товары для сетки (каталог, подборки): видимые; из объёмов одного средства — только первый (N100),

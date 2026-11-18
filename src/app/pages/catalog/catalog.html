@@ -4,18 +4,6 @@
   <h1>{{ page.h1 }}</h1>
   <p class="lead">{{ page.intro }}</p>
 
-  @for (row of filters; track row.title) {
-  <nav class="filter-row" [attr.aria-label]="row.title">
-    <span class="filter-title">{{ row.title }}</span>
-    <ul class="filters">
-      @for (item of row.links; track item.path) {
-      <li>
-        <a [routerLink]="item.path">{{ item.title }}</a>
-      </li>
-      }
-    </ul>
-  </nav>
-  }
   <p class="unsure">
     Не знаете, с чего начать?
     <a class="action" routerLink="/podbor" [queryParams]="quizParams">Подбор за 1 минуту</a>
@@ -23,16 +11,18 @@
   <!-- Строка оплаты — один раз на экране, над сеткой (DESIGN §5) -->
   <p class="pay">{{ payLine }}</p>
 
-  @for (group of groups(); track group.title) {
-  <h2 class="block-title">{{ group.title }}</h2>
-  <div class="cards">
-    @for (product of group.products; track product.id) {
-    <app-product-card [product]="product" />
-    }
-  </div>
-  } @empty {
-  <p class="out">Сейчас нет в продаже</p>
-  }
+  <app-product-browser />
+
   <!-- Подбор — отдельным блоком после всех разделов, не внутри раздела (N60) -->
   <app-quiz-hint [from]="quizParams.ot" />
+
+  <!-- Подборки и бренды ссылками: поиску и тем, кто ищет страницу бренда (фильтры — кнопки, не ссылки) -->
+  @for (row of links; track row.title) {
+  <nav class="links-row" [attr.aria-label]="row.title">
+    <span class="links-title">{{ row.title }}:</span>
+    @for (item of row.links; track item.path) {
+    <a [routerLink]="item.path">{{ item.title }}</a>
+    }
+  </nav>
+  }
 </main>

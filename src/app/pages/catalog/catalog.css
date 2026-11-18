@@ -56,40 +56,20 @@
   margin-top: var(--space-6);
 }
 
-/* Ряды чипов «Тип», «Задача», «Бренд» (N101): на телефоне — прокрутка ряда вбок, страница не уезжает */
-app-catalog .filter-row {
+/* Ссылки на подборки и бренды под товарами (N105): мелко, строкой, переносятся */
+app-catalog .links-row {
   display: flex;
-  gap: var(--space-3);
-  align-items: center;
-  margin-bottom: var(--space-3);
-}
-
-app-catalog .filter-title {
-  flex: none;
-  width: 4.5rem;
-  color: var(--muted);
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin-top: var(--space-3);
   font-size: var(--fs-small);
+}
+
+app-catalog .links-row:first-of-type {
+  margin-top: var(--space-section);
+}
+
+app-catalog .links-title {
+  color: var(--muted);
   font-weight: 700;
-}
-
-app-catalog .filter-row .filters {
-  flex-wrap: nowrap;
-  margin: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-app-catalog .filter-row .filters a {
-  white-space: nowrap;
-}
-
-app-catalog .filter-row + .unsure {
-  margin-top: var(--space-4);
-}
-
-@media (width < 640px) {
-  app-catalog .filter-row .filters a {
-    padding: var(--space-1) var(--space-3);
-    font-size: 0.9375rem;
-  }
 }

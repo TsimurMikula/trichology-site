@@ -6,12 +6,16 @@ import { KIRKLAND, LOTION, LOTION_NAME, watchCsp } from './helpers';
 const SERUM = '/tovar/dsd-de-luxe-4-4-loson-s-keratinom-10-ampul';
 
 test.describe('карточка товара', () => {
-  test('цена, «в день», подарок и доставка по умолчанию (фасовка из данных)', async ({ page }) => {
+  test('по умолчанию 1 упаковка: цена, «в день», подсказка о курсе с подарком, доставка (N78, N105)', async ({
+    page,
+  }) => {
     await page.goto(LOTION);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(LOTION_NAME);
-    await expect(page.locator('app-price-line')).toContainText('711 BYN');
+    await expect(page.locator('app-price-line')).toContainText('237 BYN');
     await expect(page.getByText('≈ 11,9 BYN в день')).toBeVisible();
-    await expect(page.locator('app-product .gift')).toHaveText(/Мини-шампунь DSD 4\.1, 25 мл/);
+    await expect(page.locator('app-product .gift')).toHaveText(
+      '🎁 От 3 упаковок — подарок: Мини-шампунь DSD 4.1, 25 мл',
+    );
     // Карточка в две колонки (задача 15): строки доверия; курс без скидки — экономии нет (N25)
     await expect(page.locator('.checks')).toContainText('Оплата при получении.');
     await expect(page.locator('p.saving')).toHaveCount(0);
@@ -22,14 +26,23 @@ test.describe('карточка товара', () => {
     );
     // после показа вместо «за 2–4 дня» ставится дата
     await expect(page.getByText(/В наличии, доставим примерно \d/)).toBeVisible();
-    await expect(page.getByRole('radio', { name: /3 упаковки/ })).toBeChecked();
-    await expect(page.locator('.delivery-line')).toHaveText('Доставка бесплатно');
+    await expect(page.getByRole('radio', { name: /1 упаковка/ })).toBeChecked();
+    await expect(page.getByRole('radio', { name: /3 упаковки/ })).toBeAttached(); // курс рядом, не выбран
+    await expect(page.locator('.delivery-line')).toHaveText(
+      'Доставка 5 BYN · до бесплатной ещё 63 BYN',
+    );
   });
 
   test('порог бесплатной доставки: «до бесплатной ещё N BYN», с курсом — бесплатно', async ({
     page,
   }) => {
     await page.goto('/tovar/nautilus-512-palmetto-loson-100-ml');
+    await page.waitForLoadState('networkidle');
+    // 1 флакон 70 BYN — до порога далеко: без «ещё N» (N61)
+    await expect(page.locator('.delivery-line')).toHaveText(
+      'Доставка 5 BYN, от 300 BYN — бесплатно',
+    );
+    await page.getByText('3 флакона').click();
     await expect(page.locator('.delivery-line')).toHaveText(
       'Доставка 5 BYN · до бесплатной ещё 90 BYN',
     );
@@ -39,12 +52,14 @@ test.describe('карточка товара', () => {
 
   test('скидка за курс — цифрой у каждой фасовки, одним правилом (N60)', async ({ page }) => {
     await page.goto(KIRKLAND);
-    await expect(page.locator('p.saving')).toHaveText('165 BYN экономия 15 BYN');
-    await expect(page.locator('app-pack-switch small.saving')).toHaveText([
-      '',
-      '−15 BYN',
-      '−60 BYN',
+    await page.waitForLoadState('networkidle');
+    // под фасовкой — скидка и «+ подарок»; у 1 флакона нет ни того ни другого — строки нет (N105)
+    await expect(page.locator('app-pack-switch small.note')).toHaveText([
+      '−15 BYN + подарок',
+      '−60 BYN + подарок',
     ]);
+    await page.getByText('3 флакона').click();
+    await expect(page.locator('p.saving')).toHaveText('165 BYN экономия 15 BYN');
   });
 
   test('телефон: на экране всегда одна «Заказать» — липкая панель, только когда основная кнопка ушла (п. 7а.5)', async ({
@@ -81,7 +96,12 @@ test.describe('карточка товара', () => {
 
   test('подарок — со значком 🎁 (п. 7а.4)', async ({ page }) => {
     await page.goto(KIRKLAND);
-    await expect(page.locator('app-product .gift')).toHaveText(/^🎁 Дермароллер в подарок$/);
+    await expect(page.locator('app-product .gift')).toHaveText(
+      /^🎁 От 3 флаконов — подарок: Дермароллер$/,
+    );
+    await page.waitForLoadState('networkidle');
+    await page.getByText('3 флакона').click();
+    await expect(page.locator('app-product .gift')).toHaveText(/^🎁 Дермароллер$/);
   });
 
   test('смена фасовки меняет цену и «в день» без прыжка вёрстки', async ({ page }) => {
@@ -106,7 +126,7 @@ test.describe('карточка товара', () => {
   test('товар без данных о длительности: нет «в день» и курса', async ({ page }) => {
     await page.goto(SERUM);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('лосьон с кератином');
-    await expect(page.locator('app-price-line')).toContainText('624 BYN');
+    await expect(page.locator('app-price-line')).toContainText('208 BYN');
     // Только блок покупки: ниже, в «Применяют вместе», у лосьона свой курс
     const buy = page.locator('app-product .buy');
     await expect(buy.getByText(/в день/)).toHaveCount(0);
@@ -155,6 +175,25 @@ test.describe('карточка товара', () => {
     await expect(page.locator('app-product .gift')).toHaveText(/Мини-шампунь DSD 4\.1/);
   });
 
+  test('одна фасовка — просто цена, без переключателя (N105)', async ({ page }) => {
+    await page.goto('/tovar/dsd-de-luxe-4-3-maska-s-keratinom-200-ml');
+    await expect(page.locator('app-product app-price-line')).toContainText('155 BYN');
+    await expect(page.locator('app-product app-pack-switch')).toHaveCount(0);
+    await expect(page.locator('app-product .gift')).toHaveCount(0);
+  });
+
+  test('курс без скидки: под фасовкой «+ подарок», у 1 шт. строки нет — пустого места нет (N105)', async ({
+    page,
+  }) => {
+    await page.goto('/tovar/time-to-grow-tri-energy-5-5-100-ml');
+    await expect(page.getByRole('radio', { name: /1 флакон/ })).toBeChecked();
+    await expect(page.locator('app-pack-switch .option').first().locator('small.note')).toHaveCount(
+      0,
+    );
+    await expect(page.locator('app-pack-switch small.note')).toHaveText(['+ подарок', '+ подарок']);
+    await expect(page.locator('app-product p.saving')).toHaveCount(0);
+  });
+
   test('несуществующий товар — 404', async ({ page }) => {
     const response = await page.goto('/tovar/net-takogo');
     expect(response?.status()).toBe(404);
@@ -179,7 +218,7 @@ test.describe('карточка без JavaScript (как видит поиск)
   test('в HTML есть H1, цена, canonical, Open Graph, JSON-LD', async ({ page }) => {
     await page.goto(LOTION);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(LOTION_NAME);
-    await expect(page.locator('app-price-line')).toContainText('711 BYN');
+    await expect(page.locator('app-price-line')).toContainText('237 BYN');
     await expect(page.getByText(/В наличии, доставим за 2–4 дня/)).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',

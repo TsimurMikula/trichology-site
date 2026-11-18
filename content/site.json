@@ -27,10 +27,10 @@
     "action": "Подбор за 1 минуту"
   },
   "catalog": {
-    "h1": "Все товары и цены",
+    "h1": "Каталог",
     "intro": "Средства против выпадения и для роста волос. Цены в BYN.",
     "seo": {
-      "title": "Все товары и цены — Густота",
+      "title": "Каталог средств для волос и цены — Густота",
       "description": "Лосьоны, ампулы, сыворотки, шампуни, маски и приборы для волос с ценами в BYN. Доставка Белпочтой по Беларуси, оплата при получении."
     },
     "groups": [
@@ -41,9 +41,9 @@
       "/uhod/maski",
       "/pribory"
     ],
-    "filters": [
+    "links": [
       {
-        "title": "Тип",
+        "title": "Разделы",
         "paths": [
           "/protiv-vypadeniya/losony",
           "/protiv-vypadeniya/syvorotki",
@@ -54,11 +54,11 @@
         ]
       },
       {
-        "title": "Задача",
+        "title": "По задаче",
         "paths": ["/protiv-vypadeniya", "/dlya-rosta"]
       },
       {
-        "title": "Бренд",
+        "title": "Бренды",
         "paths": [
           "/time-to-grow",
           "/dsd-de-luxe",
@@ -84,7 +84,7 @@
   "nav": {
     "header": [
       {
-        "title": "Товары",
+        "title": "Каталог",
         "path": "/tovary"
       },
       {
@@ -109,7 +109,7 @@
             "path": "/podbor"
           },
           {
-            "title": "Все товары и цены",
+            "title": "Каталог",
             "path": "/tovary"
           },
           {

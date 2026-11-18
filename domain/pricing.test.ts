@@ -11,6 +11,7 @@ import {
   forUnits,
   toFreeDelivery,
   packChoices,
+  giftLine,
   deliveryNote,
 } from './pricing';
 import type { Product, Promo } from './schema';
@@ -128,12 +129,12 @@ describe('packView — экономия курса', () => {
   });
 });
 
-describe('packChoices — подписи фасовок (п. 7б.5: «выгоднее» — цифрой)', () => {
+describe('packChoices — подписи фасовок (п. 7б.5: «выгоднее» — цифрой; N105: строка подарка, пустой нет)', () => {
   it('у каждой фасовки — сколько штук, курс или цена штуки и экономия против покупки по одной', () => {
     expect(packChoices(product())).toEqual([
-      { label: '1 флакон', caption: '95 BYN', saving: null },
-      { label: '3 флакона', caption: 'курс 3 мес.', saving: '−15 BYN' },
-      { label: '6 флаконов', caption: 'курс 6 мес.', saving: '−60 BYN' },
+      { label: '1 флакон', caption: '95 BYN', note: null },
+      { label: '3 флакона', caption: 'курс 3 мес.', note: '−15 BYN' },
+      { label: '6 флаконов', caption: 'курс 6 мес.', note: '−60 BYN' },
     ]);
   });
 
@@ -145,10 +146,38 @@ describe('packChoices — подписи фасовок (п. 7б.5: «выгод
       price: 130,
     });
     expect(packChoices(p)).toEqual([
-      { label: '1 упаковка', caption: '130 BYN', saving: null },
-      { label: '2 упаковки', caption: '260 BYN', saving: null },
-      { label: '3 упаковки', caption: '360 BYN', saving: '−30 BYN' },
+      { label: '1 упаковка', caption: '130 BYN', note: null },
+      { label: '2 упаковки', caption: '260 BYN', note: null },
+      { label: '3 упаковки', caption: '360 BYN', note: '−30 BYN' },
     ]);
+  });
+
+  it('курс без скидки, но с подарком — «+ подарок»; со скидкой и подарком — оба; ни того ни другого — null', () => {
+    const p = product({
+      daysPerUnit: null,
+      packs: [
+        { units: 1 },
+        { units: 3, gift: 'Мини-шампунь' },
+        { units: 6, price: 540, gift: '2 мини' },
+      ],
+      price: 95,
+    });
+    expect(packChoices(p).map((c) => c.note)).toEqual([null, '+ подарок', '−30 BYN + подарок']);
+  });
+});
+
+describe('giftLine — строка подарка в блоке покупки (N105: по умолчанию 1 шт., курс с подарком — рядом)', () => {
+  const p = product({
+    packs: [{ units: 1 }, { units: 3, gift: 'Мини-шампунь' }, { units: 6, gift: '2 мини' }],
+  });
+  it('у выбранной фасовки есть подарок — он сам', () => {
+    expect(giftLine(p, 1)).toEqual({ text: 'Мини-шампунь', own: true });
+  });
+  it('у выбранной нет — подсказка о ближайшей фасовке с подарком, место не пустует', () => {
+    expect(giftLine(p, 0)).toEqual({ text: 'От 3 флаконов — подарок: Мини-шампунь', own: false });
+  });
+  it('подарков нет ни у одной фасовки — строки нет', () => {
+    expect(giftLine(product(), 0)).toBeNull();
   });
 });
 

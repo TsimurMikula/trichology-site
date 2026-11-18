@@ -6,6 +6,9 @@ const KIRKLAND_NAME = 'Миноксидил 5 % Kirkland, 60 мл';
 
 const startOrder = async (page: Page) => {
   await page.goto(KIRKLAND);
+  await page.waitForLoadState('networkidle');
+  // по умолчанию 1 флакон (N105) — курс выбираем сами
+  await page.getByText('3 флакона').click();
   await page.getByRole('link', { name: 'Заказать' }).first().click();
   await expect(page).toHaveURL(/\/zakaz$/);
   await expect(page.locator('.line')).toContainText(KIRKLAND_NAME);
@@ -15,7 +18,7 @@ const startOrder = async (page: Page) => {
 test.describe('сквозной заказ', () => {
   test('карточка → заказ → «Заказ принят» с номером и суммой', async ({ page }) => {
     await startOrder(page);
-    await expect(page.getByText('Дермароллер в подарок')).toBeVisible();
+    await expect(page.getByText('🎁 Дермароллер')).toBeVisible();
     await expect(page.locator('.row.sum')).toContainText('155 BYN');
     await fillRecipient(page, { index: true });
     await page.getByText('Есть промокод?').click();
@@ -121,7 +124,7 @@ test.describe('заказ до загрузки скриптов', () => {
     await page.goto(KIRKLAND);
     await expect(page.getByRole('link', { name: 'Заказать' }).first()).toHaveAttribute(
       'href',
-      '/zakaz?tovar=kirkland-5&kol=3',
+      '/zakaz?tovar=kirkland-5&kol=1',
     );
     await page.close();
   });

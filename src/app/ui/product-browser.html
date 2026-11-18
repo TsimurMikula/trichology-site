@@ -1,0 +1,72 @@
+<!-- Телефон: «Фильтры (N)» открывает панель снизу; выбранное — чипами с крестиком; «Сбросить» -->
+<div class="bar">
+  <button class="open" type="button" aria-haspopup="dialog" (click)="openSheet()">
+    Фильтры@if (picked() > 0) { ({{ picked() }})}
+  </button>
+  @for (chip of view().chips; track chip.key + chip.id) {
+  <button
+    class="chip picked"
+    type="button"
+    [attr.aria-label]="'Убрать фильтр: ' + chip.title"
+    (click)="toggle(chip.key, chip.id)"
+  >
+    {{ chip.title }} <span aria-hidden="true">×</span>
+  </button>
+  } @if (picked() > 0) {
+  <button class="reset" type="button" (click)="reset()">Сбросить</button>
+  }
+</div>
+
+<!-- Компьютер: те же фильтры рядами над товарами (закрытый dialog показан CSS); телефон — модальная панель снизу -->
+<dialog #sheet class="sheet" aria-label="Фильтры">
+  <div class="sheet-head">
+    <b>Фильтры</b>
+    @if (picked() > 0) {
+    <button class="reset" type="button" (click)="reset()">Сбросить все</button>
+    }
+  </div>
+  @for (facet of view().facets; track facet.key) {
+  <div class="facet" role="group" [attr.aria-label]="facet.title">
+    <span class="facet-title">{{ facet.title }}</span>
+    <ul class="options">
+      @for (option of facet.options; track option.id) {
+      <li>
+        <button
+          class="chip"
+          type="button"
+          [attr.aria-pressed]="option.selected"
+          [disabled]="option.disabled"
+          (click)="toggle(facet.key, option.id)"
+        >
+          {{ option.title }} <span class="count">{{ option.count }}</span>
+        </button>
+      </li>
+      }
+    </ul>
+  </div>
+  }
+  <button class="button show" type="button" [disabled]="total() === 0" (click)="closeSheet()">
+    Показать {{ found() }}
+  </button>
+</dialog>
+
+<p class="found" aria-live="polite">
+  @if (picked() > 0) { Найдено {{ found() }} } @else { {{ found() }} }
+</p>
+
+@for (group of groups(); track group.title) { @if (level() === 2) {
+<h2 class="block-title">{{ group.title }}</h2>
+} @else {
+<h3 class="block-title">{{ group.title }}</h3>
+}
+<div class="cards">
+  @for (product of group.products; track product.id) {
+  <app-product-card [product]="product" />
+  }
+</div>
+} @empty {
+<p class="none">
+  Под такой выбор товаров нет.
+  <button class="reset" type="button" (click)="reset()">Сбросить фильтры</button>
+</p>
+}

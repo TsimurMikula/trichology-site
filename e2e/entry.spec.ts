@@ -39,7 +39,7 @@ test.describe('входы из рекламы: параметры ссылки',
 
   test('неверные kol и promo не ломают страницу', async ({ page }) => {
     await page.goto(`${LOTION}?kol=77&promo=%3Cscript%3E`);
-    await expect(page.getByRole('radio', { name: /3 упаковки/ })).toBeChecked();
+    await expect(page.getByRole('radio', { name: /1 упаковка/ })).toBeChecked();
     await page.locator('.button.order').click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ваш заказ');
     await expect(page.locator('.line')).toContainText(LOTION_NAME);
@@ -98,7 +98,7 @@ test.describe('посадочные из блоков', () => {
   }) => {
     await page.goto('/minoksidil');
     const hero = page.locator('.button.order');
-    await expect(hero).toHaveAttribute('href', '/zakaz?tovar=kirkland-5&kol=3');
+    await expect(hero).toHaveAttribute('href', '/zakaz?tovar=kirkland-5&kol=1');
     await page.goto('/minoksidil?kol=6');
     await expect(page.getByRole('radio', { name: /6 флаконов/ })).toBeChecked();
     await expect(hero).toHaveAttribute('href', '/zakaz?tovar=kirkland-5&kol=6');
@@ -112,9 +112,10 @@ test.describe('посадочные из блоков', () => {
     await page.goto('/minoksidil');
     await page.waitForLoadState('networkidle');
     const hero = page.locator('app-hero-block');
-    await expect(hero.getByRole('radio', { name: /3 флакона/ })).toBeChecked();
+    await expect(hero.getByRole('radio', { name: /1 флакон/ })).toBeChecked();
+    await hero.getByText('3 флакона').click();
     await expect(hero.locator('p.saving')).toHaveText('165 BYN экономия 15 BYN');
-    await expect(hero.getByText('🎁 Дермароллер в подарок')).toBeVisible();
+    await expect(hero.getByText('🎁 Дермароллер', { exact: true })).toBeVisible();
     await hero.getByText('1 флакон').click();
     await expect(hero.locator('.button.order')).toHaveAttribute(
       'href',
@@ -157,6 +158,7 @@ test.describe('несколько позиций в заказе', () => {
   }) => {
     await page.goto('/minoksidil');
     await page.waitForLoadState('networkidle'); // «Заказать» с JS кладёт в черновик и помнит витрину
+    await page.locator('app-hero-block').getByText('3 флакона').click(); // по умолчанию 1 (N105)
     await page.locator('app-hero-block .button.order').click();
     await expect(page).toHaveURL(/\/zakaz/);
     await expect(page.getByRole('link', { name: 'Добавить ещё товар' })).toHaveAttribute(
@@ -222,7 +224,7 @@ test.describe('посадочная без JavaScript (как видит пои�
     await expect(page.getByText('Доставка 5 BYN.')).toBeVisible();
     await expect(page.locator('app-hero-block .button.order')).toHaveAttribute(
       'href',
-      '/zakaz?tovar=kirkland-5&kol=3',
+      '/zakaz?tovar=kirkland-5&kol=1',
     );
     await expect(
       page.getByRole('link', { name: 'Подробнее: Лосьон Три-Энерджи фактор 5,5 %, 100 мл' }),

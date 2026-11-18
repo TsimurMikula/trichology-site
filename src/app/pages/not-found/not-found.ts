@@ -8,7 +8,7 @@ import { Component } from '@angular/core';
     <p class="lead">Возможно, ссылка устарела. Подберите средство или посмотрите все товары.</p>
     <div class="actions">
       <a class="button" href="/podbor">Подобрать средство</a>
-      <a class="button outline" href="/tovary">Все товары и цены</a>
+      <a class="button outline" href="/tovary">Весь каталог</a>
     </div>
     <p><a href="/">На главную</a></p>
   </main>`,

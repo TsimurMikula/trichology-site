@@ -31,14 +31,14 @@
 site/
   ARCHITECTURE.md  CLAUDE.md  DESIGN.md  docs/  tickets/  mockup/
   content/
-    products.json  collections.json  landings.json  home.json  pages.json  quiz.json  promos.json
+    products.json  facets.json  collections.json  landings.json  home.json  pages.json  quiz.json  promos.json
     site.json  delivery.json  messages.json  features.json  analytics.json
     reviews.json            (после запуска)
     belpost-offices.json    (после запуска, генерируется скриптом)
   domain/                  ← чистый TS: без Angular, Cloudflare, DOM; только относительные импорты
     schema.ts   схемы Valibot (каждая задача добавляет схему своего файла); типы — из схем
     content.ts  validateContent() — ссылки между файлами и правила, которые схема не проверит
-    pricing.ts  delivery.ts  text.ts  entry.ts  links.ts  collection.ts  quiz.ts  promo.ts  order.ts
+    pricing.ts  delivery.ts  text.ts  entry.ts  links.ts  collection.ts  facets.ts  quiz.ts  promo.ts  order.ts
     images.ts  contrast.ts  jsonld.ts  sitemap.ts  dist-check.ts  track.ts  metrika.ts  gtag.ts  remind.ts  time.ts
     *.test.ts
   src/                     ← Angular 22 (без zone.js — по умолчанию)
@@ -47,7 +47,7 @@ site/
       core/   content, draft, attribution, analytics, seo, errors
       ui/     buy-box (блок покупки: фасовка, цена, экономия, подарок, срок, «Заказать», липкая панель —
               один на карточке, в итоге подбора и в hero витрин), pack-switch, price-line,
-              product-card (сетка: «Подробнее»), quiz-hint, sticky-bar, photo, crumbs
+              product-card (сетка: «Подробнее»), product-browser (все товары + фильтры, N105), quiz-hint, sticky-bar, photo, crumbs
       ui/blocks/  block-list (обёртка: тон, якорь, липкая кнопка главной), intro, quiz-chips, hero, products,
                   steps, timeline, why, faq, text, links, contacts  (+ reviews — после запуска)
       pages/  home, catalog, collection, product, page (все страницы из блоков), quiz, order, thanks,
@@ -70,6 +70,7 @@ site/
 | `domain/quiz` | `startQuiz`, `answerQuestion`, `previousStep`, `recommend`, `encodeAnswers`, `answerSummary`, `quizForCatalog`, `entryAnswers` | условия показа, ранний итог-совет, «N из M», `?cel=` / `?o=`, порядок правил, запреты безопасности и `pregnancySafe`, вопрос о беременности только при таких товарах в наличии, запасной товар, совет с товарами, «Применяют вместе» (`addons` + `together`), ответы для готовых страниц `/podbor/<ответ>`, «Вы ответили: …» |
 | `domain/pricing` | `orderTotal(lines, products, delivery, promo)` | цена фасовки, подарки, промокод, бесплатная доставка, копейки |
 | `domain/collection` | `collectionView(collection, products)` | отбор по условию, порядок, «мало товаров» → `noindex`, похожие подборки |
+| `domain/facets` | `parseSelection`, `selectionParams`, `toggleOption`, `facetView` | разбор адреса, «или» внутри фильтра и «и» между, вторые объёмы вне сетки, число у варианта с учётом других фильтров, неактивный ноль, чипы выбранного (ADR 0010) |
 | `worker/order` | `handleOrder(request, deps)` | схема, ловушка, капча, лимит, пересчёт, повтор нажатия, сохранение, уведомление, коды ошибок |
 | `worker/telegram` | `handleTelegramUpdate(request, deps)` | секрет и чат, смена статуса, правка сообщения, `remindAt`; после запуска — сводка, выгрузка |
 | `core/analytics` | `track(event, data?)` (код отправки — ленивый `core/tracker`, не грузится, пока всё выкл) | включённые сервисы, очереди до загрузки, названия событий, просмотр при смене страницы, ошибки не ломают сайт |
@@ -81,7 +82,7 @@ site/
 | `/tovar/<slug>` | Карточка; собираются **все** товары, включая скрытые | 02 |
 | `/zakaz`, `/spasibo?n=…` | Оформление; «Заказ принят» (сумма — из sessionStorage, при обновлении — номер и Telegram) | 03 |
 | `/minoksidil`, `/boroda`, новые | Посадочные — страницы из блоков, `landings.json` | 04, 15 |
-| `/tovary` | Все товары и цены; фильтры — обычные ссылки на подборки | 05 |
+| `/tovary` | Каталог: все товары по группам со связанными фильтрами Тип / Задача / Бренд, выбор в адресе (`?tip=…`; N105, ADR 0010); те же фильтры — в блоке «Все товары» главной | 05, N105 |
 | `/protiv-vypadeniya`, `/protiv-vypadeniya/syvorotki`, `/…/losony`, `/…/ampuly`, `/…/shampuni`, `/dlya-rosta`, `/uhod`, `/nabory`, новые | Подборки из `collections.json` | 05 |
 | `/podbor` | Подбор; `?cel=` — первый ответ выбран; `?o=` — ответы в адресе → рекомендация | 06 |
 | `/podbor/<ответ>` | Готовая страница под первый ответ (чипы, N62): вопрос 2 сразу в HTML, `canonical` — `/podbor`, не в sitemap; по одной на видимый вариант вопроса 1 (`entryAnswers`) | 15 |

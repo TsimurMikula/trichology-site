@@ -40,6 +40,7 @@ export class App {
   constructor() {
     const browser = isPlatformBrowser(inject(PLATFORM_ID));
     const analytics = browser ? inject(Analytics) : null;
+    let lastPath: string | undefined;
     this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe((e) => {
@@ -49,8 +50,12 @@ export class App {
         const menu = this.menu()?.nativeElement;
         if (menu && e.id > 1) menu.open = false;
         // Просмотр — при каждой смене страницы, в браузере (при пререндере аналитики нет).
-        // С метками рекламы: без них Метрика и GA4 считают заход прямым
-        analytics?.track('page_view', { path: pageUrl(e.urlAfterRedirects) });
+        // С метками рекламы: без них Метрика и GA4 считают заход прямым.
+        // Смена только параметров на той же странице (фильтры каталога, N105) — не новый просмотр
+        const path = e.urlAfterRedirects.split(/[?#]/)[0];
+        if (path !== lastPath)
+          analytics?.track('page_view', { path: pageUrl(e.urlAfterRedirects) });
+        lastPath = path;
       });
   }
 }

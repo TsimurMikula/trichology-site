@@ -31,6 +31,42 @@ export const PRODUCT_TYPES = [
   'roller',
 ] as const;
 
+/**
+ * Условие отбора товаров — у подборки и у варианта фильтра каталога (N105): все заданные поля совпадают,
+ * внутри поля — любое из значений.
+ */
+const productFilterSchema = v.pipe(
+  v.strictObject({
+    section: v.optional(v.pipe(v.array(id), v.minLength(1))),
+    type: v.optional(v.pipe(v.array(v.picklist(PRODUCT_TYPES)), v.minLength(1))),
+    /** Бренд товара как в `products.json → brand` (подборки брендов, N101). */
+    brand: v.optional(v.pipe(v.array(text), v.minLength(1))),
+    /** Задача товара (`products.json → concerns`, N105): хоть одна из перечисленных. */
+    concern: v.optional(v.pipe(v.array(id), v.minLength(1))),
+  }),
+  v.check(
+    (f) =>
+      f.section !== undefined ||
+      f.type !== undefined ||
+      f.brand !== undefined ||
+      f.concern !== undefined,
+    'условие отбора пустое',
+  ),
+);
+
+/**
+ * Фильтры каталога и блока «Все товары» на главной (`content/facets.json`, N105): ключ — параметр адреса
+ * (`?tip=losony,shampuni`), вариант — id в адресе, название и условие отбора. Внутри фильтра — «или», между — «и».
+ * Отдельным файлом, не в site.json: нужны только сетке с фильтрами, а site.json входит в стартовый код всех страниц.
+ */
+export const facetsSchema = items(
+  v.strictObject({
+    key: id,
+    title: text,
+    options: items(v.strictObject({ id, title: text, filter: productFilterSchema })),
+  }),
+);
+
 const packSchema = v.strictObject({
   units: count,
   price: v.optional(money), // нет — штуки × цена
@@ -49,6 +85,11 @@ const productSchema = v.strictObject({
   purpose: text,
   /** Метка в сетке «тип · объём» — «Лосьон · 100 мл» (N59); одна, не список тегов. */
   tag: v.optional(text),
+  /**
+   * Задачи — для фильтра «Задача» каталога (N105): только то, что пишет производитель в «Кому подходит»
+   * («для роста», «при жирной коже головы»); id — из вариантов фильтра в `site.json → catalog.facets`.
+   */
+  concerns: v.optional(v.array(id)),
   visible: v.boolean(),
   inStock: v.boolean(),
   /** Под заказ (N94): у нас на складе нет, берём у поставщика после заказа — «отправим через 1–2 дня» (delivery.json). */
@@ -118,8 +159,8 @@ export const siteSchema = v.strictObject({
     seo,
     /** Группы страницы по порядку — адреса подборок (по типу); товар — в первой подходящей (N101). */
     groups: v.pipe(v.array(slashPath), v.minLength(1)),
-    /** Ряды чипов над товарами: «Тип», «Задача», «Бренд» — адреса подборок; пустые подборки не показываем. */
-    filters: v.array(
+    /** Ссылки на подборки под товарами (разделы и бренды): поиску и тем, кто ищет страницу бренда. */
+    links: v.array(
       v.strictObject({ title: text, paths: v.pipe(v.array(slashPath), v.minLength(1)) }),
     ),
   }),
@@ -353,6 +394,11 @@ const blockSchema = v.variant('type', [
   }),
   /** Контакты магазина из site.json → contacts: Telegram, Viber, телефон, часы, реквизиты. */
   v.strictObject({ type: v.literal('contacts'), ...blockBase, title: blockTitle }),
+  /**
+   * Все товары с фильтрами каталога (N105) — на главной под товарами фокуса. Код и сетка грузятся,
+   * когда блок подходит к экрану (`@defer`): стартовый JS страницы не растёт.
+   */
+  v.strictObject({ type: v.literal('catalog'), ...blockBase, title: blockTitle }),
 ]);
 
 /** Блоки, которые дают странице h1: только первым и только если у страницы нет поля h1. */
@@ -412,18 +458,7 @@ const collectionSchema = v.strictObject({
   ),
   /** Страница уровнем выше: хлебные крошки и «соседние подборки». */
   parent: v.optional(v.pipe(text, v.regex(new RegExp(`^/${slugPart}$`), 'адрес вида /dlya-rosta'))),
-  filter: v.pipe(
-    v.strictObject({
-      section: v.optional(v.pipe(v.array(id), v.minLength(1))),
-      type: v.optional(v.pipe(v.array(v.picklist(PRODUCT_TYPES)), v.minLength(1))),
-      /** Бренд товара как в `products.json → brand` (подборки брендов, N101). */
-      brand: v.optional(v.pipe(v.array(text), v.minLength(1))),
-    }),
-    v.check(
-      (f) => f.section !== undefined || f.type !== undefined || f.brand !== undefined,
-      'условие подборки пустое',
-    ),
-  ),
+  filter: productFilterSchema,
   h1: text,
   /** Короткое название — в чипах и заголовках групп каталога («Шампуни»); нет — h1. */
   short: v.optional(text),
@@ -511,6 +546,8 @@ export type Messages = v.InferOutput<typeof messagesSchema>;
 export type Features = v.InferOutput<typeof featuresSchema>;
 export type Block = v.InferOutput<typeof blockSchema>;
 export type Collection = v.InferOutput<typeof collectionSchema>;
+export type ProductFilter = v.InferOutput<typeof productFilterSchema>;
+export type Facet = v.InferOutput<typeof facetsSchema>[number];
 export type Page = v.InferOutput<typeof pageSchema>;
 export type NavLink = v.InferOutput<typeof linkSchema>;
 export type Home = v.InferOutput<typeof homeSchema>;

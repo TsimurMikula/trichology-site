@@ -7,15 +7,15 @@ import { collections } from '../../core/collections-data';
 import { Content } from '../../core/content';
 import { Seo } from '../../core/seo';
 import { Crumbs } from '../../ui/crumbs';
-import { ProductCard } from '../../ui/product-card';
+import { ProductBrowser } from '../../ui/product-browser';
 import { QuizHint } from '../../ui/quiz-hint';
 
 const PATH = '/tovary';
 
-/** «Все товары и цены» (/tovary): видимые товары по разделам; фильтры — обычные ссылки на подборки. */
+/** Каталог (/tovary): все товары по разделам со связанными фильтрами (N105); внизу — ссылки на подборки и бренды. */
 @Component({
   selector: 'app-catalog',
-  imports: [RouterLink, Crumbs, ProductCard, QuizHint],
+  imports: [RouterLink, Crumbs, ProductBrowser, QuizHint],
   templateUrl: './catalog.html',
 })
 export class CatalogPage {
@@ -31,13 +31,13 @@ export class CatalogPage {
     { name: this.page.h1, path: PATH },
   ];
 
-  /** Группы по типу (site.json → catalog.groups, N101): товар — в первой подходящей. */
-  protected readonly groups = computed(() =>
+  /** Все товары по группам — для разметки ItemList (поиск видит каталог целиком, без фильтров). */
+  private readonly groups = computed(() =>
     catalogGroups(this.page.groups, collections, this.products),
   );
 
-  /** Ряды чипов «Тип», «Задача», «Бренд» — ссылки на подборки, в которых есть товары. */
-  protected readonly filters = this.page.filters.flatMap(({ title, paths }) => {
+  /** Ссылки на подборки под товарами (разделы, задача, бренды) — только те, где есть товары. */
+  protected readonly links = this.page.links.flatMap(({ title, paths }) => {
     const links = paths.flatMap((path) => {
       const found = collections.find((c) => c.path === path);
       return found && !collectionView(found, this.products, collections).empty

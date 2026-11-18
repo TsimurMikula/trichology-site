@@ -50,6 +50,7 @@ test.describe('подбор', () => {
     await page.locator('.button.order').click();
     await expect(page).toHaveURL(/\/zakaz$/);
     await expect(page.locator('.line')).toContainText('Миноксидил 5 % Kirkland, 60 мл');
+    // фасовку задаёт правило подбора (`pack: 3`, курс миноксидила), не фасовка по умолчанию
     await expect(page.locator('.line select')).toHaveValue('3');
 
     // Друг видит в сообщении, какое правило подбора сработало (server.md §6)
@@ -190,12 +191,12 @@ test.describe('подбор', () => {
     await expect(page.getByRole('heading', { name: 'Применяют вместе' })).toBeVisible();
     const shampoo = page.getByRole('checkbox', { name: /Шампунь-Активатор/ });
     await expect(shampoo).not.toBeChecked();
-    // курс 3 × 389 — выше порога бесплатной доставки
+    // по умолчанию 1 флакон (N105): 389 — выше порога бесплатной доставки
     await expect(page.locator('.delivery-line')).toHaveText('Доставка бесплатно');
-    await expect(page.locator('app-sticky-bar b')).toHaveText('1167 BYN');
+    await expect(page.locator('app-sticky-bar b')).toHaveText('389 BYN');
 
     await shampoo.check();
-    await expect(page.locator('app-sticky-bar b')).toHaveText('1297 BYN');
+    await expect(page.locator('app-sticky-bar b')).toHaveText('519 BYN');
     await page.locator('.button.order').click();
     await expect(page).toHaveURL(/\/zakaz$/);
     await expect(page.locator('.line')).toHaveCount(2);

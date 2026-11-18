@@ -11,8 +11,10 @@
     />
     <span class="label">{{ option.label }}</span>
     <small class="caption">{{ option.caption }}</small>
-    <!-- Экономия против покупки по одной (N60); пустая строка держит одну высоту у всех вариантов -->
-    <small class="saving">{{ option.saving ?? '' }}</small>
+    <!-- Экономия против покупки по одной (N60) и «+ подарок»; нет ни того ни другого — строки нет (N105) -->
+    @if (option.note; as note) {
+    <small class="note">{{ note }}</small>
+    }
   </label>
   }
 </fieldset>

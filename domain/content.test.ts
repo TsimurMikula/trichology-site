@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { validateContent, type ContentInput } from './content';
 
 const valid = (): ContentInput => ({
+  facets: [
+    {
+      key: 'zadacha',
+      title: 'Задача',
+      options: [{ id: 'vypadenie', title: 'Против выпадения', filter: { section: ['vypadenie'] } }],
+    },
+  ],
   card: {
     trust: [{ title: 'Оплата при получении.', text: 'Платите на почте.' }],
     course: {
@@ -35,7 +42,7 @@ const valid = (): ContentInput => ({
       intro: 'Цены в BYN.',
       seo: { title: 'Товары и цены', description: 'Все товары магазина.' },
       groups: ['/protiv-vypadeniya'],
-      filters: [{ title: 'Задача', paths: ['/protiv-vypadeniya'] }],
+      links: [{ title: 'Задача', paths: ['/protiv-vypadeniya'] }],
     },
     turnstileSiteKey: '1x00000000000000000000AA',
     contacts: { telegram: 'shop_example', viber: '', phone: '', hours: '', requisites: '' },
@@ -688,10 +695,27 @@ describe('validateContent — подборки (задача 05)', () => {
     ).toContain('Нет такого');
     const errors = errorsOf((c) => {
       c.site.catalog.groups = ['/net-takoj'];
-      c.site.catalog.filters = [{ title: 'Тип', paths: ['/i-takoj-net'] }];
+      c.site.catalog.links = [{ title: 'Тип', paths: ['/i-takoj-net'] }];
     });
     expect(errors).toContain('нет подборки «/net-takoj»');
     expect(errors).toContain('нет подборки «/i-takoj-net»');
+  });
+
+  it('фильтры каталога (N105): ключи и варианты не повторяются, у варианта есть товары, задачи товара описаны', () => {
+    const errors = errorsOf((c) => {
+      const [facet] = c.facets;
+      if (!facet) throw new Error('нет фильтра в примере');
+      facet.options.push(
+        { id: 'vypadenie', title: 'Ещё раз', filter: { section: ['vypadenie'] } },
+        { id: 'pusto', title: 'Пусто', filter: { brand: ['Нет такого'] } },
+      );
+      c.facets.push({ ...facet, options: facet.options.slice(0, 1) });
+      c.products[0]!.concerns = ['neopisana'];
+    });
+    expect(errors).toContain('ключ фильтра «zadacha» повторяется');
+    expect(errors).toContain('вариант «vypadenie» повторяется');
+    expect(errors).toContain('вариант «pusto» — ни одного товара');
+    expect(errors).toContain('задача «neopisana» — нет варианта фильтра');
   });
 
   it('стоп-слова D53 и подстановки проверяются и в подборках', () => {

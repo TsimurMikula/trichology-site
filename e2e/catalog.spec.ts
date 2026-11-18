@@ -9,27 +9,30 @@ const ldTypes = (page: Page) =>
     );
 
 test.describe('каталог /tovary', () => {
-  test('товары группами по типу, чипы «Тип», «Задача», «Бренд» (N101); скрытого нет', async ({
+  test('товары группами по типу, фильтры «Тип», «Задача», «Бренд» и ссылки на подборки (N101, N105); скрытого нет', async ({
     page,
   }) => {
     await page.goto('/tovary');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Все товары и цены');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Каталог');
     // 65 товаров К2 + Kirkland − 5 вторых объёмов (в сетке один объём, N100)
     await expect(page.locator('app-product-card')).toHaveCount(61);
+    await expect(page.getByText('61 товар', { exact: true })).toBeVisible();
     await expect(page.getByText('Шампунь для жирной кожи')).toHaveCount(0);
     const titles = page.locator('app-catalog h2.block-title');
     await expect(titles.first()).toHaveText('Лосьоны и спреи');
     await expect(titles.nth(1)).toHaveText('Ампулы и сыворотки');
     for (const row of ['Тип', 'Задача', 'Бренд']) {
-      await expect(page.getByRole('navigation', { name: row })).toBeVisible();
+      await expect(page.getByRole('group', { name: row, includeHidden: true })).toHaveCount(1);
     }
     await expect(
-      page.getByRole('navigation', { name: 'Бренд' }).getByRole('link', { name: 'DSD de Luxe' }),
+      page
+        .getByRole('navigation', { name: 'Бренды', exact: true })
+        .getByRole('link', { name: 'DSD de Luxe', exact: true }),
     ).toHaveAttribute('href', '/dsd-de-luxe');
     await expect(
       page
-        .getByRole('navigation', { name: 'Задача' })
-        .getByRole('link', { name: 'Против выпадения' }),
+        .getByRole('navigation', { name: 'По задаче', exact: true })
+        .getByRole('link', { name: 'Против выпадения', exact: true }),
     ).toHaveAttribute('href', '/protiv-vypadeniya');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
@@ -64,8 +67,8 @@ test.describe('каталог /tovary', () => {
       'href',
       '/podbor?ot=tovary',
     );
-    const after = await hint.evaluate((el) => el.previousElementSibling?.className);
-    expect(after).toBe('cards');
+    const after = await hint.evaluate((el) => el.previousElementSibling?.tagName);
+    expect(after).toBe('APP-PRODUCT-BROWSER');
   });
 
   test('подборка: подбор — строкой перед товарами и блоком после, не в сетке (N102)', async ({
@@ -85,15 +88,73 @@ test.describe('каталог /tovary', () => {
     expect(await block.evaluate((el) => el.previousElementSibling?.className)).toBe('cards');
   });
 
-  test('ссылка «Товары» в шапке ведёт в каталог', async ({ page }) => {
+  test('ссылка «Каталог» в шапке ведёт в каталог', async ({ page }) => {
     await page.goto('/minoksidil');
-    const link = page.locator('header').getByRole('link', { name: 'Товары' });
+    const link = page.locator('header').getByRole('link', { name: 'Каталог' });
     await expect(link).toBeHidden(); // телефон: меню свёрнуто
     await openMenu(page);
     await link.click();
     await expect(page).toHaveURL(/\/tovary$/);
     // Меню на <details> закрывается после перехода (приложение не перезагружает страницу)
     await expect(link).toBeHidden();
+  });
+});
+
+test.describe('фильтры каталога (N105, ADR 0010)', () => {
+  test('два фильтра сразу: числа пересчитываются, ноль — серый; выбор в адресе; «Назад» и «Сбросить»', async ({
+    page,
+  }) => {
+    await page.goto('/tovary');
+    await page.waitForLoadState('networkidle');
+    const sheet = page.getByRole('dialog', { name: 'Фильтры' });
+    await page.getByRole('button', { name: 'Фильтры' }).click();
+    await expect(sheet).toBeVisible();
+    await sheet.getByRole('button', { name: /^Шампуни/ }).click();
+    await expect(page).toHaveURL(/\/tovary\?tip=shampuni$/);
+    await expect(sheet.getByRole('button', { name: /^Показать 12 товаров/ })).toBeVisible();
+    // у шампуней нет Kirkland и задачи «после стресса» — варианты видны, но неактивны
+    await expect(sheet.getByRole('button', { name: /^Kirkland/ })).toBeDisabled();
+    await expect(sheet.getByRole('button', { name: /^После стресса/ })).toBeDisabled();
+    await sheet.getByRole('button', { name: /^DSD de Luxe 3$/ }).click();
+    await expect(page).toHaveURL(/tip=shampuni&brend=dsd-de-luxe$/);
+    await sheet.getByRole('button', { name: 'Показать 3 товара' }).click();
+    await expect(sheet).toBeHidden();
+    await expect(page.locator('app-product-card')).toHaveCount(3);
+    await expect(page.getByText('Найдено 3 товара')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Фильтры (2)' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Убрать фильтр: Шампуни' })).toBeVisible();
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/tovary\?tip=shampuni$/);
+    await expect(page.locator('app-product-card')).toHaveCount(12);
+
+    await page.getByRole('button', { name: 'Сбросить', exact: true }).click();
+    await expect(page).toHaveURL(/\/tovary$/);
+    await expect(page.locator('app-product-card')).toHaveCount(61);
+  });
+
+  test('ссылка с фильтрами открывает выбор; неизвестные значения — мимо', async ({ page }) => {
+    await page.goto('/tovary?zadacha=zhirnaya-kozha,net-takoy&utm_source=ig');
+    await expect(page.locator('app-product-card')).toHaveCount(7);
+    await expect(
+      page.getByRole('button', { name: 'Убрать фильтр: Жирная кожа головы' }),
+    ).toBeVisible();
+  });
+
+  test('главная: под товарами фокуса — «Все товары» с теми же фильтрами, грузятся у экрана', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const all = page.locator('#vse-tovary');
+    await expect(all.getByRole('heading', { level: 2 })).toHaveText('Все товары');
+    await expect(all.locator('app-product-card')).toHaveCount(0); // до прокрутки — только ссылка
+    await expect(all.getByRole('link', { name: 'Открыть весь каталог' })).toHaveAttribute(
+      'href',
+      '/tovary',
+    );
+    await all.scrollIntoViewIfNeeded();
+    await expect(all.locator('app-product-card')).toHaveCount(61);
+    await expect(all.locator('h3.block-title').first()).toHaveText('Лосьоны и спреи');
   });
 });
 

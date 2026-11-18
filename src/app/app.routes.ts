@@ -3,7 +3,6 @@ import type { CanMatchFn, ResolveFn, Routes } from '@angular/router';
 import type { ProductTexts } from '../../domain/schema';
 import { site } from './core/site-data';
 
-const siteName: ResolveFn<string> = () => site.name;
 const notFoundTitle: ResolveFn<string> = () => `Страница не найдена — ${site.name}`;
 const loadNotFound = () => import('./pages/not-found/not-found').then((m) => m.NotFound);
 
@@ -48,7 +47,7 @@ const loadCollection = () => import('./pages/collection/collection').then((m) =>
 export const routes: Routes = [
   {
     path: '',
-    title: siteName,
+    // Без title маршрута: заголовок ставит Seo главной; title маршрута сбрасывал бы его при смене фильтров (N105)
     loadComponent: () => import('./pages/home/home').then((m) => m.Home),
   },
   {
