@@ -9,7 +9,7 @@ const ldTypes = (page: Page) =>
     );
 
 test.describe('каталог /tovary', () => {
-  test('товары группами по типу, фильтры «Тип», «Задача», «Бренд» и ссылки на подборки (N101, N105); скрытого нет', async ({
+  test('товары группами по типу, фильтры «Задача», «Причина», «Тип», «Бренд» и ссылки на подборки (N101, N105); скрытого нет', async ({
     page,
   }) => {
     await page.goto('/tovary');
@@ -21,7 +21,7 @@ test.describe('каталог /tovary', () => {
     const titles = page.locator('app-catalog h2.block-title');
     await expect(titles.first()).toHaveText('Лосьоны и спреи');
     await expect(titles.nth(1)).toHaveText('Ампулы и сыворотки');
-    for (const row of ['Тип', 'Задача', 'Бренд']) {
+    for (const row of ['Задача', 'Причина', 'Тип', 'Бренд']) {
       await expect(page.getByRole('group', { name: row, includeHidden: true })).toHaveCount(1);
     }
     await expect(
