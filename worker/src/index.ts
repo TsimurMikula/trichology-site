@@ -12,6 +12,7 @@ import { SECURITY_HEADERS } from './headers';
 import { handleOrder, type OrderDeps } from './order';
 import type { Notifier } from './ports';
 import { health, resendUnnotified, type ResendDeps } from './resend';
+import { serveStatic } from './static';
 import { handleTelegramUpdate, type TelegramDeps } from './telegram';
 
 export interface Env {
@@ -115,7 +116,8 @@ async function route(request: Request, env: Env): Promise<Response> {
   if (pathname === '/api' || pathname.startsWith('/api/')) {
     return Response.json({ error: 'not_found' }, { status: 404 });
   }
-  return env.ASSETS.fetch(request);
+  // Сюда приходят: в тесте — всё, в рабочем — только адреса без файла (404 без долгого кэша, N106)
+  return serveStatic(request, env.ASSETS);
 }
 
 export default {

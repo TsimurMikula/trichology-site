@@ -17,6 +17,17 @@ test('несуществующий адрес — страница 404 с код
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Страница не найдена');
 });
 
+test('нет файла .js — 404 без кэша: после выкладки файл появится, браузер не запомнит «нет» (N106)', async ({
+  request,
+}) => {
+  const missing = await request.get('/chunk-Zz9Yy8Xx.js');
+  expect(missing.status()).toBe(404);
+  expect(missing.headers()['cache-control']).toBe('no-store');
+  const page = await request.get('/net-takoj-stranicy');
+  expect(page.status()).toBe(404);
+  expect(page.headers()['cache-control']).toBe('no-store');
+});
+
 test('/api/health отвечает ok', async ({ request }) => {
   const response = await request.get('/api/health');
   expect(response.status()).toBe(200);
