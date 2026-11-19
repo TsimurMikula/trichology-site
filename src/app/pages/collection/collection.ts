@@ -6,6 +6,7 @@ import type { BlockOf } from '../../../../domain/schema';
 import { Catalog } from '../../core/catalog';
 import { collections } from '../../core/collections-data';
 import { Content } from '../../core/content';
+import { ScrollRestore } from '../../core/scroll-restore';
 import { Seo } from '../../core/seo';
 import { FaqBlock } from '../../ui/blocks/faq';
 import { TextBlock } from '../../ui/blocks/text';
@@ -62,6 +63,7 @@ export class CollectionPage {
   });
 
   constructor() {
+    inject(ScrollRestore); // «Назад» к товару из подборки — без мелькания подвала (N108)
     const seo = inject(Seo);
     effect(() => {
       const { seo: meta } = this.collection();

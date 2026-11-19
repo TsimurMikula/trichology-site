@@ -50,13 +50,20 @@ app-product .unsure {
   border-top: 1px solid var(--line);
 }
 
-/* Описание: разделы по сетке; график курса, вопросы и отзывы — во всю ширину */
+/* Описание: первые тексты о товаре (.about) и всё ниже (.info) — на телефоне одна лента с прежними отступами;
+   на компьютере разделы по сетке, график курса, вопросы и отзывы — во всю ширину */
+app-product .about,
 app-product .info {
   display: grid;
   gap: var(--space-8);
   margin-top: var(--space-section);
 }
 
+app-product .pp:has(.about) + .info {
+  margin-top: var(--space-8);
+}
+
+app-product .about h2,
 app-product .info h2,
 app-product .info .block-title {
   margin: 0 0 var(--space-3);
@@ -66,6 +73,7 @@ app-product .info .block-title {
   letter-spacing: 0;
 }
 
+app-product .about p,
 app-product .info p {
   max-width: 40rem;
 }
@@ -101,16 +109,31 @@ app-product .contact {
 }
 
 @media (width >= 900px) {
+  /* Слева фото и под ним тексты о товаре, справа покупка во всю высоту (N108): колонка покупки
+     с «Применяют вместе» ≈ 1400 px, фото 500 — без текстов под фото оставалось ≈ 900 px пустоты.
+     Вторая строка гибкая: лишняя высота покупки уходит под тексты, а не между фото и текстами. */
   app-product .pp {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--space-8) 3.5rem;
+    grid-template-rows: auto 1fr;
+    gap: var(--space-section) 3.5rem;
     align-items: start;
   }
 
   /* Фото не липкое: колонка покупки выше фото, и оно «сползало» при прокрутке (правка 18.11) */
   app-product .gallery {
+    grid-area: 1 / 1;
     margin: 0;
+  }
+
+  app-product .buy {
+    grid-area: 1 / 2 / span 2;
+  }
+
+  app-product .about {
+    grid-area: 2 / 1;
+    gap: var(--space-section);
+    margin-top: 0;
   }
 
   app-product .photo {
@@ -120,6 +143,10 @@ app-product .contact {
   app-product .info {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-section) 3.5rem;
+  }
+
+  app-product .pp:has(.about) + .info {
+    margin-top: var(--space-section);
   }
 
   app-product .info .full {

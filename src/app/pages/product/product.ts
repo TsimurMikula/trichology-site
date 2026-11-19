@@ -63,6 +63,11 @@ export class Product {
   private readonly router = inject(Router);
 
   protected readonly site = this.content.site;
+  /**
+   * Сколько первых текстов о товаре на компьютере стоят под фото (N108): по замеру 66 товаров при 1280 px
+   * два («Кому подходит», «Как применять») уравнивают колонки лучше всего — медиана разницы 63 px вместо 464.
+   */
+  protected readonly underPhoto = 2;
   protected readonly telegramUrl = this.content.telegramUrl;
   protected readonly viberUrl = this.content.viberUrl;
   /** Строки доверия у «Заказать» (card.json). */

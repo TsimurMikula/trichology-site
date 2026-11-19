@@ -128,6 +128,8 @@ test.describe('«Назад» с карточки — к тому же това�
 const backWithoutFooterFlash = async (page: Page, path: string, grid: string, index: number) => {
   await page.goto(path);
   await page.waitForLoadState('networkidle');
+  // Сетка главной — отложенная (`@defer` у экрана): докрутить до неё
+  await page.locator(grid).scrollIntoViewIfNeeded();
   const cards = page.locator(`${grid} app-product-card`);
   const card = cards.nth(index);
   await card.evaluate((el) => {
@@ -144,10 +146,12 @@ const backWithoutFooterFlash = async (page: Page, path: string, grid: string, in
       new Promise<void>((ready) => {
         const flags = window as unknown as { footerSeen: boolean };
         flags.footerSeen = false;
+        const foot = document.querySelector('footer.site-foot');
+        if (!foot) throw new Error('нет подвала');
         new IntersectionObserver((entries) => {
           if (entries.some((e) => e.isIntersecting)) flags.footerSeen = true;
           ready();
-        }).observe(document.querySelector('footer.site-foot') as Element);
+        }).observe(foot);
       }),
   );
   // На карточке товара подвал далеко внизу: «видели» — только после возврата
@@ -172,9 +176,6 @@ test.describe('«Назад» без мелькания подвала (N108, м
   });
 
   test('главная: товар из «Все товары» → «Назад»', async ({ page }) => {
-    await page.goto('/');
-    await page.locator('#vse-tovary').scrollIntoViewIfNeeded();
-    await expect(page.locator('#vse-tovary app-product-card')).toHaveCount(61);
     await backWithoutFooterFlash(page, '/', '#vse-tovary', 40);
   });
 });

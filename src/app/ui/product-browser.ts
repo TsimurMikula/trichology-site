@@ -23,6 +23,7 @@ import { plural } from '../../../domain/pricing';
 import { Catalog } from '../core/catalog';
 import { collections } from '../core/collections-data';
 import { Content } from '../core/content';
+import { ScrollRestore } from '../core/scroll-restore';
 import { facets } from '../core/facets-data';
 import { ProductCard } from './product-card';
 
@@ -71,6 +72,7 @@ export class ProductBrowser {
   );
 
   constructor() {
+    inject(ScrollRestore); // «Назад» к товару из сетки — без мелькания подвала (N108)
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       // «Назад» и ссылка с параметрами: выбор всегда из адреса

@@ -69,10 +69,21 @@
         <a class="action" routerLink="/podbor" [queryParams]="quizParams">Подбор за 1 минуту</a>
       </p>
     </div>
+
+    <!-- Первые тексты о товаре: на компьютере — под фото, рядом с высокой колонкой покупки (N108);
+         на телефоне — после покупки, как раньше. Остальные — ниже, в две колонки -->
+    <div class="about">
+      @for (part of copy().sections.slice(0, underPhoto); track part.id) {
+      <section>
+        <h2>{{ part.title }}</h2>
+        <p>{{ part.text }}</p>
+      </section>
+      }
+    </div>
   </div>
 
   <div class="info">
-    @for (part of copy().sections; track part.id) {
+    @for (part of copy().sections.slice(underPhoto); track part.id) {
     <section>
       <h2>{{ part.title }}</h2>
       <p>{{ part.text }}</p>
