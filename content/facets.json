@@ -23,6 +23,7 @@
   {
     "key": "prichina",
     "title": "Причина",
+    "open": true,
     "options": [
       {
         "id": "posle-stressa",
@@ -64,7 +65,6 @@
   {
     "key": "tip",
     "title": "Тип",
-    "open": true,
     "options": [
       {
         "id": "losony",

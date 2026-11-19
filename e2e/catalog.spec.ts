@@ -109,24 +109,31 @@ test.describe('фильтры каталога (N105, ADR 0010)', () => {
     const sheet = page.getByRole('dialog', { name: 'Фильтры' });
     await page.getByRole('button', { name: 'Фильтры', exact: true }).click();
     await expect(sheet).toBeVisible();
-    // Фокус — на «Закрыть», не на первом варианте (N107); раскрыты «Задача» и «Тип», «Причина» и «Бренд» свёрнуты
+    // Фокус — на «Закрыть», не на первом варианте (N107); раскрыты «Задача» и «Причина», «Тип» и «Бренд» свёрнуты (N108)
     await expect(sheet.getByRole('button', { name: 'Закрыть фильтры' })).toBeFocused();
     await expect(sheet.getByRole('button', { name: 'Задача' })).toHaveAttribute(
       'aria-expanded',
       'true',
     );
-    await expect(sheet.getByRole('button', { name: 'Бренд' })).toHaveAttribute(
+    await expect(sheet.getByRole('button', { name: 'Причина' })).toHaveAttribute(
       'aria-expanded',
-      'false',
+      'true',
     );
+    for (const group of ['Тип', 'Бренд']) {
+      await expect(sheet.getByRole('button', { name: group })).toHaveAttribute(
+        'aria-expanded',
+        'false',
+      );
+    }
     await expect(sheet.getByRole('button', { name: /^Kirkland/ })).toBeHidden();
+    await expect(sheet.getByRole('button', { name: /^Шампуни/ })).toBeHidden();
+    await sheet.getByRole('button', { name: 'Тип' }).click();
     await sheet.getByRole('button', { name: /^Шампуни/ }).click();
     await expect(page).toHaveURL(/\/tovary\?tip=shampuni$/);
     await expect(sheet.getByRole('button', { name: /^Показать 12 товаров/ })).toBeVisible();
     // у шампуней нет Kirkland и причины «после стресса» — в раскрытой группе варианты видны, но неактивны
     await sheet.getByRole('button', { name: 'Бренд' }).click();
     await expect(sheet.getByRole('button', { name: /^Kirkland/ })).toBeDisabled();
-    await sheet.getByRole('button', { name: 'Причина' }).click();
     await expect(sheet.getByRole('button', { name: /^После стресса/ })).toBeDisabled();
     await sheet.getByRole('button', { name: /^DSD de Luxe 3$/ }).click();
     await expect(page).toHaveURL(/tip=shampuni&brend=dsd-de-luxe$/);
@@ -156,7 +163,7 @@ test.describe('фильтры каталога (N105, ADR 0010)', () => {
     await page.getByRole('button', { name: 'Фильтры', exact: true }).click();
     await sheet.getByRole('button', { name: /^Для роста/ }).click();
     await expect(sheet.getByRole('button', { name: 'Показать 30 товаров' })).toBeVisible();
-    await sheet.getByRole('button', { name: 'Причина' }).click();
+    // «Причина» раскрыта сразу (N108)
     await sheet.getByRole('button', { name: /^Жирная кожа головы/ }).click();
     await expect(page).toHaveURL(/zadacha=rost&prichina=zhirnaya-kozha$/);
     await expect(sheet.getByRole('button', { name: 'Показать 3 товара' })).toBeVisible();
