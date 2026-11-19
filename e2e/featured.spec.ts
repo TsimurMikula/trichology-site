@@ -119,3 +119,62 @@ test.describe('«Назад» с карточки — к тому же това�
     await backToSameProduct(page, 'app-product-browser', 27);
   });
 });
+
+/**
+ * «Назад» без мелькания подвала (N108): страница со всеми карточками и прокрутка — в одном кадре.
+ * Слабый телефон — процессор медленнее в 6 раз (только Chromium). Кадры ловит IntersectionObserver на подвале:
+ * его записи — состояние на момент отрисовки кадра.
+ */
+const backWithoutFooterFlash = async (page: Page, path: string, grid: string, index: number) => {
+  await page.goto(path);
+  await page.waitForLoadState('networkidle');
+  const cards = page.locator(`${grid} app-product-card`);
+  const card = cards.nth(index);
+  await card.evaluate((el) => {
+    el.scrollIntoView({ block: 'center' });
+  });
+  const name = (await card.locator('h3').textContent())?.trim() ?? '';
+  const before = await card.evaluate((el) => Math.round(el.getBoundingClientRect().top));
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+  await card.locator('h3 a').click();
+  await expect(page).toHaveURL(/\/tovar\//);
+  await page.evaluate(
+    () =>
+      new Promise<void>((ready) => {
+        const flags = window as unknown as { footerSeen: boolean };
+        flags.footerSeen = false;
+        new IntersectionObserver((entries) => {
+          if (entries.some((e) => e.isIntersecting)) flags.footerSeen = true;
+          ready();
+        }).observe(document.querySelector('footer.site-foot') as Element);
+      }),
+  );
+  // На карточке товара подвал далеко внизу: «видели» — только после возврата
+  expect(await page.evaluate(() => (window as unknown as { footerSeen: boolean }).footerSeen)).toBe(
+    false,
+  );
+  await page.goBack();
+  const again = page.locator(`${grid} app-product-card`, { hasText: name }).first();
+  await expect
+    .poll(() => again.evaluate((el) => Math.round(el.getBoundingClientRect().top)))
+    .toBe(before);
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => (window as unknown as { footerSeen: boolean }).footerSeen)).toBe(
+    false,
+  );
+};
+
+test.describe('«Назад» без мелькания подвала (N108, медленный телефон)', () => {
+  test.setTimeout(90_000);
+  test('каталог: товар снизу → «Назад»', async ({ page }) => {
+    await backWithoutFooterFlash(page, '/tovary', 'app-product-browser', 45);
+  });
+
+  test('главная: товар из «Все товары» → «Назад»', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#vse-tovary').scrollIntoViewIfNeeded();
+    await expect(page.locator('#vse-tovary app-product-card')).toHaveCount(61);
+    await backWithoutFooterFlash(page, '/', '#vse-tovary', 40);
+  });
+});
