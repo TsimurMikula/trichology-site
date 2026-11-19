@@ -783,7 +783,7 @@
     "components": [],
     "similar": ["dsd-3-4-1-10amp", "dsd-3-4-4-100"],
     "excludeIf": {},
-    "together": ["dsd-3-1-shampoo-200"],
+    "together": [],
     "images": [
       {
         "src": "dsd-3-4-2-100",
@@ -868,7 +868,7 @@
     "components": [],
     "similar": ["dsd-3-4-3b-10amp", "dsd-3-4-5a-3x35"],
     "excludeIf": {},
-    "together": ["dsd-3-1-shampoo-200"],
+    "together": [],
     "images": [
       {
         "src": "dsd-3-4-3a-60",
@@ -911,7 +911,7 @@
     "components": [],
     "similar": ["dsd-3-4-3a-60", "dsd-9-4-10amp"],
     "excludeIf": {},
-    "together": ["dsd-3-1-shampoo-200"],
+    "together": [],
     "courseNote": "Производитель советует применять не меньше 3 месяцев — это 3 упаковки.",
     "images": [
       {
@@ -955,7 +955,7 @@
     "components": [],
     "similar": ["dsd-3-4-3a-60", "dsd-3-4-2-100"],
     "excludeIf": {},
-    "together": ["dsd-3-1-shampoo-200"],
+    "together": [],
     "images": [
       {
         "src": "dsd-3-4-5a-3x35",
@@ -998,7 +998,7 @@
     "components": [],
     "similar": ["dsd-3-4-10amp", "dsd-9-4-1-100"],
     "excludeIf": {},
-    "together": ["dsd-9-1-shampoo-200"],
+    "together": [],
     "courseNote": "Производитель советует курс 4–6 месяцев (при нанесении раз в день — 4–6 упаковок), затем — 3 раза в неделю.",
     "images": [
       {
@@ -1082,7 +1082,7 @@
     "components": [],
     "similar": ["ttg-sos-100", "dsd-3-4-2-100"],
     "excludeIf": {},
-    "together": ["dsd-4-1-shampoo-200"],
+    "together": [],
     "images": [
       {
         "src": "dsd-4-4-1-150",
@@ -1281,7 +1281,7 @@
     "components": [],
     "similar": ["dsd-3-1-shampoo-200"],
     "excludeIf": {},
-    "together": ["dsd-9-4-1-100", "dsd-9-4-10amp"],
+    "together": ["dsd-9-4-1-100"],
     "images": [
       {
         "src": "dsd-9-1-shampoo-200",
@@ -1523,7 +1523,7 @@
     "components": [],
     "similar": ["fabao-101-essence-120", "fabao-101g-120"],
     "excludeIf": {},
-    "together": ["fabao-shampoo-360", "fabao-101-essence-120"],
+    "together": [],
     "courseNote": "Производитель советует курс не меньше 2–3 месяцев — 2 флакона.",
     "images": [
       {
@@ -1566,7 +1566,7 @@
     "components": [],
     "similar": ["fabao-101b-120", "fabao-101-ginseng-120"],
     "excludeIf": {},
-    "together": ["fabao-shampoo-360"],
+    "together": [],
     "images": [
       {
         "src": "fabao-101g-120",
@@ -1608,7 +1608,7 @@
     "components": [],
     "similar": ["fabao-101-essence-120", "fabao-101b-120"],
     "excludeIf": {},
-    "together": ["fabao-shampoo-360"],
+    "together": [],
     "images": [
       {
         "src": "fabao-101-ginseng-120",
@@ -1650,7 +1650,7 @@
     "components": [],
     "similar": ["fabao-101-ginseng-120", "fabao-101b-120"],
     "excludeIf": {},
-    "together": ["fabao-101b-120", "fabao-shampoo-360"],
+    "together": [],
     "courseNote": "Производитель советует чередовать с лосьоном 101B через день.",
     "images": [
       {
@@ -1685,7 +1685,7 @@
     "components": [],
     "similar": ["hairmeet-shampoo-255", "trichoprotector-shampoo-aga-250"],
     "excludeIf": {},
-    "together": ["fabao-101b-120", "fabao-101-essence-120"],
+    "together": [],
     "images": [
       {
         "src": "fabao-shampoo-360",
@@ -1728,7 +1728,7 @@
     "components": [],
     "similar": ["hairmeet-serum-growth-10amp", "myrica-folikan-2x50"],
     "excludeIf": {},
-    "together": ["hairmeet-shampoo-255"],
+    "together": [],
     "courseNote": "Производитель советует курс не меньше 4 упаковок.",
     "images": [
       {
@@ -1772,7 +1772,7 @@
     "components": [],
     "similar": ["hairmeet-serum-loss-10amp", "myrica-folikan-2x50"],
     "excludeIf": {},
-    "together": ["hairmeet-shampoo-255"],
+    "together": [],
     "courseNote": "Производитель советует курс не меньше 4 упаковок.",
     "images": [
       {
@@ -1807,7 +1807,7 @@
     "components": [],
     "similar": ["fabao-shampoo-360", "trichoprotector-shampoo-aga-250"],
     "excludeIf": {},
-    "together": ["hairmeet-serum-loss-10amp", "hairmeet-serum-growth-10amp"],
+    "together": [],
     "images": [
       {
         "src": "hairmeet-shampoo-255",
@@ -2131,7 +2131,7 @@
     "components": [],
     "similar": ["follicel-lotion-120", "trichoprotector-kopyrrol-5-100"],
     "excludeIf": {},
-    "together": ["follicel-shampoo-250"],
+    "together": [],
     "images": [
       {
         "src": "follicel-activator-50",
@@ -2165,7 +2165,7 @@
     "components": [],
     "similar": ["trichoprotector-shampoo-aga-250", "hairmeet-shampoo-255"],
     "excludeIf": {},
-    "together": ["follicel-lotion-120", "follicel-activator-50"],
+    "together": ["follicel-lotion-120"],
     "images": [
       {
         "src": "follicel-shampoo-250",
@@ -2251,7 +2251,7 @@
     "components": [],
     "similar": ["myrica-folikan-2x50"],
     "excludeIf": {},
-    "together": ["myrica-ds5-shampoo-100"],
+    "together": [],
     "images": [
       {
         "src": "myrica-steifolia-100",
@@ -2360,7 +2360,7 @@
     "components": [],
     "similar": ["urto-750-100", "nautilus-512-palmetto-100"],
     "excludeIf": {},
-    "together": ["optima-tonic-12amp", "optima-shampoo-250"],
+    "together": [],
     "images": [
       {
         "src": "optima-lotion-100",
@@ -2403,7 +2403,7 @@
     "components": [],
     "similar": ["dsd-3-4-10amp", "hairmeet-serum-loss-10amp"],
     "excludeIf": {},
-    "together": ["optima-lotion-100", "optima-shampoo-250"],
+    "together": [],
     "courseNote": "Курс — не меньше 5 недель при активном выпадении и не меньше 10 недель при медленном росте.",
     "images": [
       {
@@ -2438,7 +2438,7 @@
     "components": [],
     "similar": ["urto-749-shampoo-200"],
     "excludeIf": {},
-    "together": ["optima-mask-200", "optima-tonic-12amp"],
+    "together": ["optima-mask-200"],
     "images": [
       {
         "src": "optima-shampoo-250",
@@ -2597,7 +2597,7 @@
     "components": [],
     "similar": ["nautilus-kopeksil-cream-50"],
     "excludeIf": {},
-    "together": ["nautilus-kopeksil-cream-50"],
+    "together": [],
     "images": [
       {
         "src": "nautilus-kopeksil-gel-50",
@@ -2639,7 +2639,7 @@
     "components": [],
     "similar": ["nautilus-kopeksil-gel-50"],
     "excludeIf": {},
-    "together": ["nautilus-kopeksil-gel-50"],
+    "together": [],
     "images": [
       {
         "src": "nautilus-kopeksil-cream-50",
