@@ -5,10 +5,7 @@ const product = (id: string) => ({ id });
 
 describe('featuredIds: акцент на товарах (N107)', () => {
   it('акцент включён (1) — товары из списка', () => {
-    expect([...featuredIds({ on: 1, productIds: ['a', 'b'] })]).toEqual([
-      'a',
-      'b',
-    ]);
+    expect([...featuredIds({ on: 1, productIds: ['a', 'b'] })]).toEqual(['a', 'b']);
   });
 
   it('акцент выключен (0) — пусто: ни блока, ни меток, ни порядка', () => {
