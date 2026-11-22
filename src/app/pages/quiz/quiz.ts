@@ -6,13 +6,11 @@ import {
   computed,
   inject,
   effect,
-  linkedSignal,
   signal,
 } from '@angular/core';
 import { DOCUMENT, Location } from '@angular/common';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { breadcrumbJsonLd } from '../../../../domain/jsonld';
-import type { BlockOf, ProductTexts } from '../../../../domain/schema';
 import {
   answerQuestion,
   answerSummary,
@@ -26,17 +24,10 @@ import {
 import { Analytics } from '../../core/analytics';
 import { Catalog } from '../../core/catalog';
 import { Content } from '../../core/content';
-import { card } from '../../core/card-data';
-import { Attribution } from '../../core/attribution';
-import { Draft } from '../../core/draft';
 import { ProductTextsLoader } from '../../core/product-texts';
 import { features, quiz as quizData } from '../../core/quiz-data';
 import { Seo } from '../../core/seo';
-import { Addons, addonLines, addonsTotal, toAddon } from '../../ui/addons';
-import { BuyBox } from '../../ui/buy-box';
-import { Photo } from '../../ui/photo';
-import { ProductCard } from '../../ui/product-card';
-import { TimelineBlock } from '../../ui/blocks/timeline';
+import { QuizResult } from './quiz-result';
 
 const PATH = '/podbor';
 /** «Подбираем…» на экране «Ваши ответы». */
@@ -47,26 +38,19 @@ type Phase = 'question' | 'profile' | 'result';
 /** Подбор /podbor: вопрос на экран → «Ваши ответы» → рекомендация (товар или совет с товарами). Логика — domain/quiz. */
 @Component({
   selector: 'app-quiz',
-  imports: [RouterLink, Addons, BuyBox, Photo, ProductCard, TimelineBlock],
+  imports: [QuizResult],
   templateUrl: './quiz.html',
 })
 export class QuizPage {
   private readonly content = inject(Content);
   private readonly catalog = inject(Catalog);
   private readonly analytics = inject(Analytics);
-  private readonly draft = inject(Draft);
-  private readonly attribution = inject(Attribution);
-  private readonly router = inject(Router);
   private readonly location = inject(Location);
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   private readonly texts = inject(ProductTextsLoader);
 
-  protected readonly site = this.content.site;
-  protected readonly features = features;
-  /** Метка «Рекомендуем» над итогом, если товар из акцента (N107). */
-  protected readonly featured = this.content.featured;
-  protected readonly pickLabel = this.content.site.featured.label;
+  private readonly site = this.content.site;
   /** Вопрос о беременности — только когда есть товар с пометкой «можно» (N58). */
   protected readonly quiz = quizForCatalog(quizData, this.catalog.products);
 
@@ -96,83 +80,26 @@ export class QuizPage {
   private readonly upcoming = computed(() =>
     this.phase() === 'question'
       ? null
-      : recommend(this.quiz, this.answers(), this.catalog.products, features),
+      : recommend(
+          this.quiz,
+          this.answers(),
+          this.catalog.products,
+          features,
+          this.content.featured,
+        ),
   );
   protected readonly recommendation = computed(() =>
     this.phase() === 'result' ? this.upcoming() : null,
   );
 
-  /**
-   * Тексты карточки товара итога (ADR 0009): «Кому подходит», «Как применять».
-   * Не `resource`: он тянет в общий стартовый код ≈ 1,7 КБ на всех страницах.
-   */
-  private readonly offerTexts = signal<{ id: string; texts: ProductTexts } | null>(null);
-
-  /** Товар рекомендации, его фасовки и добавки — только когда итог с товаром. */
-  protected readonly offer = computed(() => {
-    const rec = this.recommendation();
-    if (rec?.kind !== 'product') return null;
-    const product = this.catalog.byId(rec.productId);
-    if (!product) return null;
-    const addons = rec.addons.flatMap(({ productId, checked }) => {
-      const addon = this.catalog.byId(productId);
-      return addon ? [{ ...toAddon(addon), checked }] : [];
-    });
-    // До покупки — «Кому подходит», «Как применять» (card.json → quizSections, N60)
-    const loaded = this.offerTexts();
-    const sections = loaded?.id === product.id ? loaded.texts.sections : [];
-    const about = card.quizSections.flatMap((id) => sections.filter((p) => p.id === id));
-    return { rec, product, addons, about };
-  });
-
-  /** Совет: что можно сейчас — товары карточками (N51); пусто — кнопка каталога. */
-  protected readonly adviceProducts = computed(() => {
-    const rec = this.recommendation();
-    return rec?.kind === 'advice'
-      ? rec.productIds.flatMap((id) => {
-          const product = this.catalog.byId(id);
-          return product ? [product] : [];
-        })
-      : [];
-  });
-
-  /** Выбранная фасовка; по умолчанию — из правила подбора. */
-  protected readonly selected = linkedSignal(() => {
-    const offer = this.offer();
-    return offer
-      ? Math.max(
-          0,
-          offer.product.packs.findIndex((p) => p.units === offer.rec.pack),
-        )
-      : 0;
-  });
-  protected readonly addonOn = linkedSignal(() => this.offer()?.addons.map((a) => a.checked) ?? []);
-
-  /** Сумма отмеченных «Применяют вместе», копейки: блок покупки добавляет её к доставке и сумме. */
-  protected readonly addonsTotal = computed(() =>
-    addonsTotal(this.offer()?.addons ?? [], this.addonOn()),
-  );
-  /** Строки доверия под «Заказать» — как на карточке (card.json). */
-  protected readonly trust = card.trust;
-  /** «Когда ждать результат» — общий график курса, как на карточке и главной. */
-  protected readonly course: BlockOf<'timeline'> = {
-    type: 'timeline',
-    title: 'Когда ждать результат',
-  };
-
-  protected readonly shareUrl = computed(() => {
-    const url = `${this.site.domain}${PATH}?o=${encodeAnswers(this.quiz, this.answers(), features)}`;
-    return `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent('Мой подбор средства для волос')}`;
-  });
+  /** Ответы для ?o= (адрес итога и «Сохранить себе в Telegram»). */
+  protected readonly encoded = computed(() => encodeAnswers(this.quiz, this.answers(), features));
 
   constructor() {
+    // Тексты товара итога грузим уже на «Подбираем…» — к показу итога они в кэше (ADR 0009)
     effect(() => {
       const rec = this.upcoming();
-      if (rec?.kind !== 'product' || this.offerTexts()?.id === rec.productId) return;
-      const id = rec.productId;
-      void this.texts.load(id).then((texts) => {
-        this.offerTexts.set({ id, texts });
-      });
+      if (rec?.kind === 'product') void this.texts.load(rec.productId);
     });
     inject(Seo).set({
       title: this.quiz.seo.title,
@@ -251,31 +178,10 @@ export class QuizPage {
    */
   private showResult(answered: boolean): void {
     this.phase.set('result');
-    this.location.replaceState(PATH, `o=${encodeAnswers(this.quiz, this.answers(), features)}`);
+    this.location.replaceState(PATH, `o=${this.encoded()}`);
     // Совет с товарами — тоже «пройден» (N51): товар — первый из «Что можно сейчас»
-    const productId = this.offer()?.product.id ?? this.adviceProducts()[0]?.id;
-    if (answered && productId !== undefined) this.analytics.track('quiz_complete', { productId });
-  }
-
-  /** Переход из совета на карточку: друг увидит в заказе, из какого итога подбора пришли. */
-  protected openAdviceProduct(): void {
     const rec = this.recommendation();
-    if (rec?.kind === 'advice' && rec.rule !== null) this.attribution.noteQuiz(rec.rule);
-  }
-
-  protected order(event: MouseEvent): void {
-    const offer = this.offer();
-    const pack = offer?.product.packs[this.selected()];
-    if (!offer || !pack) return;
-    event.preventDefault();
-    const lines = [
-      { productId: offer.product.id, units: pack.units },
-      ...addonLines(offer.addons, this.addonOn()),
-    ];
-    for (const line of lines) {
-      this.draft.add(line, PATH);
-    }
-    this.attribution.noteQuiz(offer.rec.rule);
-    void this.router.navigate(['/zakaz']);
+    const productId = rec?.kind === 'product' ? rec.productId : rec?.productIds[0];
+    if (answered && productId !== undefined) this.analytics.track('quiz_complete', { productId });
   }
 }

@@ -566,7 +566,23 @@ const checkQuiz = ({ quiz, products, features }: ContentInput): string[] => {
     for (const id of rule.result.productIds ?? []) {
       if (!productIds.has(id)) errors.push(`${at}: нет товара «${id}»`);
     }
+    if (rule.result.kind === 'product') {
+      const fit = rule.result.productIds;
+      for (const id of rule.result.best ?? []) {
+        if (!fit.includes(id)) errors.push(`${at}: best «${id}» — не из productIds правила`);
+      }
+    }
   });
+  quiz.boosts.forEach((boost, i) => {
+    const at = `quiz.boosts.${String(i)}`;
+    checkWhen(boost.when, at);
+    for (const id of boost.productIds) {
+      if (!productIds.has(id)) errors.push(`${at}: нет товара «${id}»`);
+    }
+  });
+  for (const id of Object.keys(quiz.productReasons)) {
+    if (!productIds.has(id)) errors.push(`quiz.productReasons: нет товара «${id}»`);
+  }
   if (quiz.pregnancyIf) checkWhen(quiz.pregnancyIf, 'quiz.pregnancyIf');
   const last = quiz.rules.at(-1);
   if (last && Object.keys(last.when).length > 0) {

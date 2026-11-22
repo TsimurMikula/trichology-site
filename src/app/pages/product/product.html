@@ -40,6 +40,8 @@
       </nav>
       } @if (product().pregnancySafe) {
       <p class="safe">{{ safeLabel }}</p>
+      } @if (product().lactationSafe) {
+      <p class="safe">{{ lactationLabel }}</p>
       }
 
       <app-buy-box

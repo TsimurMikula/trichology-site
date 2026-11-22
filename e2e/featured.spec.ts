@@ -42,11 +42,11 @@ test.describe('акцент «Рекомендуем» (N107, переключа
   });
 
   test('подбор: метка «Рекомендуем» над итогом, если совет — товар акцента', async ({ page }) => {
-    await page.goto('/podbor?o=cel-vypadenie_pol-muzh_gde-vsya_kak-gody_kozha-normalnaya');
+    await page.goto('/podbor?o=cel-vypadenie_pol-muzh_gde-makushka_kak-gody_kozha-normalnaya');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'По вашим ответам подходит: Лосьон Три-Энерджи фактор 5,5 %, 100 мл',
     );
-    await expect(page.locator('app-quiz .pick')).toHaveText('Рекомендуем');
+    await expect(page.locator('app-quiz-result > .pick')).toHaveText('Рекомендуем');
   });
 });
 

@@ -125,6 +125,8 @@ const quiz: Quiz = {
       result: { kind: 'product', productIds: ['lotion', 'serum'], reasons: ['При выпадении'] },
     },
   ],
+  boosts: [],
+  productReasons: {},
   addons: [{ when: { kozha: ['zhirnaya'] }, productId: 'shampoo', checked: true }],
   pregnancyIf: { beremennost: ['da'] },
   adviceNote: 'Решение — ваше.',
@@ -134,6 +136,9 @@ const quiz: Quiz = {
 
 const product = (id: string, extra: Partial<QuizProduct> = {}): QuizProduct => ({
   id,
+  type: 'lotion',
+  price: 100,
+  priority: 1,
   visible: true,
   inStock: true,
   excludeIf: {},
@@ -147,7 +152,7 @@ const products = (...changes: [string, Partial<QuizProduct>][]): QuizProduct[] =
     product('serum', { packs: [{ units: 1, default: true }] }),
     product('minox', { excludeIf: minoxExclude }),
     product('minox2', { excludeIf: minoxExclude }),
-    product('shampoo', { packs: [{ units: 1, default: true }] }),
+    product('shampoo', { type: 'shampoo', packs: [{ units: 1, default: true }] }),
   ].map((p) => ({ ...p, ...Object.fromEntries(changes)[p.id] }));
 
 const on = { boroda: true };
@@ -163,6 +168,8 @@ describe('recommend', () => {
       reasons: ['Для макушки'],
       note: null,
       addons: [],
+      alternates: ['minox2'],
+      more: [],
     });
   });
 
@@ -384,6 +391,176 @@ describe('recommend: «Применяют вместе» (N58)', () => {
       on,
     );
     expect(rec).toMatchObject({ productId: 'lotion', addons: [{ productId: 'shampoo' }] });
+  });
+});
+
+describe('отбор подходящих и порядок: главный + 2 запасных + «ещё N» (N114, N115)', () => {
+  /** Одно правило со списком подходящих и баллы за ответы — как в quiz.json К4. */
+  const ranked: Quiz = {
+    ...quiz,
+    rules: [
+      {
+        id: 'vse',
+        when: {},
+        result: {
+          kind: 'product',
+          productIds: ['a', 'b', 'c', 'd', 'e'],
+          reasons: ['Про ответы'],
+        },
+      },
+    ],
+    boosts: [
+      { when: { gde: ['makushka'] }, productIds: ['c', 'z'] },
+      { when: { kozha: ['zhirnaya'] }, productIds: ['c', 'd'] },
+    ],
+    productReasons: { a: ['Факт А 1', 'Факт А 2'], c: ['Факт В'] },
+    addons: [],
+  };
+  /** Товары: [id, цена, приоритет]. */
+  const catalog = (...rows: [string, number, 1 | 2 | 3, Partial<QuizProduct>?][]): QuizProduct[] =>
+    rows.map(([id, price, priority, extra]) => product(id, { price, priority, ...extra }));
+  const five = catalog(['a', 300, 1], ['b', 400, 1], ['c', 350, 2], ['d', 200, 3], ['e', 250, 1]);
+  const plain = { cel: 'vypadenie', pol: 'muzh', gde: 'vsya', kozha: 'normalnaya' };
+  const pick = (answers: Answers, items: QuizProduct[], focus: string[] = []) => {
+    const rec = recommend(ranked, answers, items, on, new Set(focus));
+    return rec.kind === 'product'
+      ? { main: rec.productId, alternates: rec.alternates, more: rec.more }
+      : rec;
+  };
+
+  it('в итог попадают только товары правила, которые можно предложить; балл по ответам не добавляет чужих', () => {
+    const rec = pick(
+      { ...plain, gde: 'makushka' },
+      [...five, product('z')].map((p) => (p.id === 'e' ? { ...p, inStock: false } : p)),
+    );
+    expect(rec).toEqual({ main: 'c', alternates: ['a', 'b'], more: ['d'] });
+  });
+
+  it('главный — больше совпадений с ответами', () => {
+    expect(pick({ ...plain, gde: 'makushka', kozha: 'zhirnaya' }, five)).toMatchObject({
+      main: 'c',
+    });
+    expect(pick({ ...plain, kozha: 'zhirnaya' }, five)).toMatchObject({ main: 'c' });
+  });
+
+  it('при равных баллах — фокус, затем приоритет, затем порядок в правиле', () => {
+    expect(pick(plain, five)).toMatchObject({ main: 'a' }); // все по 1 баллу, приоритет 1, первый в правиле
+    expect(pick(plain, five, ['b'])).toMatchObject({ main: 'b' }); // фокус
+    expect(pick(plain, catalog(['a', 300, 2], ['b', 400, 1]))).toMatchObject({ main: 'b' }); // приоритет
+  });
+
+  it('«лучший в правиле» (best) — ещё один балл', () => {
+    const withBest: Quiz = {
+      ...ranked,
+      rules: [
+        {
+          id: 'vse',
+          when: {},
+          result: { kind: 'product', productIds: ['a', 'b'], best: ['b'], reasons: ['Про ответы'] },
+        },
+      ],
+    };
+    const rec = recommend(withBest, plain, five, on);
+    expect(rec).toMatchObject({ productId: 'b', alternates: ['a'], more: [] });
+  });
+
+  it('запасные — по нашему приоритету; второй видимый — дешевле главного, если такой подходит', () => {
+    // главный a (300): дальше по приоритету b (400, 1), e (250, 1), c (2), d (3); дешевле главного — e
+    expect(pick(plain, five)).toEqual({ main: 'a', alternates: ['b', 'e'], more: ['c', 'd'] });
+  });
+
+  it('первый запасной уже дешевле главного — второй просто следующий по приоритету', () => {
+    const items = catalog(['a', 300, 1], ['b', 200, 1], ['c', 100, 2], ['e', 50, 1]);
+    expect(pick(plain, items)).toEqual({ main: 'a', alternates: ['b', 'e'], more: ['c'] });
+  });
+
+  it('дешевле главного нет — два следующих по приоритету', () => {
+    const items = catalog(['a', 100, 1], ['b', 400, 1], ['c', 350, 2], ['e', 250, 3]);
+    expect(pick(plain, items)).toEqual({ main: 'a', alternates: ['b', 'c'], more: ['e'] });
+  });
+
+  it('при равном приоритете запасные — по баллам', () => {
+    const items = catalog(['a', 300, 1], ['b', 400, 1], ['c', 500, 1], ['d', 600, 1]);
+    expect(pick({ ...plain, kozha: 'zhirnaya' }, items)).toEqual({
+      main: 'c',
+      alternates: ['d', 'a'],
+      more: ['b'],
+    });
+  });
+
+  it('причины главного — строка правила и до двух причин товара, всего не больше трёх', () => {
+    const rec = recommend(ranked, plain, five, on);
+    expect(rec).toMatchObject({ productId: 'a', reasons: ['Про ответы', 'Факт А 1', 'Факт А 2'] });
+    const c = recommend(ranked, { ...plain, gde: 'makushka' }, five, on);
+    expect(c).toMatchObject({ productId: 'c', reasons: ['Про ответы', 'Факт В'] });
+  });
+
+  it('добавка по ответам заменяет товар того же типа из «Применяют вместе»', () => {
+    const lineShampoo = product('line-shampoo', { type: 'shampoo' });
+    const oilyShampoo = product('oily-shampoo', { type: 'shampoo' });
+    const items = [
+      product('a', { together: ['line-shampoo', 'mask'] }),
+      lineShampoo,
+      oilyShampoo,
+      product('mask', { type: 'mask' }),
+    ];
+    const oilyAddon: Quiz = {
+      ...ranked,
+      boosts: [],
+      addons: [{ when: { kozha: ['zhirnaya'] }, productId: 'oily-shampoo', checked: true }],
+    };
+    expect(recommend(oilyAddon, { ...plain, kozha: 'zhirnaya' }, items, on)).toMatchObject({
+      addons: [
+        { productId: 'oily-shampoo', checked: true },
+        { productId: 'mask', checked: false },
+      ],
+    });
+    expect(recommend(oilyAddon, plain, items, on)).toMatchObject({
+      addons: [
+        { productId: 'line-shampoo', checked: false },
+        { productId: 'mask', checked: false },
+      ],
+    });
+  });
+});
+
+describe('итог с товаром, известный сразу (stop): беременность и ГВ', () => {
+  const stopQuiz: Quiz = {
+    ...quiz,
+    rules: [
+      {
+        id: 'beremennost',
+        when: { beremennost: ['da'] },
+        result: {
+          kind: 'product',
+          stop: true,
+          productIds: ['serum'],
+          reasons: ['Можно беременным'],
+        },
+      },
+      ...quiz.rules.slice(1),
+    ],
+  };
+
+  it('правило со stop совпало — дальше не спрашиваем, итог — товар', () => {
+    const items = products(['serum', { pregnancySafe: true }]);
+    const state = ['cel', 'pol', 'beremennost'].reduce(
+      (s, q, i) => answerQuestion(stopQuiz, s.answers, q, ['vypadenie', 'zhen', 'da'][i] ?? '', on),
+      startQuiz(stopQuiz, { cel: null, o: null }, on),
+    );
+    expect(state.step).toEqual({ kind: 'done' });
+    expect(recommend(stopQuiz, state.answers, items, on)).toMatchObject({
+      kind: 'product',
+      productId: 'serum',
+    });
+  });
+
+  it('правило без stop — спрашиваем все вопросы (баллы и добавки зависят от следующих ответов)', () => {
+    const state = walk([
+      ['cel', 'vypadenie'],
+      ['pol', 'muzh'],
+    ]);
+    expect(show(state.step)).toBe('gde 3/4');
   });
 });
 

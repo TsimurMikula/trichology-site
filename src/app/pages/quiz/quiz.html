@@ -45,86 +45,11 @@
     <button type="button" class="action" (click)="back()">Назад</button>
     <button type="button" class="action" (click)="restart()">Пройти заново</button>
   </div>
-  @if (offer(); as o) { @if (featured.has(o.product.id)) {
-  <p class="pick">{{ pickLabel }}</p>
-  }
-  <h1 class="question">По вашим ответам подходит: {{ o.product.name }}</h1>
-  <div class="offer">
-    @if (o.product.images[0]; as photo) {
-    <a
-      class="offer-photo"
-      [routerLink]="['/tovar', o.product.slug]"
-      tabindex="-1"
-      aria-hidden="true"
-    >
-      <app-photo [src]="photo.src" [alt]="photo.alt" sizes="(min-width: 640px) 240px, 40vw" />
-    </a>
-    }
-    <div>
-      <p class="for">{{ o.product.purpose }}</p>
-      <p class="said">Вы ответили: {{ summary() }}.</p>
-    </div>
-  </div>
-  @if (o.rec.note) {
-  <p class="note">{{ o.rec.note }}</p>
-  }
-
-  <!-- Сначала всё о товаре, покупка — внизу (N60) -->
-  <h2 class="block-title">Почему это средство</h2>
-  <ul class="reasons">
-    @for (reason of o.rec.reasons; track reason) {
-    <li>{{ reason }}</li>
-    }
-  </ul>
-  @for (part of o.about; track part.id) {
-  <h2 class="block-title">{{ part.title }}</h2>
-  <p class="about">{{ part.text }}</p>
-  }
-  <app-timeline-block class="result-course" [block]="course" [courseNote]="o.product.courseNote" />
-
-  <h2 class="block-title buy-title">Сколько заказать</h2>
-  <app-buy-box
-    [product]="o.product"
-    [(selected)]="selected"
-    [extra]="addonsTotal()"
-    (ordered)="order($event)"
-  >
-    @if (o.addons.length > 0) {
-    <app-addons [items]="o.addons" [(on)]="addonOn" />
-    }
-  </app-buy-box>
-
-  <!-- Те же строки доверия, что на карточке (N61), вместо строки оплаты: она повторяла строку доставки -->
-  <ul class="checks">
-    @for (line of trust; track line.title) {
-    <li><b>{{ line.title }}</b> {{ line.text }}</li>
-    }
-  </ul>
-  <p class="disclaimer">{{ quiz.disclaimer }}</p>
-  <p class="more">
-    <a class="action" [routerLink]="['/tovar', o.product.slug]">Подробнее о средстве</a>
-    @if (features.saveQuizToTelegram) {
-    <a class="action" [href]="shareUrl()" target="_blank" rel="noopener"
-      >Сохранить себе в Telegram (в Избранное)</a
-    >
-    }
-  </p>
-  } @else if (recommendation(); as advice) { @if (advice.kind === 'advice') {
-  <h1 class="question">{{ advice.title }}</h1>
-  <p class="said">Вы ответили: {{ summary() }}.</p>
-  <p class="advice">{{ advice.text }}</p>
-  @if (adviceProducts().length > 0) {
-  <h2 class="block-title">Что можно сейчас</h2>
-  <p class="caveat">{{ quiz.adviceNote }}</p>
-  <div class="cards">
-    @for (product of adviceProducts(); track product.id) {
-    <app-product-card [product]="product" (click)="openAdviceProduct()" />
-    }
-  </div>
-  <p class="disclaimer">{{ quiz.disclaimer }}</p>
-  <p class="more"><a class="action" routerLink="/tovary">Весь каталог</a></p>
-  } @else {
-  <p class="disclaimer">{{ quiz.disclaimer }}</p>
-  <a class="button" routerLink="/tovary">Посмотреть все товары и цены</a>
-  } } } } }
+  @if (recommendation(); as rec) {
+  <!-- Итог — отдельный кусок JS: грузим, пока на экране «Подбираем…» -->
+  @defer (on immediate; prefetch when phase() === 'profile') {
+  <app-quiz-result [rec]="rec" [summary]="summary()" [encoded]="encoded()" />
+  } @placeholder {
+  <p class="thinking" role="status">Подбираем средство…</p>
+  } } } }
 </main>

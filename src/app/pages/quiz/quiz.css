@@ -195,6 +195,11 @@ app-quiz .cards {
   margin-bottom: var(--space-4);
 }
 
+app-quiz .show-more {
+  width: 100%;
+  margin-bottom: var(--space-4);
+}
+
 /* Оговорка над товарами совета: заметно, но не второй цветной блок подряд */
 app-quiz .caveat {
   margin-bottom: var(--space-4);

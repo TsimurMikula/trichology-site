@@ -73,6 +73,7 @@ export class Product {
   /** Строки доверия у «Заказать» (card.json). */
   protected readonly trust = card.trust;
   protected readonly safeLabel = this.site.pregnancySafeLabel;
+  protected readonly lactationLabel = this.site.lactationSafeLabel;
   /** «Когда ждать результат» — общий график курса, как на главной. */
   protected readonly course: BlockOf<'timeline'> = {
     type: 'timeline',

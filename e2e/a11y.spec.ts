@@ -67,6 +67,13 @@ test.describe('доступность (axe)', () => {
     expect(await audit(page)).toEqual([]);
   });
 
+  test('итог подбора: «Показать ещё» раскрыт (N114)', async ({ page }) => {
+    await page.goto('/podbor?o=cel-vypadenie_pol-muzh_gde-makushka_kak-gody_kozha-normalnaya');
+    await page.waitForLoadState('networkidle');
+    await page.getByRole('button', { name: /^Показать ещё/ }).click();
+    expect(await audit(page)).toEqual([]);
+  });
+
   test('меню открыто (телефон)', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');

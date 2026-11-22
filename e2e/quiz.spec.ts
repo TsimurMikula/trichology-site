@@ -50,8 +50,8 @@ test.describe('подбор', () => {
     await page.locator('.button.order').click();
     await expect(page).toHaveURL(/\/zakaz$/);
     await expect(page.locator('.line')).toContainText('Миноксидил 5 % Kirkland, 60 мл');
-    // фасовку задаёт правило подбора (`pack: 3`, курс миноксидила), не фасовка по умолчанию
-    await expect(page.locator('.line select')).toHaveValue('3');
+    // фасовка — по умолчанию 1 упаковка (N105): в правиле с несколькими товарами курс не навязываем (N115)
+    await expect(page.locator('.line select')).toHaveValue('1');
 
     // Друг видит в сообщении, какое правило подбора сработало (server.md §6)
     await fillRecipient(page);
@@ -62,7 +62,7 @@ test.describe('подбор', () => {
   test('совет с товарами (N51): проплешины — честный текст, что можно сейчас и оговорка', async ({
     page,
   }) => {
-    await open(page, '/podbor?o=cel-vypadenie_pol-zhen_gde-pleshi');
+    await open(page, '/podbor?o=cel-vypadenie_pol-zhen_beremennost-net_gde-pleshi');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Сначала — к трихологу или дерматологу',
     );
@@ -76,7 +76,7 @@ test.describe('подбор', () => {
   test('?cel=rost — первый ответ выбран, начинаем со второго вопроса', async ({ page }) => {
     await open(page, '/podbor?cel=rost');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Для кого подбираем?');
-    await expect(page.locator('.count')).toHaveText('2 из 5');
+    await expect(page.locator('.count')).toHaveText('2 из 6');
     await page.getByRole('button', { name: 'Назад' }).click();
     await expect(page.getByRole('button', { name: 'Волос стало меньше' })).toHaveAttribute(
       'aria-pressed',
@@ -117,7 +117,7 @@ test.describe('подбор', () => {
     await page.goto('/podbor/rost?ot=glavnaya');
     await expect(page.locator('h1')).toHaveText('Для кого подбираем?');
     await expect(page.locator('h1')).toBeVisible();
-    await expect(page.locator('.count')).toHaveText('2 из 5');
+    await expect(page.locator('.count')).toHaveText('2 из 6');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/podbor$/);
   });
 
@@ -171,19 +171,60 @@ test.describe('подбор', () => {
     );
   });
 
-  test('пока нет товаров «можно при беременности», вопроса о беременности нет (N58)', async ({
+  test('беременность и ГВ — разные ответы; итог сразу, только товары с пометкой (N115)', async ({
     page,
   }) => {
     await open(page, '/podbor?cel=vypadenie');
     await pick(page, 'Для женщины');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Где это заметнее всего?');
-    // Старая ссылка с ответом «беременность» — подбор с начала, а не пустой совет
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Ждёте ребёнка или кормите грудью?',
+    );
+    await pick(page, 'Кормлю грудью');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'По вашим ответам подходит: Активатор роста волос Кофептид с NeuroStab, 100 мл',
+    );
+    await expect(page.locator('app-quiz-result > .note')).toContainText(
+      'О кормлении грудью производитель не пишет',
+    );
+    await expect(page.locator('.cards app-product-card')).toHaveCount(1);
+    await expect(page.locator('.cards .safe')).toHaveText('Можно при беременности — по инструкции');
+    // Старая ссылка с прежним ответом «беременность» — подбор с начала
     await open(page, '/podbor?o=cel-vypadenie_pol-zhen_beremennost-da');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Что вас беспокоит?');
   });
 
+  test('ещё подходят: 2 видно сразу, один дешевле главного; «Показать ещё N» (N114)', async ({
+    page,
+  }) => {
+    await open(page, '/podbor?o=cel-vypadenie_pol-muzh_gde-makushka_kak-gody_kozha-normalnaya');
+    await expect(page.getByRole('heading', { name: 'Ещё подходят' })).toBeVisible();
+    const cards = page.locator('.cards app-product-card');
+    await expect(cards).toHaveCount(2);
+    const more = page.getByRole('button', { name: /^Показать ещё \d+ подходящих$/ });
+    const n = Number((await more.textContent())?.match(/\d+/)?.[0]);
+    expect(n).toBeGreaterThan(2);
+    await more.click();
+    await expect(cards).toHaveCount(2 + n);
+    await expect(more).toHaveCount(0);
+    // Переход на карточку запасного — друг видит в заказе, из какого итога подбора пришли
+    await cards
+      .nth(0)
+      .getByRole('link', { name: /^Подробнее:/ })
+      .click();
+    await expect(page).toHaveURL(/\/tovar\//);
+  });
+
+  test('жирная кожа: шампунь для неё — отмечен, шампуня линии нет (N115)', async ({ page }) => {
+    await open(page, '/podbor?o=cel-vypadenie_pol-muzh_gde-vsya_kak-gody_kozha-zhirnaya');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'По вашим ответам подходит: Регулятор роста волос DNA+Peptide, 100 мл',
+    );
+    await expect(page.getByRole('checkbox', { name: /Фоллицель/ })).toBeChecked();
+    await expect(page.getByRole('checkbox', { name: /Шампунь-Активатор/ })).toHaveCount(0);
+  });
+
   test('итог: фото товара, «Применяют вместе» галочкой — сумма и заказ (N58)', async ({ page }) => {
-    await open(page, '/podbor?o=cel-vypadenie_pol-muzh_gde-vsya_kak-gody_kozha-normalnaya');
+    await open(page, '/podbor?o=cel-vypadenie_pol-muzh_gde-makushka_kak-gody_kozha-normalnaya');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'По вашим ответам подходит: Лосьон Три-Энерджи фактор 5,5 %, 100 мл',
     );
@@ -204,7 +245,7 @@ test.describe('подбор', () => {
   });
 
   test('итог: сначала всё о товаре, покупка внизу (N60)', async ({ page }) => {
-    await open(page, '/podbor?o=cel-vypadenie_pol-muzh_gde-vsya_kak-gody_kozha-normalnaya');
+    await open(page, '/podbor?o=cel-vypadenie_pol-muzh_gde-makushka_kak-gody_kozha-normalnaya');
     const order = await page
       .locator('main h2')
       .allTextContents()
@@ -216,6 +257,7 @@ test.describe('подбор', () => {
       'Когда ждать результат',
       'Сколько заказать',
       'Применяют вместе',
+      'Ещё подходят',
     ]);
     // «Заказать» — после «Применяют вместе»
     const addon = await page.getByRole('heading', { name: 'Применяют вместе' }).boundingBox();

@@ -109,8 +109,12 @@ const productSchema = v.strictObject({
   components: v.array(v.strictObject({ productId: id, units: count })),
   similar: v.array(id),
   excludeIf: v.record(v.string(), v.array(v.string())),
-  /** «Можно при беременности и кормлении» — только по инструкции с упаковки; нет — нельзя (подбор не предложит). */
+  /** «Можно при беременности» — только если так пишет производитель; нет — подбор беременным и кормящим не предложит (N115). */
   pregnancySafe: v.optional(v.boolean()),
+  /** «Можно при кормлении грудью» — отдельная метка (N115): у производителей пишут о беременности и ГВ по-разному. */
+  lactationSafe: v.optional(v.boolean()),
+  /** Наша выгода (N114): 1 — выгоднее; подбор ставит запасные по ней. Цены закупки сюда не кладём. */
+  priority: v.picklist([1, 2, 3]),
   /** «Применяют вместе»: в итоге подбора — галочкой под предложенным товаром, по умолчанию снята (N58). */
   together: v.optional(v.array(id)),
   /**
@@ -150,8 +154,9 @@ export const siteSchema = v.strictObject({
   about: text,
   sections: v.array(v.strictObject({ id, title: text, path: slashPath })),
   payLine: text,
-  /** Метка у товаров с pregnancySafe — в сетке и на карточке (N58); здесь, а не в card.json: сетка есть и в подборе. */
+  /** Метки у товаров с pregnancySafe / lactationSafe — в сетке и на карточке (N58, N115); здесь, а не в card.json: сетка есть и в подборе. */
   pregnancySafeLabel: text,
+  lactationSafeLabel: text,
   /**
    * Акцент на товарах (N107): `on` 1 — блок `featured` на главной, метка `label` в каталоге и подборе, первыми в каталоге;
    * 0 — ничего этого, товары как все. `productIds` — состав (видимые товары, проверяет validateContent).
@@ -523,8 +528,15 @@ const quizRuleSchema = v.strictObject({
     ruleAdviceSchema,
     v.strictObject({
       kind: v.literal('product'),
-      /** Первый видимый, в наличии и не запрещённый excludeIf; нет такого — следующее правило. */
+      /**
+       * Подходящие товары (N115): в итог — только видимые, в наличии и не запрещённые excludeIf; нет таких — следующее правило.
+       * Главный — больше баллов (boosts, best) → фокус → приоритет → этот порядок.
+       */
       productIds: items(id),
+      /** Лучше всего подходят под это правило — ещё балл. */
+      best: v.optional(items(id)),
+      /** Итог известен, как только правило совпало: дальше не спрашиваем (беременность, ГВ). */
+      stop: v.optional(v.literal(true)),
       /** Фасовка, штук; у товара её нет — фасовка по умолчанию. */
       pack: v.optional(count),
       /** Честная пометка, например «на бороду — не по инструкции». */
@@ -539,7 +551,11 @@ export const quizSchema = v.strictObject({
   /** Первый вопрос — вход по ?cel=. */
   questions: items(quizQuestionSchema),
   rules: items(quizRuleSchema),
-  /** Добавка галочкой к товару. */
+  /** Баллы: товар правила из списка получает балл, если ответы совпали (N115). */
+  boosts: v.array(v.strictObject({ when: quizWhen, productIds: items(id) })),
+  /** «Почему начать с него» у главного — 1–2 факта из инструкции, после строки правила (N114). */
+  productReasons: v.record(id, v.pipe(v.array(text), v.minLength(1), v.maxLength(2))),
+  /** Добавка галочкой к товару; заменяет товар того же типа из «Применяют вместе». */
   addons: v.array(v.strictObject({ when: quizWhen, productId: id, checked: v.boolean() })),
   /** Ответы «беременность или кормление»: тогда — только товары с pregnancySafe (и в советах, и в правилах с товаром). */
   pregnancyIf: v.optional(quizWhen),

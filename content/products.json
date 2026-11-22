@@ -13,6 +13,7 @@
     "visible": true,
     "inStock": true,
     "price": 389,
+    "priority": 1,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -55,6 +56,7 @@
     "visible": true,
     "inStock": true,
     "price": 444,
+    "priority": 1,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -97,6 +99,7 @@
     "visible": true,
     "inStock": true,
     "price": 160,
+    "priority": 2,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -138,6 +141,7 @@
     "visible": true,
     "inStock": true,
     "price": 237,
+    "priority": 1,
     "unitNames": ["упаковка", "упаковки", "упаковок"],
     "unitAcc": "упаковку",
     "daysPerUnit": 20,
@@ -181,6 +185,7 @@
     "visible": true,
     "inStock": true,
     "price": 404,
+    "priority": 1,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -226,6 +231,7 @@
     "visible": true,
     "inStock": true,
     "price": 130,
+    "priority": 1,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -267,6 +273,7 @@
     "visible": true,
     "inStock": true,
     "price": 78,
+    "priority": 1,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -301,6 +308,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 359,
+    "priority": 1,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -344,6 +352,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 456,
+    "priority": 1,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -387,6 +396,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 389,
+    "priority": 1,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -412,7 +422,8 @@
         "src": "ttg-kofeptid-neurostab-100",
         "alt": "Флакон с пипеткой лосьона Time to Grow Кофептид с NeuroStab, 100 мл"
       }
-    ]
+    ],
+    "pregnancySafe": true
   },
   {
     "id": "ttg-kofeptid-100",
@@ -429,6 +440,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 333,
+    "priority": 1,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -454,7 +466,8 @@
         "src": "ttg-kofeptid-100",
         "alt": "Коробка и флакон лосьона Time to Grow Кофептид, 100 мл"
       }
-    ]
+    ],
+    "pregnancySafe": true
   },
   {
     "id": "ttg-active-neurostab-100",
@@ -471,6 +484,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 387,
+    "priority": 1,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -513,6 +527,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 280,
+    "priority": 1,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -555,6 +570,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 236,
+    "priority": 1,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -597,6 +613,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 249,
+    "priority": 1,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -638,6 +655,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 180,
+    "priority": 1,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -681,6 +699,7 @@
     "visible": true,
     "inStock": true,
     "price": 74,
+    "priority": 1,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -720,6 +739,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 249,
+    "priority": 1,
     "unitNames": ["упаковка", "упаковки", "упаковок"],
     "unitAcc": "упаковку",
     "daysPerUnit": null,
@@ -764,6 +784,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 249,
+    "priority": 1,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -806,6 +827,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 261,
+    "priority": 2,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -848,6 +870,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 393,
+    "priority": 2,
     "unitNames": ["упаковка", "упаковки", "упаковок"],
     "unitAcc": "упаковку",
     "daysPerUnit": null,
@@ -891,6 +914,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 695,
+    "priority": 2,
     "unitNames": ["упаковка", "упаковки", "упаковок"],
     "unitAcc": "упаковку",
     "daysPerUnit": 30,
@@ -935,6 +959,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 457,
+    "priority": 2,
     "unitNames": ["упаковка", "упаковки", "упаковок"],
     "unitAcc": "упаковку",
     "daysPerUnit": null,
@@ -978,6 +1003,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 650,
+    "priority": 2,
     "unitNames": ["упаковка", "упаковки", "упаковок"],
     "unitAcc": "упаковку",
     "daysPerUnit": 30,
@@ -1021,6 +1047,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 447,
+    "priority": 2,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -1063,6 +1090,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 314,
+    "priority": 1,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -1105,6 +1133,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 208,
+    "priority": 1,
     "unitNames": ["упаковка", "упаковки", "упаковок"],
     "unitAcc": "упаковку",
     "daysPerUnit": null,
@@ -1152,6 +1181,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 99,
+    "priority": 1,
     "unitNames": ["упаковка", "упаковки", "упаковок"],
     "unitAcc": "упаковку",
     "daysPerUnit": null,
@@ -1199,6 +1229,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 346,
+    "priority": 1,
     "unitNames": ["упаковка", "упаковки", "упаковок"],
     "unitAcc": "упаковку",
     "daysPerUnit": null,
@@ -1236,6 +1267,7 @@
     "visible": true,
     "inStock": true,
     "price": 120,
+    "priority": 1,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -1270,6 +1302,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 100,
+    "priority": 1,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -1308,6 +1341,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 76,
+    "priority": 1,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -1346,6 +1380,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 120,
+    "priority": 1,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -1384,6 +1419,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 155,
+    "priority": 1,
     "unitNames": ["упаковка", "упаковки", "упаковок"],
     "unitAcc": "упаковку",
     "daysPerUnit": null,
@@ -1423,6 +1459,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 234,
+    "priority": 1,
     "unitNames": ["упаковка", "упаковки", "упаковок"],
     "unitAcc": "упаковку",
     "daysPerUnit": null,
@@ -1457,6 +1494,7 @@
     "visible": true,
     "inStock": true,
     "price": 55,
+    "priority": 2,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": 30,
     "packs": [
@@ -1479,7 +1517,7 @@
     "similar": [],
     "excludeIf": {
       "pol": ["zhen"],
-      "beremennost": ["da"]
+      "beremennost": ["beremenna", "gv"]
     },
     "courseNote": "У миноксидила первые изменения обычно заметны через 2–4 месяца, понятный результат — чаще всего к 6-му. В первые недели волосы могут выпадать сильнее: так обновляются луковицы.",
     "images": [
@@ -1504,6 +1542,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 200,
+    "priority": 3,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -1547,6 +1586,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 200,
+    "priority": 3,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -1589,6 +1629,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 215,
+    "priority": 3,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -1607,7 +1648,9 @@
     ],
     "components": [],
     "similar": ["fabao-101-essence-120", "fabao-101b-120"],
-    "excludeIf": {},
+    "excludeIf": {
+      "beremennost": ["beremenna", "gv"]
+    },
     "together": [],
     "images": [
       {
@@ -1631,6 +1674,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 215,
+    "priority": 3,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -1649,7 +1693,9 @@
     ],
     "components": [],
     "similar": ["fabao-101-ginseng-120", "fabao-101b-120"],
-    "excludeIf": {},
+    "excludeIf": {
+      "beremennost": ["beremenna", "gv"]
+    },
     "together": [],
     "courseNote": "Производитель советует чередовать с лосьоном 101B через день.",
     "images": [
@@ -1674,6 +1720,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 135,
+    "priority": 3,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -1708,6 +1755,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 160,
+    "priority": 3,
     "unitNames": ["упаковка", "упаковки", "упаковок"],
     "unitAcc": "упаковку",
     "daysPerUnit": 10,
@@ -1752,6 +1800,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 160,
+    "priority": 3,
     "unitNames": ["упаковка", "упаковки", "упаковок"],
     "unitAcc": "упаковку",
     "daysPerUnit": 10,
@@ -1796,6 +1845,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 125,
+    "priority": 3,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -1830,6 +1880,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 680,
+    "priority": 3,
     "unitNames": ["расчёска", "расчёски", "расчёсок"],
     "unitAcc": "расчёску",
     "daysPerUnit": null,
@@ -1864,6 +1915,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 215,
+    "priority": 3,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -1906,6 +1958,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 215,
+    "priority": 3,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -1949,6 +2002,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 215,
+    "priority": 3,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -1991,6 +2045,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 215,
+    "priority": 3,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -2034,6 +2089,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 87,
+    "priority": 3,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -2068,6 +2124,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 270,
+    "priority": 3,
     "unitNames": ["упаковка", "упаковки", "упаковок"],
     "unitAcc": "упаковку",
     "daysPerUnit": null,
@@ -2112,6 +2169,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 150,
+    "priority": 3,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -2154,6 +2212,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 95,
+    "priority": 3,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -2188,6 +2247,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 235,
+    "priority": 3,
     "unitNames": ["упаковка", "упаковки", "упаковок"],
     "unitAcc": "упаковку",
     "daysPerUnit": null,
@@ -2232,6 +2292,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 255,
+    "priority": 3,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -2274,6 +2335,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 41,
+    "priority": 3,
     "unitNames": ["брусок", "бруска", "брусков"],
     "daysPerUnit": null,
     "packs": [
@@ -2307,6 +2369,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 160,
+    "priority": 2,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -2341,6 +2404,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 105,
+    "priority": 2,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -2383,6 +2447,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 224,
+    "priority": 2,
     "unitNames": ["упаковка", "упаковки", "упаковок"],
     "unitAcc": "упаковку",
     "daysPerUnit": null,
@@ -2427,6 +2492,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 100,
+    "priority": 2,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -2461,6 +2527,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 140,
+    "priority": 2,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -2495,6 +2562,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 70,
+    "priority": 3,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -2537,6 +2605,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 60,
+    "priority": 3,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -2578,6 +2647,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 112,
+    "priority": 3,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [
@@ -2619,6 +2689,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 123,
+    "priority": 3,
     "unitNames": ["упаковка", "упаковки", "упаковок"],
     "unitAcc": "упаковку",
     "daysPerUnit": null,
@@ -2662,6 +2733,7 @@
     "inStock": true,
     "onOrder": true,
     "price": 60,
+    "priority": 3,
     "unitNames": ["флакон", "флакона", "флаконов"],
     "daysPerUnit": null,
     "packs": [

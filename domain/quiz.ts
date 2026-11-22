@@ -9,7 +9,16 @@ export type QuizFeatures = Readonly<Record<string, boolean>>;
 /** Что подбору нужно знать о товаре. */
 export type QuizProduct = Pick<
   Product,
-  'id' | 'visible' | 'inStock' | 'excludeIf' | 'packs' | 'pregnancySafe' | 'together'
+  | 'id'
+  | 'type'
+  | 'price'
+  | 'priority'
+  | 'visible'
+  | 'inStock'
+  | 'excludeIf'
+  | 'packs'
+  | 'pregnancySafe'
+  | 'together'
 >;
 
 export type Recommendation =
@@ -23,6 +32,10 @@ export type Recommendation =
       reasons: string[];
       note: string | null;
       addons: { productId: string; checked: boolean }[];
+      /** Ещё 2 видно сразу: по нашей выгоде, один — дешевле главного, если подходит (N114). */
+      alternates: string[];
+      /** «Показать ещё N подходящих» — по нашей выгоде. */
+      more: string[];
     }
   | {
       kind: 'advice';
@@ -113,10 +126,13 @@ const neverShown = (quiz: Quiz, qid: string, a: Answers): boolean => {
   );
 };
 
-/** Итог — совет — уже точно известен: правила выше уже не совпадут, это совпало. */
-const adviceDecided = (quiz: Quiz, a: Answers): boolean => {
+/**
+ * Итог уже точно известен: правила выше уже не совпадут, а это совпало и это совет или правило со stop
+ * (беременность, ГВ). Остальным правилам с товаром нужны все ответы — от них баллы и добавки.
+ */
+const decided = (quiz: Quiz, a: Answers): boolean => {
   for (const { when, result } of quiz.rules) {
-    if (matches(when, a)) return result.kind === 'advice';
+    if (matches(when, a)) return result.kind === 'advice' || result.stop === true;
     const dead = Object.entries(when).some(([q, opts]) =>
       a[q] !== undefined ? !opts.includes(a[q]) : neverShown(quiz, q, a),
     );
@@ -126,11 +142,11 @@ const adviceDecided = (quiz: Quiz, a: Answers): boolean => {
 };
 
 const isDone = (quiz: Quiz, a: Answers): boolean =>
-  adviceDecided(quiz, a) || visible(quiz, a).every((q) => a[q.id] !== undefined);
+  decided(quiz, a) || visible(quiz, a).every((q) => a[q.id] !== undefined);
 
 /** Сколько ещё вопросов в самом длинном пути до итога. */
 const longestRest = (quiz: Quiz, a: Answers, features: QuizFeatures): number => {
-  if (adviceDecided(quiz, a)) return 0;
+  if (decided(quiz, a)) return 0;
   const q = visible(quiz, a).find((x) => a[x.id] === undefined);
   if (!q) return 0;
   return (
@@ -170,7 +186,7 @@ const stepAfter = (
   afterId: string | null,
   features: QuizFeatures,
 ): QuizStep => {
-  if (afterId !== null && adviceDecided(quiz, a)) return { kind: 'done' };
+  if (afterId !== null && decided(quiz, a)) return { kind: 'done' };
   const vis = visible(quiz, a);
   const next =
     (afterId === null ? vis[0] : vis[vis.findIndex((q) => q.id === afterId) + 1]) ??
@@ -273,11 +289,60 @@ export const answerSummary = (quiz: Quiz, answers: Answers, features: QuizFeatur
     .join(', ');
 };
 
+type ProductRule = Extract<Quiz['rules'][number]['result'], { kind: 'product' }>;
+interface Fit {
+  product: QuizProduct;
+  /** Совпадения с ответами: 1 за то, что в правиле, + best + каждый boost. */
+  score: number;
+  focus: boolean;
+  /** Место в списке правила. */
+  order: number;
+}
+
+/** Отбор подходящих (N115): товары правила, которые можно предложить, с баллами за совпадение с ответами. */
+const fitting = (
+  quiz: Quiz,
+  result: ProductRule,
+  a: Answers,
+  products: readonly QuizProduct[],
+  focus: ReadonlySet<string>,
+): Fit[] =>
+  result.productIds.flatMap((pid, order) => {
+    const product = products.find((p) => p.id === pid);
+    if (!usable(quiz, product, a)) return [];
+    const boosts = quiz.boosts.filter((b) => matches(b.when, a) && b.productIds.includes(pid));
+    const best = result.best?.includes(pid) === true ? 1 : 0;
+    return [{ product, score: 1 + best + boosts.length, focus: focus.has(pid), order }];
+  });
+
+/**
+ * Порядок (N114): главный — больше баллов → фокус → приоритет → порядок в правиле;
+ * остальные — по нашей выгоде (приоритет → баллы → фокус → порядок). Видно 2: следующий и один дешевле главного.
+ */
+const rank = (fits: readonly Fit[]): { main: Fit; alternates: Fit[]; more: Fit[] } | null => {
+  const byFit = (x: Fit, y: Fit) =>
+    Number(y.focus) - Number(x.focus) ||
+    x.product.priority - y.product.priority ||
+    x.order - y.order;
+  const [main, ...others] = [...fits].sort((x, y) => y.score - x.score || byFit(x, y));
+  if (!main) return null;
+  const rest = others.sort(
+    (x, y) => x.product.priority - y.product.priority || y.score - x.score || byFit(x, y),
+  );
+  const cheaper = (f: Fit | undefined) => f !== undefined && f.product.price < main.product.price;
+  const [first] = rest;
+  const second = cheaper(first) ? rest[1] : (rest.find(cheaper) ?? rest[1]);
+  const alternates = [first, second].filter((f) => f !== undefined);
+  return { main, alternates, more: rest.filter((f) => !alternates.includes(f)) };
+};
+
+/** focus — товары акцента «Рекомендуем» (site.json → featured, N107): при равных баллах — первыми. */
 export const recommend = (
   quiz: Quiz,
   answers: Answers,
   products: readonly QuizProduct[],
   features: QuizFeatures,
+  focus: ReadonlySet<string> = new Set(),
 ): Recommendation => {
   const a = prune(quiz, answers, features);
   const byId = (id: string) => products.find((p) => p.id === id);
@@ -292,8 +357,12 @@ export const recommend = (
         productIds: (result.productIds ?? []).filter((pid) => usable(quiz, byId(pid), a)),
       };
     }
-    const product = result.productIds.map(byId).find((p) => usable(quiz, p, a));
-    if (!product) continue;
+    const ranked = rank(fitting(quiz, result, a, products, focus));
+    if (!ranked) continue;
+    const { product } = ranked.main;
+    // Добавки по ответам — первыми (обычно отмечены) и вместо товара того же типа из «Применяют вместе» (сняты, N58)
+    const answerAddons = quiz.addons.filter((ad) => matches(ad.when, a));
+    const addonTypes = answerAddons.map((ad) => byId(ad.productId)?.type);
     return {
       kind: 'product',
       rule: id,
@@ -302,20 +371,21 @@ export const recommend = (
         result.pack !== undefined && product.packs.some((k) => k.units === result.pack)
           ? result.pack
           : defaultPack(product),
-      reasons: result.reasons,
+      reasons: [...result.reasons, ...(quiz.productReasons[product.id] ?? [])].slice(0, 3),
       note: result.note ?? null,
-      // Сначала добавки по ответам (как в данных, обычно отмечены), потом «Применяют вместе» товара — сняты (N58)
       addons: [
-        ...quiz.addons
-          .filter((ad) => matches(ad.when, a))
-          .map(({ productId, checked }) => ({ productId, checked })),
-        ...(product.together ?? []).map((productId) => ({ productId, checked: false })),
+        ...answerAddons.map(({ productId, checked }) => ({ productId, checked })),
+        ...(product.together ?? [])
+          .filter((pid) => !addonTypes.includes(byId(pid)?.type))
+          .map((productId) => ({ productId, checked: false })),
       ].filter(
         (ad, i, all) =>
           ad.productId !== product.id &&
           all.findIndex((x) => x.productId === ad.productId) === i &&
           usable(quiz, byId(ad.productId), a),
       ),
+      alternates: ranked.alternates.map((f) => f.product.id),
+      more: ranked.more.map((f) => f.product.id),
     };
   }
   return { kind: 'advice', rule: null, ...quiz.fallback, productIds: [] };

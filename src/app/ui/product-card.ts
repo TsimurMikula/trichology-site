@@ -30,6 +30,9 @@ import { Photo } from './photo';
       @if (product().pregnancySafe) {
         <p class="safe">{{ safeLabel }}</p>
       }
+      @if (product().lactationSafe) {
+        <p class="safe">{{ lactationLabel }}</p>
+      }
       @if (product().inStock) {
         <p class="price">
           {{ price() }} <small>{{ unit() }}</small>
@@ -54,8 +57,9 @@ export class ProductCard {
   readonly mark = input(true);
 
   private readonly content = inject(Content);
-  /** «Можно при беременности и ГВ — по инструкции» (site.json, N58). */
+  /** «Можно при беременности» и «… при кормлении грудью» — по инструкции (site.json, N58, N115). */
   protected readonly safeLabel = this.content.site.pregnancySafeLabel;
+  protected readonly lactationLabel = this.content.site.lactationSafeLabel;
   protected readonly pickLabel = this.content.site.featured.label;
   protected readonly featured = computed(
     () => this.mark() && this.content.featured.has(this.product().id),

@@ -64,16 +64,21 @@
     },
     {
       "id": "beremennost",
-      "text": "Кормите грудью или ждёте ребёнка?",
-      "why": "По инструкции часть средств в это время нельзя — покажем те, что можно.",
+      "text": "Ждёте ребёнка или кормите грудью?",
+      "why": "Не все средства можно в это время. Покажем те, о которых производитель пишет «можно».",
       "showIf": {
         "pol": ["zhen"]
       },
       "options": [
         {
-          "id": "da",
-          "label": "Да — покажите, что можно",
-          "summary": "кормите грудью или ждёте ребёнка"
+          "id": "beremenna",
+          "label": "Жду ребёнка",
+          "summary": "ждёте ребёнка"
+        },
+        {
+          "id": "gv",
+          "label": "Кормлю грудью",
+          "summary": "кормите грудью"
         },
         {
           "id": "net",
@@ -194,13 +199,31 @@
     {
       "id": "beremennost",
       "when": {
-        "beremennost": ["da"]
+        "beremennost": ["beremenna"]
       },
       "result": {
-        "kind": "advice",
-        "title": "Что можно при беременности и кормлении",
-        "text": "Показываем только средства, которые по инструкции производителя можно применять при беременности и кормлении грудью. Перед применением посоветуйтесь с врачом.",
-        "productIds": ["dsd-3-4-10amp", "ttg-tri-energy-55-100"]
+        "kind": "product",
+        "stop": true,
+        "productIds": ["ttg-kofeptid-neurostab-100", "ttg-kofeptid-100"],
+        "reasons": [
+          "Показываем только средства, о которых производитель пишет, что их можно беременным"
+        ],
+        "note": "Перед применением покажите состав врачу, который ведёт беременность."
+      }
+    },
+    {
+      "id": "gv",
+      "when": {
+        "beremennost": ["gv"]
+      },
+      "result": {
+        "kind": "product",
+        "stop": true,
+        "productIds": ["ttg-kofeptid-neurostab-100", "ttg-kofeptid-100"],
+        "reasons": [
+          "Средств с пометкой «можно при кормлении» у нас пока нет — показываем те, что производитель разрешает беременным"
+        ],
+        "note": "О кормлении грудью производитель не пишет — ни запрета, ни разрешения. Покажите состав врачу, который вас ведёт."
       }
     },
     {
@@ -222,14 +245,14 @@
       },
       "result": {
         "kind": "product",
-        "productIds": ["kirkland-5"],
         "pack": 3,
-        "note": "По инструкции миноксидил — для кожи головы. На бороду его применяют не по инструкции; результат у всех разный, оценивают обычно через 3–4 месяца.",
+        "productIds": ["kirkland-5"],
         "reasons": [
           "Миноксидил 5 % — то, что чаще всего берут для бороды",
           "Курс 3 месяца: раньше изменения обычно не видны",
           "Дермароллер в подарок к курсу"
-        ]
+        ],
+        "note": "По инструкции миноксидил — для кожи головы. На бороду его применяют не по инструкции; результат у всех разный, оценивают обычно через 3–4 месяца."
       }
     },
     {
@@ -244,19 +267,6 @@
       }
     },
     {
-      "id": "rost-zhen",
-      "when": {
-        "cel": ["rost"],
-        "pol": ["zhen"]
-      },
-      "result": {
-        "kind": "advice",
-        "title": "Для роста у женщин — средства против выпадения",
-        "text": "Часть растворов для роста по инструкции — только для мужчин. Женщинам подходят средства против выпадения: они поддерживают волосы, пока те отрастают.",
-        "productIds": ["ttg-dna-peptide-100", "dsd-3-4-10amp"]
-      }
-    },
-    {
       "id": "rost-muzh",
       "when": {
         "cel": ["rost", "neznayu"],
@@ -266,12 +276,25 @@
       },
       "result": {
         "kind": "product",
-        "productIds": ["kirkland-5"],
-        "pack": 3,
+        "best": ["kirkland-5"],
+        "productIds": [
+          "kirkland-5",
+          "ttg-tri-energy-55-100",
+          "ttg-tri-energy-75-100",
+          "ttg-tri-energy-35-100",
+          "ttg-dna-peptide-100",
+          "dsd-3-4-10amp",
+          "dsd-3-4-4-100",
+          "dsd-9-4-10amp",
+          "dsd-3-4-5a-3x35",
+          "trichoprotector-kopyrrol-5-100",
+          "trichoprotector-kopyrrol-2-100",
+          "trichoprotector-kopyrrol-plus-100",
+          "follicel-activator-50",
+          "nautilus-512-palmetto-100"
+        ],
         "reasons": [
-          "Когда волос постепенно становится меньше на макушке или висках, обычно выбирают миноксидил",
-          "Курс 3 месяца: раньше изменения обычно не видны",
-          "Дермароллер в подарок к курсу"
+          "Когда волос постепенно становится меньше на макушке или висках, обычно выбирают средства для роста"
         ]
       }
     },
@@ -282,11 +305,25 @@
       },
       "result": {
         "kind": "product",
-        "productIds": ["ttg-tri-energy-55-100", "dsd-3-4-10amp"],
+        "best": ["ttg-sos-100", "dsd-3-4-10amp"],
+        "productIds": [
+          "dsd-3-4-10amp",
+          "ttg-sos-100",
+          "ttg-dna-peptide-100",
+          "urto-750-100",
+          "ttg-polar-100",
+          "dsd-3-4-1-10amp",
+          "dsd-4-4-1-150",
+          "optima-tonic-12amp",
+          "follicel-lotion-120",
+          "myrica-steifolia-100",
+          "trichoprotector-kopyrrol-plus-100",
+          "hairmeet-serum-loss-10amp",
+          "nautilus-caffeine-100",
+          "nautilus-kopeksil-gel-50"
+        ],
         "reasons": [
-          "После стресса, родов или болезни волосы часто выпадают через 2–3 месяца — обычно это проходит",
-          "Лосьон поддерживает волосы, пока причина уходит",
-          "3 месяца — срок, за который обычно видны первые изменения"
+          "После стресса, родов или болезни волосы часто выпадают через 2–3 месяца — обычно это проходит, а средство поддерживает волосы, пока причина уходит"
         ]
       }
     },
@@ -297,10 +334,58 @@
       },
       "result": {
         "kind": "product",
-        "productIds": ["ttg-dna-peptide-100", "dsd-3-4-10amp"],
+        "productIds": [
+          "ttg-dna-peptide-100",
+          "urto-750-100",
+          "ttg-bio-energy-100",
+          "ttg-kofeptid-neurostab-100",
+          "ttg-kofeptid-100",
+          "ttg-active-neurostab-100",
+          "hairmeet-serum-growth-10amp",
+          "fabao-101-essence-120",
+          "follicel-lotion-120",
+          "follicel-activator-50",
+          "dsd-4-5-serum-50",
+          "dsd-4-4-10amp",
+          "myrica-steifolia-100",
+          "optima-lotion-100",
+          "nautilus-kopeksil-gel-50"
+        ],
         "reasons": [
-          "Лосьон для роста — производитель пишет, что он стимулирует рост волос; применяют курсом",
-          "3 месяца — срок, за который обычно видны первые изменения"
+          "Когда выпадения нет, а густоты хочется больше, выбирают средства для роста — их применяют курсом"
+        ]
+      }
+    },
+    {
+      "id": "rost",
+      "when": {
+        "cel": ["rost"]
+      },
+      "result": {
+        "kind": "product",
+        "productIds": [
+          "ttg-tri-energy-55-100",
+          "ttg-dna-peptide-100",
+          "ttg-tri-energy-75-100",
+          "ttg-tri-energy-35-100",
+          "urto-750-100",
+          "ttg-bio-energy-100",
+          "ttg-kofeptid-neurostab-100",
+          "ttg-kofeptid-100",
+          "dsd-3-4-10amp",
+          "dsd-9-4-10amp",
+          "dsd-3-4-5a-3x35",
+          "trichoprotector-kopyrrol-5-100",
+          "trichoprotector-kopyrrol-2-100",
+          "trichoprotector-kopyrrol-plus-100",
+          "follicel-activator-50",
+          "follicel-lotion-120",
+          "hairmeet-serum-growth-10amp",
+          "fabao-101-essence-120",
+          "nautilus-512-palmetto-100"
+        ],
+        "reasons": [
+          "Чтобы волосы отросли там, где их стало меньше, выбирают средства для роста — их применяют курсом"
         ]
       }
     },
@@ -309,17 +394,160 @@
       "when": {},
       "result": {
         "kind": "product",
-        "productIds": ["ttg-tri-energy-55-100", "dsd-3-4-10amp"],
+        "productIds": [
+          "dsd-3-4-10amp",
+          "ttg-tri-energy-55-100",
+          "ttg-dna-peptide-100",
+          "urto-750-100",
+          "ttg-tri-energy-75-100",
+          "ttg-tri-energy-35-100",
+          "ttg-polar-100",
+          "dsd-3-4-1-10amp",
+          "dsd-3-4-2-100",
+          "dsd-3-4-4-100",
+          "dsd-3-4-3a-60",
+          "dsd-3-4-3b-10amp",
+          "dsd-3-4-5a-3x35",
+          "dsd-9-4-10amp",
+          "dsd-9-4-1-100",
+          "optima-tonic-12amp",
+          "optima-lotion-100",
+          "fabao-101b-120",
+          "fabao-101g-120",
+          "fabao-101-ginseng-120",
+          "hairmeet-serum-loss-10amp",
+          "trichoprotector-base-100",
+          "trichoprotector-kopyrrol-2-100",
+          "trichoprotector-kopyrrol-5-100",
+          "myrica-folikan-2x50",
+          "nautilus-512-palmetto-100",
+          "nautilus-kopeksil-gel-50",
+          "nautilus-kopeksil-cream-50"
+        ],
         "reasons": [
-          "Подходит, когда волосы выпадают сильнее обычного",
-          "3 месяца — срок, за который обычно видны первые изменения"
+          "Когда волосы выпадают сильнее обычного, начинают со средства против выпадения — курсом"
         ]
       }
     }
   ],
-  "addons": [],
+  "boosts": [
+    {
+      "when": {
+        "gde": ["vsya"]
+      },
+      "productIds": [
+        "dsd-3-4-10amp",
+        "urto-750-100",
+        "dsd-3-4-1-10amp",
+        "dsd-3-4-2-100",
+        "dsd-3-4-3a-60",
+        "dsd-3-4-3b-10amp",
+        "dsd-9-4-1-100",
+        "optima-tonic-12amp",
+        "trichoprotector-base-100",
+        "myrica-folikan-2x50",
+        "hairmeet-serum-loss-10amp",
+        "ttg-sos-100",
+        "nautilus-caffeine-100",
+        "ttg-dna-peptide-100"
+      ]
+    },
+    {
+      "when": {
+        "gde": ["makushka", "viski"]
+      },
+      "productIds": [
+        "ttg-tri-energy-55-100",
+        "trichoprotector-kopyrrol-5-100",
+        "trichoprotector-kopyrrol-2-100",
+        "trichoprotector-kopyrrol-plus-100",
+        "follicel-activator-50",
+        "dsd-9-4-10amp",
+        "dsd-3-4-5a-3x35",
+        "dsd-3-4-4-100",
+        "nautilus-512-palmetto-100",
+        "kirkland-5"
+      ]
+    },
+    {
+      "when": {
+        "cel": ["rost", "gusche"]
+      },
+      "productIds": ["ttg-dna-peptide-100", "urto-750-100", "ttg-bio-energy-100"]
+    },
+    {
+      "when": {
+        "kozha": ["zhirnaya"]
+      },
+      "productIds": [
+        "ttg-dna-peptide-100",
+        "fabao-101b-120",
+        "fabao-101g-120",
+        "hairmeet-serum-loss-10amp",
+        "hairmeet-serum-growth-10amp",
+        "dsd-3-4-4-100"
+      ]
+    },
+    {
+      "when": {
+        "kozha": ["suhaya"]
+      },
+      "productIds": ["ttg-polar-100", "fabao-101-ginseng-120"]
+    }
+  ],
+  "productReasons": {
+    "dsd-3-4-10amp": [
+      "Женщинам и мужчинам при гормональном и диффузном выпадении — так пишет производитель",
+      "Ампула — точная доза: одной хватает на 2 нанесения"
+    ],
+    "ttg-tri-energy-55-100": [
+      "Копиррол 5,5 % — при заметном поредении, в том числе андрогенетическом",
+      "Мерная пипетка: доза по зонам — виски, темя, макушка"
+    ],
+    "ttg-dna-peptide-100": [
+      "Пептиды без миноксидила: по словам производителя, снижает выпадение и стимулирует рост",
+      "Для нормальной и жирной кожи головы"
+    ],
+    "urto-750-100": [
+      "При активном и длительном выпадении, для любого типа кожи головы",
+      "При активном выпадении — 3 раза в неделю"
+    ],
+    "ttg-polar-100": [
+      "Без спирта — для сухой и чувствительной кожи головы",
+      "Производитель пишет: уменьшает выпадение и поддерживает защитный барьер кожи"
+    ],
+    "ttg-sos-100": [
+      "Для острого выпадения: производитель пишет, что его задача — уменьшить выпадение, а стимуляторы роста в это время могут быть преждевременны"
+    ],
+    "ttg-kofeptid-neurostab-100": [
+      "Мягкий стимулятор без миноксидила: липосомальный кофеин и пептиды",
+      "С комплексом NeuroStab"
+    ],
+    "ttg-kofeptid-100": ["Мягкий стимулятор без миноксидила: липосомальный кофеин и пептиды"],
+    "kirkland-5": [
+      "Миноксидил 5 % — для роста волос на макушке; по инструкции — для мужчин",
+      "Дермароллер в подарок к курсу"
+    ],
+    "dsd-3-4-4-100": [
+      "Капиксил — при андрогенетическом и диффузном выпадении, так пишет дистрибьютор",
+      "По словам производителя, регулирует жирность и перхоть"
+    ],
+    "hairmeet-serum-loss-10amp": [
+      "При диффузном выпадении на фоне жирной кожи головы — так пишет продавец",
+      "Ампула — одно нанесение, раз в день"
+    ]
+  },
+  "addons": [
+    {
+      "when": {
+        "kozha": ["zhirnaya"]
+      },
+      "productId": "follicel-shampoo-250",
+      "checked": true
+    }
+  ],
   "pregnancyIf": {
-    "beremennost": ["da"]
+    "beremennost": ["beremenna", "gv"]
   },
   "adviceNote": "Решение о применении принимаете вы: прочитайте инструкцию на упаковке.",
   "disclaimer": "Подбор — по инструкциям производителя, это не диагноз.",

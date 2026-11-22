@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { validateContent, type ContentInput } from '../domain/content.ts';
+import { featuredIds } from '../domain/featured.ts';
 import {
   answerQuestion,
   encodeAnswers,
@@ -65,6 +66,12 @@ describe('подбор: перебор всех сочетаний ответо�
   const real = read('products') as Product[];
   const allOn = real.map((p) => ({ ...p, visible: true, inStock: true }));
   const features = read('features') as QuizFeatures;
+  const focus = featuredIds(
+    (read('site') as { featured: { on: 0 | 1; productIds: string[] } }).featured,
+  );
+  const pregnantOrNursing = (a: Answers) => ['beremenna', 'gv'].includes(a['beremennost'] ?? '');
+  const price = (products: readonly Product[], id: string) =>
+    products.find((x) => x.id === id)?.price ?? 0;
 
   for (const [name, products, flags] of [
     ['товары и флаги как в content/', real, features],
@@ -82,7 +89,9 @@ describe('подбор: перебор всех сочетаний ответо�
       expect(sets.length).toBeGreaterThan(20);
       for (const answers of sets) {
         const said = JSON.stringify(answers);
-        const rec = recommend(quiz, answers, products, flags);
+        const rec = recommend(quiz, answers, products, flags, focus);
+        // Итог без товара — только совет из правила (проплешины, борода без товара), не запасной
+        expect(rec.rule, `нет итога: ${said}`).not.toBeNull();
         // ?o= открывает тот же итог
         const o = encodeAnswers(quiz, answers, flags);
         expect(startQuiz(quiz, { cel: null, o }, flags).answers, said).toEqual(answers);
@@ -90,16 +99,40 @@ describe('подбор: перебор всех сочетаний ответо�
         const shown =
           rec.kind === 'advice'
             ? rec.productIds
-            : [rec.productId, ...rec.addons.map((a) => a.productId)];
+            : [
+                rec.productId,
+                ...rec.alternates,
+                ...rec.more,
+                ...rec.addons.map((a) => a.productId),
+              ];
+        if (rec.kind === 'product') {
+          const main = price(products, rec.productId);
+          // N114: у главного 2–3 причины; подходит товар дешевле главного — он среди двух видимых
+          expect(rec.reasons.length, `мало причин у ${rec.productId}: ${said}`).toBeGreaterThan(1);
+          expect(rec.reasons.length).toBeLessThan(4);
+          if (rec.more.some((id) => price(products, id) < main)) {
+            const visible = rec.alternates.some((id) => price(products, id) < main);
+            expect(visible, `нет «дешевле главного»: ${said}`).toBe(true);
+          }
+          // Строка запасного — «для чего» товара, о цене ни слова
+          for (const id of [...rec.alternates, ...rec.more]) {
+            const purpose = products.find((x) => x.id === id)?.purpose ?? '';
+            expect(purpose, `слова о цене у ${id}`).not.toMatch(
+              /BYN|дешев|дорож|(^|[^а-яё])цен|скидк/i,
+            );
+          }
+        }
         for (const id of shown) {
           const p = products.find((x) => x.id === id);
           expect(p?.visible && p.inStock, `${id} скрыт или нет в наличии: ${said}`).toBe(true);
-          if (answers['beremennost'] === 'da') {
-            expect(p?.pregnancySafe, `${id} без пометки при беременности: ${said}`).toBe(true);
+          if (pregnantOrNursing(answers)) {
+            expect(p?.pregnancySafe, `${id} без пометки при беременности и ГВ: ${said}`).toBe(true);
           }
           if (p?.type === 'minoxidil') {
             expect(answers['pol'], `миноксидил женщине: ${said}`).not.toBe('zhen');
-            expect(answers['beremennost'], `миноксидил при беременности: ${said}`).not.toBe('da');
+            expect(pregnantOrNursing(answers), `миноксидил при беременности и ГВ: ${said}`).toBe(
+              false,
+            );
           }
         }
       }
@@ -109,8 +142,8 @@ describe('подбор: перебор всех сочетаний ответо�
 
 describe('подбор: беременность в данных', () => {
   const quiz = read('quiz') as Quiz;
-  it('ответ «беременность» включает только товары с пометкой (pregnancyIf)', () => {
-    expect(quiz.pregnancyIf).toEqual({ beremennost: ['da'] });
+  it('«жду ребёнка» и «кормлю грудью» — только товары с пометкой (pregnancyIf, N115)', () => {
+    expect(quiz.pregnancyIf).toEqual({ beremennost: ['beremenna', 'gv'] });
   });
 });
 

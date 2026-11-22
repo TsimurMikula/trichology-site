@@ -17,6 +17,7 @@ const product = (patch: Partial<Product>): Product => ({
   visible: true,
   inStock: true,
   price: 95,
+  priority: 1,
   unitNames: ['флакон', 'флакона', 'флаконов'],
   daysPerUnit: 28,
   packs: [{ units: 1 }, { units: 3, price: 270, default: true, gift: 'Пипетка' }],

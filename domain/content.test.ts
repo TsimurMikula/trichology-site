@@ -31,7 +31,8 @@ const valid = (): ContentInput => ({
     about: 'Средства для волос.',
     sections: [{ id: 'vypadenie', title: 'Против выпадения', path: '/protiv-vypadeniya' }],
     payLine: 'Оплата на почте при получении. Доставка {delivery.price} BYN.',
-    pregnancySafeLabel: 'Можно при беременности и ГВ — по инструкции',
+    pregnancySafeLabel: 'Можно при беременности — по инструкции',
+    lactationSafeLabel: 'Можно при кормлении грудью — по инструкции',
     featured: { on: 1, label: 'Рекомендуем', productIds: ['lotion-x-100'] },
     quizHint: {
       title: 'Не знаете, с чего начать?',
@@ -119,6 +120,8 @@ const valid = (): ContentInput => ({
         result: { kind: 'product', productIds: ['lotion-x-100'], pack: 3, reasons: ['Подходит'] },
       },
     ],
+    boosts: [{ when: { pol: ['muzh'] }, productIds: ['lotion-x-100'] }],
+    productReasons: { 'lotion-x-100': ['Факт из инструкции'] },
     addons: [{ when: { pol: ['muzh'] }, productId: 'serum-x-12', checked: true }],
     adviceNote: 'Решение — ваше.',
     disclaimer: 'Это не диагноз.',
@@ -199,6 +202,7 @@ const valid = (): ContentInput => ({
       visible: true,
       inStock: true,
       price: 95,
+      priority: 1,
       unitNames: ['флакон', 'флакона', 'флаконов'],
       daysPerUnit: 28,
       packs: [{ units: 1 }, { units: 3, price: 270, default: true }, { units: 6, price: 510 }],
@@ -219,6 +223,7 @@ const valid = (): ContentInput => ({
       visible: true,
       inStock: true,
       price: 120,
+      priority: 1,
       unitNames: ['флакон', 'флакона', 'флаконов'],
       daysPerUnit: null,
       packs: [{ units: 1, default: true }],
@@ -838,6 +843,22 @@ describe('validateContent — подбор (задача 06)', () => {
         c.quiz.addons[0]!.productId = 'net-dobavki';
       }),
     ).toContain('net-dobavki');
+  });
+
+  it('баллы, «лучшие в правиле» и причины товара — на существующие товары и вопросы (N115)', () => {
+    expect(errorsOf((c) => (c.quiz.boosts[0]!.productIds = ['net-v-balle']))).toContain(
+      'net-v-balle',
+    );
+    expect(errorsOf((c) => (c.quiz.boosts[0]!.when = { pol: ['drugoe'] }))).toContain('drugoe');
+    expect(errorsOf((c) => (c.quiz.productReasons = { 'net-prichiny': ['Факт'] }))).toContain(
+      'net-prichiny',
+    );
+    expect(
+      errorsOf((c) => {
+        const rule = c.quiz.rules[1]!;
+        if (rule.result.kind === 'product') rule.result.best = ['serum-x-12'];
+      }),
+    ).toContain('serum-x-12');
   });
 
   it('условия правил и добавок — существующие вопросы и варианты', () => {

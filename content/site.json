@@ -20,7 +20,8 @@
     }
   ],
   "payLine": "Оплата на почте при получении. Доставка {delivery.price} BYN, от {delivery.freeFrom} BYN — бесплатно.",
-  "pregnancySafeLabel": "Можно при беременности и ГВ — по инструкции",
+  "pregnancySafeLabel": "Можно при беременности — по инструкции",
+  "lactationSafeLabel": "Можно при кормлении грудью — по инструкции",
   "featured": {
     "on": 1,
     "label": "Рекомендуем",

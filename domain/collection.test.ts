@@ -14,6 +14,7 @@ const product = (id: string, patch: Partial<Product> = {}): Product => ({
   visible: true,
   inStock: true,
   price: 10,
+  priority: 1,
   unitNames: ['шт', 'шт', 'шт'],
   daysPerUnit: null,
   packs: [{ units: 1, default: true }],
