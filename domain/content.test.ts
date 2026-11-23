@@ -84,7 +84,13 @@ const valid = (): ContentInput => ({
     confirmation: 'Заказ {number} на {total} BYN, доставка {delivery.price} BYN.',
     fallback: '{items}. {name}, {phone}.',
   },
-  features: { promo: true, remindRefill: true, boroda: true, saveQuizToTelegram: true },
+  features: {
+    promo: true,
+    remindRefill: true,
+    boroda: true,
+    saveQuizToTelegram: true,
+    officePicker: true,
+  },
   quiz: {
     seo: { title: 'Подбор средства', description: 'Шесть вопросов — и подходящее средство.' },
     questions: [

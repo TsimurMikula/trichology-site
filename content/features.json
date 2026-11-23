@@ -2,5 +2,6 @@
   "promo": true,
   "remindRefill": true,
   "boroda": true,
-  "saveQuizToTelegram": true
+  "saveQuizToTelegram": true,
+  "officePicker": true
 }

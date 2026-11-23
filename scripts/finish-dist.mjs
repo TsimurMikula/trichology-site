@@ -33,6 +33,8 @@ const cacheRules = [
   ['/*.js', 'public, max-age=31536000, immutable'],
   ['/*.css', 'public, max-age=31536000, immutable'],
   ['/fonts/*', 'public, max-age=2592000'],
+  // Список отделений Белпочты (тикет 13): без хеша, обновляется раз в 1–3 месяца — сутки кэша хватит.
+  ['/data/*', 'public, max-age=86400'],
 ].map(([path, value]) => `${path}\n  Cache-Control: ${value}`);
 writeFileSync(`${dir}/_headers`, `/*\n${headerLines.join('\n')}\n${cacheRules.join('\n')}\n`);
 

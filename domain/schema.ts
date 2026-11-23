@@ -294,6 +294,8 @@ export const featuresSchema = v.strictObject({
   boroda: v.boolean(),
   /** «Сохранить подбор в Telegram» на итоге подбора. */
   saveQuizToTelegram: v.boolean(),
+  /** Выбор отделения Белпочты по городу в `/zakaz` (тикет 13): список — `belpost-offices.json`. */
+  officePicker: v.boolean(),
 });
 
 const blockTitle = v.optional(text);

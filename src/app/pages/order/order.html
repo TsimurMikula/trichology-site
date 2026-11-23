@@ -108,6 +108,10 @@
       }
     </div>
 
+    @if (features.officePicker) { @defer (on idle) {
+    <app-office-picker [query]="city()" [index]="index()" (picked)="pickOffice($event)" />
+    } }
+
     <div class="field">
       <label for="order-index">Индекс (необязательно)</label>
       <input

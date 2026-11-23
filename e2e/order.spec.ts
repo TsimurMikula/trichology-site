@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { KIRKLAND, fillRecipient, watchCsp } from './helpers';
+import { KIRKLAND, fillRecipient, submitOrder, watchCsp } from './helpers';
 
 /** Заказ — на Kirkland: курс 3 шт. = 150 BYN, ниже порога бесплатной доставки, суммы целые. */
 const KIRKLAND_NAME = 'Миноксидил 5 % Kirkland, 60 мл';
@@ -161,5 +161,68 @@ test.describe('защита /api/order', () => {
     });
     expect(response.status()).toBe(409);
     expect(await response.json()).toEqual({ total: 15500 });
+  });
+});
+
+test.describe('выбор отделения Белпочты (тикет 13)', () => {
+  const FILE = /\/data\/belpost-offices\.json$/;
+
+  test('список грузится, только когда начали вводить город; выбрали — индекс и город подставились', async ({
+    page,
+  }) => {
+    let loads = 0;
+    page.on('request', (r) => {
+      if (r.url().endsWith('/data/belpost-offices.json')) loads++;
+    });
+    await startOrder(page);
+    await page.waitForLoadState('networkidle');
+    expect(loads).toBe(0);
+    await expect(page.getByLabel('Отделение Белпочты')).toHaveCount(0);
+
+    await page.getByLabel('Город или населённый пункт').fill('смолев');
+    const office = page.getByLabel('Отделение Белпочты');
+    await expect(office).toBeVisible();
+    expect(loads).toBe(1);
+    await office.selectOption({ label: '222202 — ул. Центральная, 20Б' });
+    await expect(page.getByLabel('Город или населённый пункт')).toHaveValue('Смолевичи');
+    await expect(page.getByLabel('Индекс (необязательно)')).toHaveValue('222202');
+    await expect(office).toHaveValue(/^222202\|/);
+
+    await page.getByLabel('Имя и фамилия').fill('Иванова Анна');
+    await page.getByLabel('Телефон').fill('80291234567');
+    const body = (await submitOrder(page)) as unknown as { office: Record<string, string> };
+    expect(body.office).toEqual({ city: 'Смолевичи', index: '222202' });
+  });
+
+  test('одноимённые деревни разных районов не путаются: список сгруппирован по району', async ({
+    page,
+  }) => {
+    await startOrder(page);
+    await page.getByLabel('Город или населённый пункт').fill('Заречье');
+    const groups = page.getByLabel('Отделение Белпочты').locator('optgroup');
+    await expect(groups.first()).toBeAttached();
+    expect(await groups.count()).toBeGreaterThan(1);
+    await expect(groups.first()).toHaveAttribute('label', /обл\./);
+  });
+
+  test('города нет в списке — подсказка, поля остаются; заказ можно оформить', async ({ page }) => {
+    await startOrder(page);
+    await page.getByLabel('Город или населённый пункт').fill('Нептун');
+    await expect(page.getByText('Такого города в списке нет')).toBeVisible();
+    await expect(page.getByLabel('Отделение Белпочты')).toHaveCount(0);
+    await page.getByLabel('Индекс (необязательно)').fill('222201');
+    await page.getByLabel('Имя и фамилия').fill('Иванова Анна');
+    await page.getByLabel('Телефон').fill('80291234567');
+    const body = (await submitOrder(page)) as unknown as { office: Record<string, string> };
+    expect(body.office).toEqual({ city: 'Нептун', index: '222201' });
+  });
+
+  test('список не открылся (нет сети) — молча, форма работает как раньше', async ({ page }) => {
+    await page.route(FILE, (route) => route.abort());
+    await startOrder(page);
+    await page.getByLabel('Город или населённый пункт').fill('Минск');
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByLabel('Отделение Белпочты')).toHaveCount(0);
+    await expect(page.getByLabel('Индекс (необязательно)')).toBeVisible();
   });
 });

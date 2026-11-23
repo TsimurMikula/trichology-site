@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { validateContent, type ContentInput } from '../domain/content.ts';
 import { featuredIds } from '../domain/featured.ts';
+import { REGIONS, findOffices, parseOffices } from '../domain/offices.ts';
 import {
   answerQuestion,
   encodeAnswers,
@@ -165,4 +166,20 @@ describe('чипы подбора на главной (home.json → quizChips)'
       expect(state.answers).toEqual({ [quiz.questions[0]!.id]: cel });
     },
   );
+});
+
+describe('отделения Белпочты (belpost-offices.json, тикет 13)', () => {
+  const offices = parseOffices(read('belpost-offices'));
+
+  it('файл читается, отделений тысячи, область у каждого из семи + Минск', () => {
+    expect(offices).not.toBeNull();
+    expect(offices?.length).toBeGreaterThan(2000);
+    for (const office of offices ?? []) expect(REGIONS).toContain(office.region);
+  });
+
+  it('находится крупный город и маленькая деревня; вес файла не растёт сверх 300 КБ', () => {
+    expect(findOffices(offices ?? [], 'Минск').offices.length).toBeGreaterThan(50);
+    expect(findOffices(offices ?? [], 'Смолевичи').offices.length).toBeGreaterThan(0);
+    expect(readFileSync('content/belpost-offices.json').length).toBeLessThan(300 * 1024);
+  });
 });

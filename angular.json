@@ -27,6 +27,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "belpost-offices.json",
+                "input": "content",
+                "output": "data"
               }
             ],
             "styles": ["src/styles.css"],

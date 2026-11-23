@@ -47,6 +47,18 @@ test.describe('доступность (axe)', () => {
     expect(await audit(page)).toEqual([]);
   });
 
+  test('заказ: выбор отделения Белпочты', async ({ page }) => {
+    await page.goto(LOTION);
+    await page.waitForLoadState('networkidle');
+    await page.getByRole('link', { name: 'Заказать' }).first().click();
+    await expect(page).toHaveURL(/\/zakaz$/);
+    await page.getByLabel('Город или населённый пункт').fill('Смолев');
+    await expect(page.getByLabel('Отделение Белпочты')).toBeVisible();
+    expect(await audit(page)).toEqual([]);
+    await page.getByLabel('Отделение Белпочты').selectOption({ index: 1 });
+    expect(await audit(page)).toEqual([]);
+  });
+
   test('подбор: вопрос и итог', async ({ page }) => {
     await page.goto('/podbor?cel=rost');
     await page.waitForLoadState('networkidle');

@@ -246,3 +246,11 @@ app-order .when {
 app-order .calm {
   margin-top: var(--space-4);
 }
+
+/* Выбор отделения Белпочты (тикет 13): тот же вид, что у выбора фасовки, но во всю ширину и 16 px */
+app-order .field select.pack {
+  display: block;
+  width: 100%;
+  min-height: var(--control-height);
+  font: 400 var(--fs-body) / 1.3 var(--font);
+}

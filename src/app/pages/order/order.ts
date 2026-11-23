@@ -41,6 +41,7 @@ import { Draft, LAST_ORDER_KEY } from '../../core/draft';
 import { features, messages, promos } from '../../core/order-data';
 import { Seo } from '../../core/seo';
 import { StickyBar } from '../../ui/sticky-bar';
+import { OfficePicker, type PickedOffice } from './office-picker';
 import { mountTurnstile, type TurnstileHandle } from './turnstile';
 
 /** Что видит покупатель после ответа сервера (server.md §6). */
@@ -53,7 +54,7 @@ type Problem =
 /** Оформление заказа /zakaz: позиции из черновика, получатель, отделение, промокод, итог. */
 @Component({
   selector: 'app-order',
-  imports: [RouterLink, StickyBar],
+  imports: [OfficePicker, RouterLink, StickyBar],
   templateUrl: './order.html',
 })
 export class Order {
@@ -226,6 +227,15 @@ export class Order {
         Object.fromEntries(Object.entries(errors).filter(([k]) => k !== field)),
       );
     }
+  }
+
+  /** Выбрали отделение в списке: город и индекс подставляются сами, их ошибки снимаются. */
+  protected pickOffice({ city, index }: PickedOffice): void {
+    this.city.set(city);
+    this.index.set(index);
+    this.errors.update((errors) =>
+      Object.fromEntries(Object.entries(errors).filter(([k]) => k !== 'city' && k !== 'index')),
+    );
   }
 
   protected value(event: Event): string {
