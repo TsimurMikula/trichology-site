@@ -7,7 +7,7 @@
     "dev:site": "ng serve --proxy-config proxy.conf.json",
     "dev:api": "wrangler d1 migrations apply gustota-test --local --env test && wrangler dev --env test --port 8787",
     "e2e:api": "node -e \"require('fs').rmSync('.wrangler/e2e',{recursive:true,force:true})\" && wrangler d1 migrations apply gustota-test --local --env test --persist-to .wrangler/e2e && wrangler dev --env test --port 8787 --persist-to .wrangler/e2e",
-    "build": "vitest run content && node scripts/images.ts && ng build && node scripts/finish-dist.mjs && node --import ./scripts/ts-resolve.mjs scripts/sitemap.ts && node --import ./scripts/ts-resolve.mjs scripts/check-dist.ts",
+    "build": "vitest run content && node scripts/images.ts && ng build && node scripts/finish-dist.mjs && node --import ./scripts/ts-resolve.mjs scripts/sitemap.ts && node --import ./scripts/ts-resolve.mjs scripts/feed.ts && node --import ./scripts/ts-resolve.mjs scripts/check-dist.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",

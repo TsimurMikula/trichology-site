@@ -82,6 +82,8 @@ const issuesOf = (prefix: string, result: v.SafeParseResult<v.GenericSchema>): s
         return `${path}: ${issue.message}`;
       });
 
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 const walkStrings = (value: unknown, path: string, visit: (text: string, path: string) => void) => {
   if (typeof value === 'string') visit(value, path);
   else if (Array.isArray(value)) {
@@ -477,6 +479,17 @@ const checkCollections = ({
       if (!brands.has(brand)) errors.push(`${at}: бренда «${brand}» нет ни у одного товара`);
     }
   });
+  // Бренд с ≥ 2 видимыми товарами получает свою страницу (задача 14); с одним — только карточка
+  const countByBrand = new Map<string, number>();
+  for (const p of products.filter((x) => x.visible)) {
+    countByBrand.set(p.brand, (countByBrand.get(p.brand) ?? 0) + 1);
+  }
+  const withPage = new Set(collections.flatMap((c) => c.filter.brand ?? []));
+  for (const [brand, count] of countByBrand) {
+    if (count >= 2 && !withPage.has(brand)) {
+      errors.push(`бренд «${brand}»: ${String(count)} товара, нет подборки`);
+    }
+  }
   const { groups, links } = site.catalog;
   for (const path of [...groups, ...links.flatMap((f) => f.paths)]) {
     if (!paths.has(path)) errors.push(`site.catalog: нет подборки «${path}»`);
@@ -659,11 +672,15 @@ export const validateContent = (content: ContentInput): string[] => {
     ),
   );
 
-  const known = new Set(Object.keys(textVars(delivery)));
+  const known = new Set(Object.keys(textVars(delivery, site.name)));
+  const handwritten = new RegExp(`—\\s*${escapeRegExp(site.name)}$|«${escapeRegExp(site.name)}»`);
   const knownInMessages = new Set([...known, ...ORDER_VARS]);
   walkStrings(content, 'content', (text, path) => {
     for (const word of STOP_WORDS) {
       if (word.test(text)) errors.push(`${path}: стоп-слово D53 (${String(word)})`);
+    }
+    if (path !== 'content.site.name' && handwritten.test(text)) {
+      errors.push(`${path}: название «${site.name}» вписано руками, пишите {shop}`);
     }
     const allowed = path.startsWith('content.messages.') ? knownInMessages : known;
     for (const name of placeholdersIn(text)) {

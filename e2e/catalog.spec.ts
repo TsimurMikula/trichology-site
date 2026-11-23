@@ -363,4 +363,23 @@ test.describe('поисковые файлы', () => {
     expect(robots).toContain('Clean-param: kol&promo');
     expect(robots).toContain('Sitemap: https://gustota.by/sitemap.xml');
   });
+  test('feed.yml — YML для Директа: товары в BYN, скрытых нет (задача 14)', async ({ request }) => {
+    const res = await request.get('/feed.yml');
+    expect(res.status()).toBe(200);
+    const xml = await res.text();
+    expect(xml).toContain('<yml_catalog date="');
+    expect(xml).toContain('<currency id="BYN" rate="1"/>');
+    expect(xml).toContain('<url>https://gustota.by/tovar/');
+    expect(xml).toContain('<picture>https://gustota.by/img/');
+    expect(xml.match(/<offer /g)?.length).toBeGreaterThan(50);
+  });
+
+  test('название магазина в заголовках — из site.json через {shop} (N113)', async ({ page }) => {
+    await page.goto('/kontakty');
+    await expect(page).toHaveTitle('Контакты — Густота');
+    await page.goto('/tovary');
+    await expect(page).toHaveTitle(/ — Густота$/);
+    await page.goto('/podbor');
+    await expect(page).toHaveTitle(/ — Густота$/);
+  });
 });

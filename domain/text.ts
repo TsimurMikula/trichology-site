@@ -2,8 +2,9 @@ import type { Delivery } from './schema';
 
 export type TextVars = Readonly<Record<string, string>>;
 
-/** Числа из настроек, которые можно ставить в тексты: «{delivery.price}». */
-export const textVars = (delivery: Delivery): TextVars => ({
+/** Подстановки в тексты: числа из настроек («{delivery.price}») и название магазина («{shop}», N113). */
+export const textVars = (delivery: Delivery, shop: string): TextVars => ({
+  shop,
   'delivery.price': String(delivery.price),
   'delivery.freeFrom': String(delivery.freeFrom),
   'delivery.handlingDays': String(delivery.handlingDays),

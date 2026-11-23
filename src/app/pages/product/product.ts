@@ -82,13 +82,14 @@ export class Product {
   /** «Не уверены?» → подбор; `ot` — откуда начали (не utm, N39). */
   protected readonly quizParams = { ot: 'tovar' };
   protected readonly delivery = this.content.delivery;
+  private readonly vars = textVars(this.delivery, this.content.site.name);
 
   protected readonly product = computed(() => {
     const found = this.catalog.bySlug(this.slug());
     if (!found) throw new Error(`Нет товара «${this.slug()}»`);
-    return fillTexts(found, textVars(this.delivery));
+    return fillTexts(found, this.vars);
   });
-  protected readonly copy = computed(() => fillTexts(this.texts(), textVars(this.delivery)));
+  protected readonly copy = computed(() => fillTexts(this.texts(), this.vars));
 
   protected readonly path = computed(() => `/tovar/${this.product().slug}`);
   protected readonly section = computed(() => this.content.section(this.product().section));

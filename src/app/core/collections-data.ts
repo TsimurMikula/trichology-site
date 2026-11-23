@@ -3,9 +3,9 @@
 import collectionsJson from '../../../content/collections.json';
 import type { Collection } from '../../../domain/schema';
 import { fillTexts, textVars } from '../../../domain/text';
-import { delivery } from './site-data';
+import { delivery, site } from './site-data';
 
 export const collections = /* @__PURE__ */ fillTexts(
   collectionsJson as unknown as readonly Collection[],
-  /* @__PURE__ */ textVars(delivery),
+  /* @__PURE__ */ textVars(delivery, site.name),
 );

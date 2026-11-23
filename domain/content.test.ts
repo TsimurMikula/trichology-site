@@ -194,6 +194,14 @@ const valid = (): ContentInput => ({
       faq: [],
       seo: { title: 'Сыворотки', description: 'Описание подборки' },
     },
+    {
+      path: '/brend-x',
+      filter: { brand: ['Бренд'] },
+      h1: 'Бренд',
+      intro: 'Вступление.',
+      faq: [],
+      seo: { title: 'Бренд', description: 'Описание подборки' },
+    },
   ],
   products: [
     {
@@ -475,6 +483,32 @@ describe('validateContent', () => {
         c.site.payLine = 'Доставка {delivery.cost}';
       }),
     ).toContain('delivery.cost');
+  });
+
+  it('название магазина не вписывают руками — только {shop} (N113)', () => {
+    expect(
+      errorsOf((c) => {
+        c.home.seo.title = 'Главная — Магазин';
+      }),
+    ).toContain('content.home.seo.title: название «Магазин» вписано руками, пишите {shop}');
+    expect(
+      errorsOf((c) => {
+        c.home.seo.title = 'Главная — {shop}';
+      }),
+    ).toBe('');
+    expect(
+      errorsOf((c) => {
+        c.home.seo.description = '«Магазин» — интернет-магазин';
+      }),
+    ).toContain('вписано руками');
+  });
+
+  it('у бренда с двумя видимыми товарами должна быть страница-подборка (задача 14)', () => {
+    expect(
+      errorsOf((c) => {
+        c.collections = c.collections.filter((x) => x.path !== '/brend-x');
+      }),
+    ).toContain('бренд «Бренд»: 2 товара, нет подборки');
   });
 
   it('ошибка схемы: не число вместо цены', () => {

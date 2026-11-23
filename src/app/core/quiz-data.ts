@@ -3,6 +3,9 @@
 import featuresJson from '../../../content/features.json';
 import quizJson from '../../../content/quiz.json';
 import type { Features, Quiz } from '../../../domain/schema';
+import { fillTexts, textVars } from '../../../domain/text';
+import { delivery, site } from './site-data';
 
-export const quiz = quizJson as unknown as Quiz;
+/** «{shop}» в заголовках заполнен названием из `site.json` (N113). */
+export const quiz = fillTexts(quizJson as unknown as Quiz, textVars(delivery, site.name));
 export const features: Features = featuresJson;

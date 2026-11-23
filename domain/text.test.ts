@@ -14,7 +14,7 @@ const delivery: Delivery = {
 };
 
 describe('fill', () => {
-  const vars = textVars(delivery);
+  const vars = textVars(delivery, 'Магазин');
 
   it('подставляет значение из настроек', () => {
     expect(fill('Доставка {delivery.price} BYN', vars)).toBe('Доставка 5 BYN');
@@ -35,6 +35,14 @@ describe('fill', () => {
   });
 });
 
+describe('{shop} — название магазина (N113)', () => {
+  it('подставляется из названия, переданного в textVars', () => {
+    const vars = textVars(delivery, 'Новое имя');
+    expect(fill('Контакты — {shop}', vars)).toBe('Контакты — Новое имя');
+    expect(fillTexts({ t: ['«{shop}»'] }, vars)).toEqual({ t: ['«Новое имя»'] });
+  });
+});
+
 describe('placeholdersIn', () => {
   it('находит все подстановки', () => {
     expect(placeholdersIn('a {x.y} b {z}')).toEqual(['x.y', 'z']);
@@ -42,7 +50,7 @@ describe('placeholdersIn', () => {
 });
 
 describe('fillTexts', () => {
-  const vars = textVars(delivery);
+  const vars = textVars(delivery, 'Магазин');
 
   it('заполняет строки во вложенных объектах и массивах, остальное не трогает', () => {
     const data = {
