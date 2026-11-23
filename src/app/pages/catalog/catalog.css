@@ -61,8 +61,16 @@ app-catalog .links-row {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-3);
+  align-items: center;
   margin-top: var(--space-3);
   font-size: var(--fs-small);
+}
+
+/* Зона нажатия ≥ 24 px (WCAG 2.5.8, Lighthouse target-size) */
+app-catalog .links-row a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
 }
 
 app-catalog .links-row:first-of-type {

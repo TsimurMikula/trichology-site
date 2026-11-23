@@ -93,12 +93,14 @@
   </div>
 </dialog>
 
-<!-- По цене — один список без заголовка (N120) -->
-@for (group of groups(); track group.title) { @if (group.title) { @if (level() === 2) {
+<!-- По цене — один список без видимого заголовка (N120); в каталоге — скрытый h2: карточки — h3 -->
+@for (group of groups(); track group.title) { @if (!group.title) { @if (level() === 2) {
+<h2 class="visually-hidden">{{ sort() === 'deshevle' ? 'Сначала дешевле' : 'Сначала дороже' }}</h2>
+} } @else if (level() === 2) {
 <h2 class="block-title">{{ group.title }}</h2>
 } @else {
 <h3 class="block-title">{{ group.title }}</h3>
-} }
+}
 <div class="cards">
   @for (product of group.products; track product.id) {
   <app-product-card [product]="product" />

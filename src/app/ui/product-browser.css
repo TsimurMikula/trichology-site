@@ -156,7 +156,8 @@ app-product-browser .block-title {
 app-product-browser .bar + .block-title,
 app-product-browser .picked + .block-title,
 app-product-browser .sheet + .block-title,
-app-product-browser .sheet + .cards {
+app-product-browser .sheet + .cards,
+app-product-browser .visually-hidden + .cards {
   margin-top: var(--space-5);
 }
 
@@ -194,6 +195,16 @@ app-product-browser .sort select {
   color: inherit;
   font: 700 0.9375rem / 1.2 var(--font);
   cursor: pointer;
+}
+
+/* Заголовок только для чтения с экрана (порядок по цене, N120) */
+app-product-browser .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 app-product-browser .none {
