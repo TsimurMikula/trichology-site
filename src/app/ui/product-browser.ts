@@ -62,6 +62,8 @@ export class ProductBrowser {
   protected readonly view = computed(() => facetView(this.facets, this.products, this.selection()));
   /** Порядок `?sort=` (N120): как и выбор — из адреса после показа. */
   protected readonly sort = signal<SortOrder>('rekomenduem');
+  /** Список порядка открыли пальцем или мышью — без рамки фокуса; с клавиатуры — с рамкой (N120). */
+  protected readonly sortByPointer = signal(false);
   private readonly featured = inject(Content).featured;
   /**
    * «Рекомендуем» — группы по типу, товары акцента (N107) первыми в каждой; акцент выключен — порядок файла.

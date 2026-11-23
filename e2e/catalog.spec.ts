@@ -231,6 +231,27 @@ test.describe('фильтры каталога (N105, ADR 0010)', () => {
     await expect(page.locator('app-catalog h2.block-title')).toHaveCount(0);
   });
 
+  test('порядок: рамка фокуса — вокруг всей кнопки и только с клавиатуры; после нажатия пальцем её нет', async ({
+    page,
+  }) => {
+    await page.goto('/tovary');
+    await page.waitForLoadState('networkidle');
+    const sort = page.getByLabel('Порядок товаров');
+    const box = page.locator('app-product-browser label.sort');
+    await sort.click();
+    await sort.selectOption('deshevle');
+    await expect(page).toHaveURL(/\?sort=deshevle$/);
+    await expect(sort).toBeFocused();
+    await expect(box).toHaveCSS('outline-style', 'none');
+    await expect(sort).toHaveCSS('outline-style', 'none');
+    // с клавиатуры: с «Фильтры» по Tab — рамка у всей кнопки (значок + слово + стрелка)
+    await page.getByRole('button', { name: 'Фильтры', exact: true }).focus();
+    await page.keyboard.press('Tab');
+    await expect(sort).toBeFocused();
+    await expect(box).toHaveCSS('outline-style', 'solid');
+    await expect(sort).toHaveCSS('outline-style', 'none');
+  });
+
   test('ссылка с порядком открывает его; неизвестный порядок — «Рекомендуем»', async ({ page }) => {
     await page.goto('/tovary?sort=dorozhe');
     await expect(page.getByLabel('Порядок товаров')).toHaveValue('dorozhe');

@@ -12,7 +12,15 @@
     @if (picked() > 0) { Найдено {{ found() }} } @else { {{ found() }} }
   </p>
   <!-- Порядок (N120): системный список — на телефоне 2 нажатия, доступен без доработок -->
-  <label class="sort">
+  <!-- Рамка фокуса — вокруг всего (значок + слово + стрелка) и только с клавиатуры: у select Chrome
+       рисует :focus-visible и после нажатия пальцем, и она оставалась после выбора -->
+  <label
+    class="sort"
+    [class.by-pointer]="sortByPointer()"
+    (pointerdown)="sortByPointer.set(true)"
+    (keydown)="sortByPointer.set(false)"
+    (focusout)="sortByPointer.set(false)"
+  >
     <svg viewBox="0 0 20 20" aria-hidden="true">
       <path d="M6 15V4M3 7l3-3 3 3M14 5v11M11 13l3 3 3-3" />
     </svg>

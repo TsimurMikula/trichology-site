@@ -166,6 +166,8 @@ app-product-browser .sort {
   display: inline-flex;
   flex: none;
   align-items: center;
+  padding-left: var(--space-2);
+  border-radius: var(--radius-control);
   color: var(--ink);
 }
 
@@ -195,6 +197,16 @@ app-product-browser .sort select {
   color: inherit;
   font: 700 0.9375rem / 1.2 var(--font);
   cursor: pointer;
+}
+
+/* Рамка — у всей кнопки, не у select; после нажатия пальцем или мышью её нет (класс by-pointer) */
+app-product-browser .sort select:focus-visible {
+  outline: none;
+}
+
+app-product-browser .sort:has(select:focus-visible):not(.by-pointer) {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
 }
 
 /* Заголовок только для чтения с экрана (порядок по цене, N120) */
