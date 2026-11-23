@@ -66,6 +66,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/thanks/thanks').then((m) => m.Thanks),
   },
   {
+    path: 'otzyv',
+    loadComponent: () => import('./pages/review/review').then((m) => m.ReviewPage),
+  },
+  {
     path: 'podbor',
     loadComponent: () => import('./pages/quiz/quiz').then((m) => m.QuizPage),
   },

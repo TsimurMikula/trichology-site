@@ -15,6 +15,8 @@ export const INLINE_SCRIPT_HASHES: readonly string[] = [
   "'sha256-eQxHdQTdVILkU0WaUq2agawcCeDRA33R2ar3RRl7nqw='", // ["click","change"]
   // ["click","pointerdown","keydown","change"] + ["blur"] — /tovary: рамка фокуса у порядка (N120)
   "'sha256-plgIdcMpep81GIrdSF+fLAJPkspfdhZL1uX3OZwIy38='",
+  // /otzyv: форма отзыва — click, input, change (тикет 11)
+  "'sha256-+yKH9IUgaI2JBmVf820Sy1YffXi/Pn7CVaEb+IFFkC0='",
 ];
 
 const SCRIPT_SRC = [

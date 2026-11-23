@@ -1,0 +1,194 @@
+<main class="page narrow">
+  @if (sent()) {
+  <div class="done" aria-hidden="true">✓</div>
+  <h1>Спасибо за отзыв</h1>
+  <p class="lead">
+    Мы прочитаем его и, если вы не против, опубликуем на сайте. Публикуем только настоящие отзывы
+    покупателей.
+  </p>
+  <a class="button outline" href="/tovary">Вернуться в каталог</a>
+  } @else {
+  <h1>Ваш отзыв</h1>
+  <p class="lead">
+    Расскажите, как идёт курс. Номер заказа нужен, чтобы убедиться, что отзыв настоящий, — на сайте
+    его не будет.
+  </p>
+
+  <div class="form ym-disable-keys">
+    <div class="field">
+      <label for="review-productId">Какое средство</label>
+      <select
+        id="review-productId"
+        name="productId"
+        [value]="productId()"
+        (change)="edit('productId', productId, $event)"
+        [attr.aria-invalid]="errors().productId ? true : null"
+      >
+        <option value="" [selected]="productId() === ''">Выберите из списка</option>
+        @for (product of products; track product.id) {
+        <option [value]="product.id" [selected]="product.id === productId()">
+          {{ product.name }}
+        </option>
+        }
+      </select>
+      @if (errors().productId; as error) {
+      <p class="error" role="alert">{{ error }}</p>
+      }
+    </div>
+
+    <fieldset class="field rating" id="review-rating" tabindex="-1">
+      <legend>Оценка</legend>
+      <div class="stars">
+        @for (n of ratings; track n) {
+        <input
+          type="radio"
+          name="rating"
+          [id]="'review-rating-' + n"
+          [value]="n"
+          [checked]="rating() === '' + n"
+          (change)="edit('rating', rating, $event)"
+        />
+        <label [for]="'review-rating-' + n" [attr.aria-label]="n + ' из 5'">★</label>
+        }
+      </div>
+      @if (errors().rating; as error) {
+      <p class="error" role="alert">{{ error }}</p>
+      }
+    </fieldset>
+
+    <div class="field">
+      <label for="review-weeks">Сколько недель вы пользуетесь (необязательно)</label>
+      <input
+        id="review-weeks"
+        name="weeks"
+        type="number"
+        inputmode="numeric"
+        min="0"
+        max="104"
+        [value]="weeks()"
+        (input)="edit('weeks', weeks, $event)"
+        [attr.aria-invalid]="errors().weeks ? true : null"
+      />
+      @if (errors().weeks; as error) {
+      <p class="error" role="alert">{{ error }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="review-text">Ваш отзыв</label>
+      <textarea
+        id="review-text"
+        name="text"
+        rows="6"
+        maxlength="1500"
+        [value]="text()"
+        (input)="edit('text', text, $event)"
+        [attr.aria-invalid]="errors().text ? true : null"
+        aria-describedby="review-text-hint"
+      ></textarea>
+      @if (errors().text; as error) {
+      <p class="error" role="alert">{{ error }}</p>
+      }
+      <p class="hint" id="review-text-hint">
+        Как применяли, что заметили, что не понравилось. Результат у всех разный — пишите как было у
+        вас.
+      </p>
+    </div>
+
+    <div class="field">
+      <label for="review-photos">Фото (необязательно)</label>
+      <input
+        id="review-photos"
+        name="photos"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        multiple
+        (change)="pickPhotos($event)"
+        [attr.aria-invalid]="errors().photos ? true : null"
+        aria-describedby="review-photos-hint"
+      />
+      @if (errors().photos; as error) {
+      <p class="error" role="alert">{{ error }}</p>
+      }
+      <p class="hint" id="review-photos-hint">
+        До 3 фото, каждое до 5 МБ. Мы увидим их, но на сайт выложим только с вашего согласия.
+      </p>
+    </div>
+
+    <div class="field">
+      <label for="review-name">Как вас подписать</label>
+      <input
+        id="review-name"
+        name="name"
+        autocomplete="given-name"
+        [value]="name()"
+        (input)="edit('name', name, $event)"
+        [attr.aria-invalid]="errors().name ? true : null"
+        aria-describedby="review-name-hint"
+      />
+      @if (errors().name; as error) {
+      <p class="error" role="alert">{{ error }}</p>
+      }
+      <p class="hint" id="review-name-hint">Достаточно имени, например «Анна»</p>
+    </div>
+
+    <div class="field">
+      <label for="review-contact">Номер заказа или телефон, на который заказывали</label>
+      <input
+        id="review-contact"
+        name="contact"
+        inputmode="tel"
+        autocomplete="off"
+        [value]="contact()"
+        (input)="edit('contact', contact, $event)"
+        [attr.aria-invalid]="errors().contact ? true : null"
+        aria-describedby="review-contact-hint"
+      />
+      @if (errors().contact; as error) {
+      <p class="error" role="alert">{{ error }}</p>
+      }
+      <p class="hint" id="review-contact-hint">
+        Номер заказа — из сообщения в Telegram или на странице «Заказ принят». Виден только нам.
+      </p>
+    </div>
+
+    <!-- Ловушка для ботов: людям не видна, роботы её заполняют -->
+    <div class="trap" aria-hidden="true">
+      <label for="review-website">Сайт</label>
+      <input
+        id="review-website"
+        name="website"
+        tabindex="-1"
+        autocomplete="off"
+        [value]="website()"
+        (input)="website.set(value($event))"
+      />
+    </div>
+
+    <div class="captcha" #captcha></div>
+
+    <div class="problem" aria-live="polite">
+      @switch (problem()) { @case ('captcha') {
+      <p class="note">
+        Не прошла проверка «я не робот». Подождите пару секунд и нажмите «Отправить» ещё раз.
+      </p>
+      } @case ('unavailable') {
+      <p class="note">
+        Не получилось отправить отзыв. Напишите его нам в
+        <a [href]="telegramUrl" rel="noopener">Telegram</a> — так тоже можно.
+      </p>
+      } } @if (errors().form; as error) {
+      <p class="error" role="alert">{{ error }}</p>
+      }
+    </div>
+
+    <button type="button" class="button" (click)="submit()">
+      {{ sending() ? 'Отправляем…' : 'Отправить отзыв' }}
+    </button>
+    <p class="consent">
+      Нажимая «Отправить», вы соглашаетесь с
+      <a href="/politika">политикой обработки данных</a>.
+    </p>
+  </div>
+  }
+</main>

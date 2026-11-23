@@ -96,6 +96,19 @@ app-product .reviews li {
   background: var(--surface);
 }
 
+app-product .reviews .rating {
+  margin-bottom: var(--space-3);
+}
+
+app-product .reviews .stars {
+  color: var(--honey);
+}
+
+app-product .reviews .when {
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
 app-product .reviews .who {
   margin-top: var(--space-2);
   color: var(--muted);

@@ -25,6 +25,8 @@ interface Captcha      { verify(token: string, ip: string | null): Promise<boole
 ```
 Адаптеры: D1 / память; Telegram / память; Turnstile (в тестовом окружении — тестовые ключи). После запуска интерфейсы расширяются методами сводки, напоминаний и отзывов.
 
+**Отзыв `POST /api/review` (тикет 11, multipart):** поля `name, productId, rating, weeks, text, contact, captchaToken, website`, файлы `photos` (≤ 3, ≤ 5 МБ, JPEG/PNG/WebP по первым байтам). Коды: 201, 400 `{fields}` (в т. ч. `photos`), 403 (Origin или капча — для отзыва **обязательна**), 405, 413, 415, 503 (Telegram не принял → «напишите нам»). Ловушка → 201 без отправки. Шов — `Notifier.reviewReceived`; база только читается (`find` — «заказ найден, товар в нём есть»). Журнал — без имени, телефона и текста.
+
 **Сообщение другу:**
 ```
 🟢 Заказ 1042 — 310 BYN при получении

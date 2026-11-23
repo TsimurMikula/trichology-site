@@ -43,6 +43,7 @@ describe('настоящий content/', () => {
       quiz: read('quiz'),
       card: read('card'),
       facets: read('facets'),
+      reviews: read('reviews'),
     } as ContentInput;
     expect(validateContent(content)).toEqual([]);
   });

@@ -33,12 +33,13 @@ site/
   content/
     products.json  facets.json  collections.json  landings.json  home.json  pages.json  quiz.json  promos.json
     site.json  delivery.json  messages.json  features.json  analytics.json
-    reviews.json            (после запуска)
+    reviews.json            (одобренные отзывы; друг вставляет строку из сообщения Telegram, тикет 11)
     belpost-offices.json    (генерируется скриптом, тикет 13; в сайт — файлом /data/, не в JS)
   domain/                  ← чистый TS: без Angular, Cloudflare, DOM; только относительные импорты
     schema.ts   схемы Valibot (каждая задача добавляет схему своего файла); типы — из схем
     content.ts  validateContent() — ссылки между файлами и правила, которые схема не проверит
     offices.ts (отделения Белпочты: сжатие, разбор, поиск)
+    review.ts (проверка отзыва, тип фото по байтам)  rating.ts (какие отзывы показывать, рейтинг; без valibot — идёт в стартовый код)
     pricing.ts  delivery.ts  text.ts  entry.ts  links.ts  collection.ts  facets.ts  quiz.ts  promo.ts  order.ts
     images.ts  contrast.ts  jsonld.ts  sitemap.ts  dist-check.ts  track.ts  metrika.ts  gtag.ts  remind.ts  time.ts
     *.test.ts
@@ -55,6 +56,7 @@ site/
               not-found  (+ review — после запуска)
   worker/
     src/order.ts      handleOrder(request, deps) → Response
+    src/review.ts     handleReview(request, deps) → Response  (отзыв с фото → Telegram, тикет 11)
     src/telegram.ts   handleTelegramUpdate(request, deps) → Response
     src/ports.ts      OrderStorage, Notifier, Captcha
     src/adapters/     d1.ts, telegram.ts, turnstile.ts, memory.ts
@@ -89,7 +91,7 @@ site/
 | `/podbor/<ответ>` | Готовая страница под первый ответ (чипы, N62): вопрос 2 сразу в HTML, `canonical` — `/podbor`, не в sitemap; по одной на видимый вариант вопроса 1 (`entryAnswers`) | 15 |
 | `/dostavka-oplata`, `/vozvrat`, `/politika`, `/kontakty`, новые | Служебные и прочие страницы из блоков, `pages.json`; числа подставляются из настроек; контакты — блок `contacts` (телефон РБ и реквизиты ИП нужны для региона в Яндексе) | 08, 15 |
 | `/_bloki` | Все виды блоков на одной странице — проверка вида; `noindex`, `Disallow: /_` в robots.txt, не в sitemap и меню | 15 |
-| `/otzyv` | Форма отзыва | 11 (после запуска) |
+| `/otzyv` | Форма отзыва (`?tovar=<slug>`), `noindex`; отзывы на карточке — из `reviews.json` (от 3 у товара, рейтинг от 5) | 11 ✅ |
 | `/<бренд>` (`/fabao`, `/time-to-grow`, …) | Подборки по брендам из `collections.json` (N101); у бренда с ≥ 2 товарами подборка обязательна. `/feed.yml` — YML для Директа | 14 |
 | `/stati/<slug>` | Статьи — v2 | — |
 | остальное | 404 (настоящий код) со ссылками на подбор и товары | 01 |

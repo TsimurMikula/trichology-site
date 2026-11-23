@@ -21,6 +21,7 @@ import {
   productTextsSchema,
   promosSchema,
   quizSchema,
+  reviewsSchema,
   siteSchema,
   type AnalyticsConfig,
   type Card,
@@ -38,6 +39,7 @@ import {
   type ProductTexts,
   type Promo,
   type Quiz,
+  type Review,
   type Site,
 } from './schema';
 import { ORDER_VARS, placeholdersIn, textVars } from './text';
@@ -61,6 +63,8 @@ export interface ContentInput {
   card: Card;
   /** Фильтры каталога (N105). */
   facets: Facet[];
+  /** Одобренные отзывы (тикет 11). */
+  reviews: Review[];
 }
 
 /** Стоп-слова D53: обещания результата и «врач рекомендует». */
@@ -146,10 +150,6 @@ const checkProduct = (p: Product, i: number, products: Product[], site: Site): s
       (units) => `${at}: фасовка units=${units} повторяется`,
     ),
   );
-  const reviews = p.reviews?.length ?? 0;
-  if (reviews > 0 && reviews < 3) {
-    errors.push(`${at}: отзывов ${String(reviews)} — нужно от трёх настоящих или ни одного`);
-  }
   for (const pack of p.packs) {
     if (pack.price !== undefined && toKopecks(pack.price) > toKopecks(p.price) * pack.units) {
       errors.push(
@@ -158,6 +158,14 @@ const checkProduct = (p: Product, i: number, products: Product[], site: Site): s
     }
   }
   return errors;
+};
+
+/** Отзывы: товар существует; отзыв не из будущего не проверяем — дату ставит друг при переносе. */
+const checkReviews = ({ reviews, products }: ContentInput): string[] => {
+  const ids = new Set(products.map((p) => p.id));
+  return reviews
+    .filter((r) => !ids.has(r.productId))
+    .map((r, i) => `reviews[${String(i)}] (${r.name}): нет товара «${r.productId}»`);
 };
 
 /** Файл текстов карточки для сообщений об ошибках — его и правят. */
@@ -631,6 +639,7 @@ export const validateContent = (content: ContentInput): string[] => {
     ...issuesOf('quiz', v.safeParse(quizSchema, content.quiz)),
     ...issuesOf('card', v.safeParse(cardSchema, content.card)),
     ...issuesOf('facets', v.safeParse(facetsSchema, content.facets)),
+    ...issuesOf('reviews', v.safeParse(reviewsSchema, content.reviews)),
   ];
   if (schemaErrors.length > 0) return schemaErrors;
 
@@ -662,6 +671,7 @@ export const validateContent = (content: ContentInput): string[] => {
     ...checkNav(content),
     ...checkCollections(content),
     ...checkFacets(content.facets, content.products),
+    ...checkReviews(content),
     ...checkHomeAndAnalytics(content),
     ...checkQuiz(content),
   );

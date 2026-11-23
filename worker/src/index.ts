@@ -12,6 +12,7 @@ import { SECURITY_HEADERS } from './headers';
 import { handleOrder, type OrderDeps } from './order';
 import type { Notifier } from './ports';
 import { health, resendUnnotified, type ResendDeps } from './resend';
+import { handleReview, type ReviewDeps } from './review';
 import { serveStatic } from './static';
 import { handleTelegramUpdate, type TelegramDeps } from './telegram';
 
@@ -47,6 +48,7 @@ const notConfiguredError = (): Promise<never> =>
 
 const notConfigured: Notifier = {
   orderPlaced: notConfiguredError,
+  reviewReceived: notConfiguredError,
   alert: notConfiguredError,
   statusChanged: notConfiguredError,
   answerCallback: notConfiguredError,
@@ -101,6 +103,19 @@ const orderDeps = (env: Env): OrderDeps => ({
   log,
 });
 
+const reviewDeps = (env: Env): ReviewDeps => ({
+  storage: new D1Storage(env.DB),
+  notifier: notifierOf(env),
+  // Без ключа капчи (локальный запуск) отзыв не пройдёт: капча тут обязательна
+  captcha: env.TURNSTILE_SECRET
+    ? new TurnstileCaptcha(env.TURNSTILE_SECRET)
+    : new MemoryCaptcha(false),
+  products: shop.products,
+  allowedOrigins: list(env.ALLOWED_ORIGINS),
+  now: () => new Date(),
+  log,
+});
+
 function withHeaders(response: Response, env: Env): Response {
   const result = new Response(response.body, response);
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) result.headers.set(name, value);
@@ -112,6 +127,7 @@ async function route(request: Request, env: Env): Promise<Response> {
   const { pathname } = new URL(request.url);
   if (pathname === '/api/health') return health(resendDeps(env));
   if (pathname === '/api/order') return handleOrder(request, orderDeps(env));
+  if (pathname === '/api/review') return handleReview(request, reviewDeps(env));
   if (pathname === '/api/telegram') return handleTelegramUpdate(request, telegramDeps(env));
   if (pathname === '/api' || pathname.startsWith('/api/')) {
     return Response.json({ error: 'not_found' }, { status: 404 });

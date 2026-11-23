@@ -1,0 +1,146 @@
+app-review h1 {
+  margin: var(--space-2) 0 var(--space-4);
+}
+
+app-review .lead {
+  margin-bottom: var(--space-5);
+  color: var(--muted);
+}
+
+app-review .done {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: var(--space-6) 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--soft);
+  color: var(--primary);
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+app-review .field {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  border: 0;
+}
+
+app-review .field label,
+app-review .field legend {
+  display: block;
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+app-review .field input:not([type='radio']),
+app-review .field select,
+app-review .field textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--control-height);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  color: var(--ink);
+  font: 400 var(--fs-body) / 1.3 var(--font); /* 16 px: телефон не увеличивает страницу */
+}
+
+app-review .field textarea {
+  resize: vertical;
+}
+
+app-review .field :is(input, select, textarea):focus-visible {
+  box-shadow: inset 0 0 0 2px var(--primary);
+  outline-offset: 1px;
+}
+
+app-review .field [aria-invalid='true'] {
+  box-shadow: inset 0 0 0 2px var(--honey);
+}
+
+/* Оценка: звёзды 5…1 справа налево — выбранная и все до неё закрашены, без JS */
+app-review .field .stars {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+app-review .field .stars input {
+  position: absolute;
+  opacity: 0;
+}
+
+app-review .field .stars label {
+  min-width: 2.75rem;
+  margin: 0;
+  color: var(--line);
+  font-size: 2rem;
+  line-height: 2.75rem;
+  text-align: center;
+  cursor: pointer;
+}
+
+app-review .field .stars label:hover {
+  color: var(--honey);
+}
+
+app-review .field .stars label:hover ~ label,
+app-review .field .stars input:focus-visible + label,
+app-review .field .stars input:checked ~ label {
+  color: var(--honey);
+}
+
+app-review .field .stars input:focus-visible + label {
+  outline: 2px solid var(--primary);
+  border-radius: var(--radius-control);
+}
+
+app-review .field .stars input:checked ~ label ~ label {
+  color: var(--honey);
+}
+
+app-review .hint,
+app-review .consent {
+  margin-top: var(--space-1);
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+app-review .consent {
+  margin-top: var(--space-3);
+}
+
+app-review .error {
+  margin-top: var(--space-1);
+  color: var(--honey);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+
+app-review .note {
+  margin: var(--space-4) 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--soft);
+  font-size: 0.875rem;
+}
+
+/* Ловушка: вне экрана, но не display:none — иначе часть ботов её пропускает */
+app-review .trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+app-review .captcha:not(:empty) {
+  margin-bottom: var(--space-4);
+}

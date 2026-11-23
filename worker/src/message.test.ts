@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { orderMessage } from './message';
-import type { PlacedOrder } from './ports';
+import { orderMessage, reviewMessage } from './message';
+import type { PlacedOrder, ReceivedReview } from './ports';
 
 const messages = {
   confirmation:
@@ -158,6 +158,87 @@ describe('orderMessage — сообщение другу в Telegram', () => {
     );
     expect(text).toContain('Минск&lt;/code&gt;&lt;i&gt;');
     expect(text).toContain('Источник: &lt;script&gt;');
+    expect(text).not.toContain('<i>');
+  });
+});
+
+const received = (patch: Partial<ReceivedReview> = {}): ReceivedReview => ({
+  review: {
+    name: 'Анна',
+    productId: 'lotion-x',
+    rating: 4,
+    weeks: 8,
+    text: 'Пользуюсь два месяца, волос стало меньше.',
+    contact: { kind: 'order', number: '1042' },
+  },
+  productName: 'Лосьон против выпадения',
+  photos: [],
+  receivedAt: new Date('2026-12-01T22:30:00Z'),
+  check: { kind: 'order', number: '1042', found: true, status: 'redeemed', boughtThis: true },
+  ...patch,
+});
+
+const unescape = (html: string): string =>
+  html.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
+
+describe('reviewMessage', () => {
+  it('оценка, товар, срок, текст и подтверждение заказа', () => {
+    const text = reviewMessage(received());
+    expect(text).toContain('<b>Отзыв ★★★★☆ 4/5</b>');
+    expect(text).toContain('Лосьон против выпадения');
+    expect(text).toContain('Анна · пользуется 8 нед.');
+    expect(text).toContain('Пользуюсь два месяца, волос стало меньше.');
+    expect(text).toContain('✅ заказ 1042 найден (выкуплен), в нём есть этот товар');
+  });
+
+  it('готовая строка для reviews.json: дата по Минску, без телефона и номера заказа', () => {
+    const text = reviewMessage(received());
+    const code = /<code>(.*)<\/code>/s.exec(text)?.[1] ?? '';
+    expect(JSON.parse(unescape(code))).toEqual({
+      productId: 'lotion-x',
+      name: 'Анна',
+      rating: 4,
+      weeks: 8,
+      text: 'Пользуюсь два месяца, волос стало меньше.',
+      date: '2026-12-02',
+    });
+    expect(code).not.toMatch(/1042|375/);
+  });
+
+  it('без срока поле weeks в строке не пишем', () => {
+    const base = received();
+    const text = reviewMessage(received({ review: { ...base.review, weeks: null } }));
+    expect(text).not.toContain('нед.');
+    expect(text).not.toContain('weeks');
+  });
+
+  it.each([
+    [
+      { kind: 'order', number: '1042', found: true, status: 'new', boughtThis: false } as const,
+      '⚠ заказ 1042 найден, но этого товара в нём нет',
+    ],
+    [
+      { kind: 'order', number: '1999', found: false, status: null, boughtThis: false } as const,
+      '⚠ заказа 1999 в базе нет — проверьте вручную',
+    ],
+    [
+      { kind: 'phone', phone: '+375291234567' } as const,
+      'Телефон +375291234567 — найдите заказ в чате',
+    ],
+  ])('проверка заказа: %j', (check, line) => {
+    expect(reviewMessage(received({ check }))).toContain(line);
+  });
+
+  it('число фото; ввод покупателя экранирован', () => {
+    const base = received();
+    const text = reviewMessage(
+      received({
+        photos: [{ type: 'image/jpeg', bytes: new Uint8Array(1) }],
+        review: { ...base.review, name: '<b>Хакер</b>', text: 'a & <i>b</i> и ещё немного текста' },
+      }),
+    );
+    expect(text).toContain('Фото: 1');
+    expect(text).toContain('&lt;b&gt;Хакер&lt;/b&gt;');
     expect(text).not.toContain('<i>');
   });
 });

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { validateContent, type ContentInput } from './content';
 
 const valid = (): ContentInput => ({
+  reviews: [],
   facets: [
     {
       key: 'zadacha',
@@ -434,18 +435,51 @@ describe('validateContent', () => {
     ).toContain('product-texts/serum-x-12.json');
   });
 
-  it('карточка: отзывов нет или не меньше трёх (один-два выглядят подделкой)', () => {
-    const review = { name: 'Ольга', city: 'Минск', text: 'Пришло быстро.' };
+  it('отзывы (reviews.json): товар существует, оценка 1–5, дата ГГГГ-ММ-ДД', () => {
+    const review = {
+      productId: 'lotion-x-100',
+      name: 'Ольга',
+      rating: 5 as const,
+      weeks: 8,
+      text: 'Пришло быстро, пользуюсь вторую неделю.',
+      date: '2026-12-01',
+    };
     expect(
       errorsOf((c) => {
-        c.products[0]!.reviews = [review, review];
-      }),
-    ).toContain('отзыв');
-    expect(
-      errorsOf((c) => {
-        c.products[0]!.reviews = [review, review, review];
+        c.reviews = [review];
       }),
     ).toBe('');
+    expect(
+      errorsOf((c) => {
+        c.reviews = [{ ...review, productId: 'net-takogo' }];
+      }),
+    ).toMatch(/нет товара «net-takogo»/);
+    expect(
+      errorsOf((c) => {
+        c.reviews = [{ ...review, rating: 6 as unknown as 5 }];
+      }),
+    ).toMatch(/reviews/);
+    expect(
+      errorsOf((c) => {
+        c.reviews = [{ ...review, date: '1 декабря' }];
+      }),
+    ).toMatch(/reviews/);
+  });
+
+  it('отзыв с обещанием результата («вылечила») роняет сборку — переписать с автором', () => {
+    expect(
+      errorsOf((c) => {
+        c.reviews = [
+          {
+            productId: 'lotion-x-100',
+            name: 'Ольга',
+            rating: 5,
+            text: 'Лосьон вылечил мои волосы за месяц.',
+            date: '2026-12-01',
+          },
+        ];
+      }),
+    ).toMatch(/стоп-слово/);
   });
 
   it('повтор количества в фасовках', () => {

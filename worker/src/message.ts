@@ -8,7 +8,8 @@ import {
 } from '../../domain/pricing';
 import type { Messages } from '../../domain/schema';
 import { fill } from '../../domain/text';
-import type { PlacedOrder } from './ports';
+import { MINSK_OFFSET_MS } from '../../domain/time';
+import type { OrderStatus, PlacedOrder, ReceivedReview, ReviewCheck } from './ports';
 
 interface UrlButton {
   text: string;
@@ -94,4 +95,59 @@ export const orderMessage = (
     text,
     buttons: [{ text: 'Написать в Telegram', url: `https://t.me/${order.recipient.phone}` }],
   };
+};
+
+const STATUS_WORDS: Readonly<Record<OrderStatus, string>> = {
+  new: 'новый',
+  confirmed: 'подтверждён',
+  sent: 'отправлен',
+  redeemed: 'выкуплен',
+  refused: 'отказ',
+  cancelled: 'отменён',
+};
+
+const checkLine = (check: ReviewCheck): string => {
+  if (check.kind === 'phone') return `Телефон ${check.phone} — найдите заказ в чате`;
+  const { number, found, status, boughtThis } = check;
+  if (!found || status === null) return `⚠ заказа ${number} в базе нет — проверьте вручную`;
+  if (!boughtThis) return `⚠ заказ ${number} найден, но этого товара в нём нет`;
+  return `✅ заказ ${number} найден (${STATUS_WORDS[status]}), в нём есть этот товар`;
+};
+
+/**
+ * Отзыв другу: текст, чем подтверждён, и готовая строка для `content/reviews.json` — её копируют
+ * как есть. Номер заказа и телефон в строку не попадают: на сайте их быть не должно.
+ */
+export const reviewMessage = ({
+  review,
+  productName,
+  photos,
+  receivedAt,
+  check,
+}: ReceivedReview): string => {
+  const date = new Date(receivedAt.getTime() + MINSK_OFFSET_MS).toISOString().slice(0, 10);
+  const record = {
+    productId: review.productId,
+    name: review.name,
+    rating: review.rating,
+    ...(review.weeks === null ? {} : { weeks: review.weeks }),
+    text: review.text,
+    date,
+  };
+  const stars = '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating);
+  return [
+    `⭐ <b>Отзыв ${stars} ${String(review.rating)}/5</b>`,
+    esc(productName),
+    `${esc(review.name)}${review.weeks === null ? '' : ` · пользуется ${String(review.weeks)} нед.`}`,
+    '',
+    esc(review.text),
+    '',
+    esc(checkLine(check)),
+    photos.length > 0 ? `Фото: ${String(photos.length)}` : '',
+    '',
+    'Строка для content/reviews.json (нажмите, чтобы скопировать):',
+    `<code>${esc(JSON.stringify(record))}</code>`,
+  ]
+    .filter((line, i, all) => line !== '' || all[i - 1] !== '')
+    .join('\n');
 };

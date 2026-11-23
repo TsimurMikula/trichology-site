@@ -1,6 +1,7 @@
 // Микроразметка schema.org (JSON-LD) для карточки: Product + Offer и BreadcrumbList.
 import { imageUrl } from './images';
 import { toKopecks } from './pricing';
+import { ratingSummary } from './rating';
 import type { Product, Site } from './schema';
 
 export interface Crumb {
@@ -23,12 +24,16 @@ export const breadcrumbJsonLd = (site: Pick<Site, 'domain'>, crumbs: readonly Cr
   })),
 });
 
-/** `description` — описание страницы: у карточки — из её текстов (ADR 0009), у витрины — своё. */
+/**
+ * `description` — описание страницы: у карточки — из её текстов (ADR 0009), у витрины — своё.
+ * `ratings` — оценки настоящих отзывов этого товара; рейтинг в разметке — только от пяти (тикет 11, N27).
+ */
 export const productJsonLd = (
   product: Product,
   site: Pick<Site, 'domain'>,
   path: string,
   description: string,
+  ratings: readonly number[] = [],
 ) => ({
   '@context': 'https://schema.org',
   '@type': 'Product',
@@ -48,7 +53,22 @@ export const productJsonLd = (
         : 'https://schema.org/OutOfStock',
     itemCondition: 'https://schema.org/NewCondition',
   },
+  ...ratingLd(ratings),
 });
+
+const ratingLd = (ratings: readonly number[]) => {
+  const summary = ratingSummary(ratings);
+  return summary.show
+    ? {
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: summary.average.toFixed(1),
+          reviewCount: summary.count,
+          bestRating: '5',
+        },
+      }
+    : {};
+};
 
 export const itemListJsonLd = (site: Pick<Site, 'domain'>, items: readonly Crumb[]) => ({
   '@context': 'https://schema.org',

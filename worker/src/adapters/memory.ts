@@ -7,6 +7,7 @@ import type {
   OrderStatus,
   OrderStorage,
   PlacedOrder,
+  ReceivedReview,
   SavedOrder,
   StatusEdit,
   StoredOrder,
@@ -102,6 +103,7 @@ export class MemoryStorage implements OrderStorage {
 
 export class MemoryNotifier implements Notifier {
   readonly placed: PlacedOrder[] = [];
+  readonly reviews: ReceivedReview[] = [];
   readonly alerts: string[] = [];
   readonly edits: StatusEdit[] = [];
   readonly answers: string[] = [];
@@ -115,6 +117,10 @@ export class MemoryNotifier implements Notifier {
 
   orderPlaced(order: PlacedOrder): Promise<void> {
     return this.record(this.placed, order);
+  }
+
+  reviewReceived(review: ReceivedReview): Promise<void> {
+    return this.record(this.reviews, review);
   }
 
   alert(text: string): Promise<void> {

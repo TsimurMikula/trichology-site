@@ -122,12 +122,28 @@ const productSchema = v.strictObject({
    * Здесь, а не в текстах карточки: короткая и нужна сразу — подбору, витринам и главной (ADR 0009).
    */
   courseNote: v.optional(text),
-  /** Только настоящие отзывы (D51); на карточке — от трёх, иначе блока нет. */
-  reviews: v.optional(v.array(v.strictObject({ name: text, city: v.optional(text), text }))),
   images: v.pipe(v.array(v.strictObject({ src: id, alt: text })), v.minLength(1)),
 });
 
 export const productsSchema = v.array(productSchema);
+
+/**
+ * Одобренные отзывы — `content/reviews.json` (тикет 11). Только настоящие (D51): друг переносит их
+ * из сообщения в Telegram готовой строкой. На карточке — от трёх у товара, рейтинг — от пяти.
+ */
+export const reviewsSchema = v.array(
+  v.strictObject({
+    productId: id,
+    name: text,
+    city: v.optional(text),
+    rating: v.picklist([1, 2, 3, 4, 5]),
+    /** Сколько недель пользуется — «Пользуется 8 недель». */
+    weeks: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(104))),
+    text,
+    /** Дата отзыва, ГГГГ-ММ-ДД. */
+    date: v.pipe(text, v.isoDate()),
+  }),
+);
 
 /**
  * Тексты карточки — `content/product-texts/<id товара>.json` (ADR 0009): секции, вопросы, SEO.
@@ -584,6 +600,7 @@ export type AnalyticsConfig = v.InferOutput<typeof analyticsSchema>;
 /** Блок одного вида: `BlockOf<'faq'>`. */
 export type BlockOf<T extends Block['type']> = Extract<Block, { type: T }>;
 export type Product = v.InferOutput<typeof productSchema>;
+export type Review = v.InferOutput<typeof reviewsSchema>[number];
 export type ProductTexts = v.InferOutput<typeof productTextsSchema>;
 export type Quiz = v.InferOutput<typeof quizSchema>;
 export type QuizQuestion = v.InferOutput<typeof quizQuestionSchema>;

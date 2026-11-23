@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { itemListJsonLd, organizationJsonLd } from './jsonld';
+import { itemListJsonLd, organizationJsonLd, productJsonLd } from './jsonld';
+import type { Product } from './schema';
 
 describe('organizationJsonLd', () => {
   it('магазин: название и сайт; телефон — только если заполнен', () => {
@@ -32,5 +33,34 @@ describe('itemListJsonLd', () => {
         url: 'https://example.by/tovar/syvorotka',
       },
     ]);
+  });
+});
+
+describe('productJsonLd: рейтинг', () => {
+  const product = {
+    id: 'x',
+    name: 'Лосьон',
+    brand: 'Бренд',
+    price: 95,
+    visible: true,
+    inStock: true,
+    images: [{ src: 'x', alt: 'x' }],
+  } as unknown as Product;
+  const site = { domain: 'https://example.by' };
+  const ld = (ratings?: number[]) =>
+    productJsonLd(product, site, '/tovar/x', 'Описание', ratings) as Record<string, unknown>;
+
+  it('без отзывов и до пяти — рейтинга нет (меньше выглядит подделкой)', () => {
+    expect(ld()).not.toHaveProperty('aggregateRating');
+    expect(ld([5, 5, 5, 5])).not.toHaveProperty('aggregateRating');
+  });
+
+  it('с пяти отзывов — среднее с точкой и число отзывов', () => {
+    expect(ld([5, 5, 4, 5, 4, 5])['aggregateRating']).toEqual({
+      '@type': 'AggregateRating',
+      ratingValue: '4.7',
+      reviewCount: 6,
+      bestRating: '5',
+    });
   });
 });

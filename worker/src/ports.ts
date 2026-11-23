@@ -2,6 +2,7 @@
 // Адаптеры: D1 / память, Telegram / память, Turnstile / память — собираются в index.ts.
 import type { Attribution } from '../../domain/order';
 import type { AppliedPromo, PricedLine } from '../../domain/pricing';
+import type { ImageType, ReviewRequest } from '../../domain/review';
 
 export type OrderStatus = 'new' | 'confirmed' | 'sent' | 'redeemed' | 'refused' | 'cancelled';
 
@@ -85,8 +86,34 @@ export interface StatusEdit {
   statusLine: string;
 }
 
+export interface ReviewPhoto {
+  type: ImageType;
+  bytes: Uint8Array;
+}
+
+/** Что известно о покупателе, написавшем отзыв: заказ найден в базе или только телефон. */
+export type ReviewCheck =
+  | {
+      kind: 'order';
+      number: string;
+      found: boolean;
+      status: OrderStatus | null;
+      boughtThis: boolean;
+    }
+  | { kind: 'phone'; phone: string };
+
+/** Отзыв, принятый сайтом: уходит другу в Telegram вместе с фото (тикет 11). */
+export interface ReceivedReview {
+  review: ReviewRequest;
+  productName: string;
+  photos: ReviewPhoto[];
+  receivedAt: Date;
+  check: ReviewCheck;
+}
+
 export interface Notifier {
   orderPlaced(order: PlacedOrder): Promise<void>;
+  reviewReceived(review: ReceivedReview): Promise<void>;
   alert(text: string): Promise<void>;
   statusChanged(edit: StatusEdit): Promise<void>;
   /** Ответ на нажатие кнопки: всплывающая подсказка у нажавшего. */

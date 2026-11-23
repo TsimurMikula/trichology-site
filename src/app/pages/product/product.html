@@ -102,13 +102,20 @@
     </section>
     }
 
-    <!-- Отзывы — только настоящие и от трёх (validateContent); пока их нет, блока нет -->
-    @if (reviews().length >= 3) {
+    <!-- Отзывы — только настоящие и от трёх (reviews.json); пока их нет, блока нет -->
+    @if (reviews().length > 0) {
     <section class="full reviews">
       <h2>Отзывы</h2>
+      @if (rating(); as r) {
+      <p class="rating"><b>{{ r.label }} из 5</b> · {{ r.text }}</p>
+      }
       <ul>
         @for (review of reviews(); track $index) {
         <li>
+          <p class="stars" [attr.aria-label]="review.rating + ' из 5'">
+            <span aria-hidden="true">{{ '★'.repeat(review.rating) }}</span>
+            @if (review.weeks) { <span class="when">· пользуется {{ review.weeks }} нед.</span> }
+          </p>
           <p>{{ review.text }}</p>
           <p class="who">{{ review.name }}@if (review.city) {, {{ review.city }}}</p>
         </li>

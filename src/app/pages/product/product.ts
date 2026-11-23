@@ -14,6 +14,8 @@ import { parseEntryParams } from '../../../../domain/entry';
 import { volumeOptions } from '../../../../domain/collection';
 import { breadcrumbJsonLd, productJsonLd } from '../../../../domain/jsonld';
 import { imageUrl } from '../../../../domain/images';
+import { plural } from '../../../../domain/pricing';
+import { MIN_FOR_CARD, productReviews, ratingSummary } from '../../../../domain/rating';
 import { fillTexts, textVars } from '../../../../domain/text';
 import { Analytics } from '../../core/analytics';
 import { card } from '../../core/card-data';
@@ -22,6 +24,7 @@ import { Content } from '../../core/content';
 import { Draft } from '../../core/draft';
 import { ProductTextsLoader } from '../../core/product-texts';
 import { products } from '../../core/products-data';
+import { reviews as allReviews } from '../../core/reviews-data';
 import { Seo } from '../../core/seo';
 import { Crumbs } from '../../ui/crumbs';
 import { Addons, addonLines, addonsTotal, toAddon } from '../../ui/addons';
@@ -132,7 +135,22 @@ export class Product {
       : null;
   });
 
-  protected readonly reviews = computed(() => this.product().reviews ?? []);
+  private readonly productReviews = computed(() => productReviews(allReviews, this.product().id));
+  /** Отзывы на карточке — от трёх (меньше выглядит подделкой), пока их нет, блока нет. */
+  protected readonly reviews = computed(() => {
+    const list = this.productReviews();
+    return list.length >= MIN_FOR_CARD ? list : [];
+  });
+  /** «4,7 из 5 · 6 отзывов» — от пяти отзывов. */
+  protected readonly rating = computed(() => {
+    const summary = ratingSummary(this.productReviews().map((r) => r.rating));
+    return summary.show
+      ? {
+          label: summary.label,
+          text: `${String(summary.count)} ${plural(summary.count, ['отзыв', 'отзыва', 'отзывов'])}`,
+        }
+      : null;
+  });
   protected readonly faq = computed((): BlockOf<'faq'> | null => {
     const items = this.copy().faq;
     return items.length > 0 ? { type: 'faq', title: 'Вопросы', items } : null;
@@ -157,7 +175,13 @@ export class Product {
         image: product.images[0] ? imageUrl(product.images[0].src, 1200, 'jpg') : undefined,
         noindex: !product.visible,
         jsonLd: [
-          productJsonLd(product, this.site, this.path(), seo.description),
+          productJsonLd(
+            product,
+            this.site,
+            this.path(),
+            seo.description,
+            this.productReviews().map((r) => r.rating),
+          ),
           breadcrumbJsonLd(this.site, this.breadcrumbs()),
         ],
       });

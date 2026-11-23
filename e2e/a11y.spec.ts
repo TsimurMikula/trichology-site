@@ -35,6 +35,19 @@ test.describe('доступность (axe)', () => {
     });
   }
 
+  test('форма отзыва: пустая и с ошибками', async ({ page }) => {
+    await page.goto('/otzyv');
+    // капча Cloudflare держит соединения — «networkidle» не наступает
+    await expect(page.getByRole('heading', { name: 'Ваш отзыв', level: 1 })).toBeVisible();
+    await page.waitForFunction(() =>
+      document.querySelector('app-review')?.hasAttribute('ng-version'),
+    );
+    expect(await audit(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Отправить отзыв' }).click();
+    await expect(page.getByText('Выберите товар')).toBeVisible();
+    expect(await audit(page)).toEqual([]);
+  });
+
   test('заказ: форма и ошибки полей', async ({ page }) => {
     await page.goto(LOTION);
     await page.waitForLoadState('networkidle');

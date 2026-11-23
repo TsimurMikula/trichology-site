@@ -1,7 +1,7 @@
 // Уведомления в чат Telegram через Bot API.
 import type { Messages } from '../../../domain/schema';
-import { esc, orderMessage } from '../message';
-import type { Notifier, PlacedOrder, StatusEdit } from '../ports';
+import { esc, orderMessage, reviewMessage } from '../message';
+import type { Notifier, PlacedOrder, ReceivedReview, StatusEdit } from '../ports';
 import { statusButtons, withStatus } from '../status';
 
 const TIMEOUT_MS = 4000;
@@ -36,6 +36,31 @@ export class TelegramNotifier implements Notifier {
     });
   }
 
+  async reviewReceived(received: ReceivedReview): Promise<void> {
+    await this.call('sendMessage', { ...this.base(), text: reviewMessage(received) });
+    const { photos } = received;
+    if (photos.length === 0) return;
+    // Фото — отдельным сообщением: подпись к фото у Telegram до 1024 знаков, текст отзыва длиннее
+    const form = new FormData();
+    form.set('chat_id', this.chatId);
+    const files = photos.map(
+      (photo, i) => [`photo${String(i)}`, new Blob([photo.bytes], { type: photo.type })] as const,
+    );
+    const [single] = files;
+    if (files.length === 1 && single) {
+      form.set('photo', single[1], 'photo');
+      form.set('caption', `Фото к отзыву: ${received.review.name}`);
+      await this.call('sendPhoto', form);
+      return;
+    }
+    form.set(
+      'media',
+      JSON.stringify(files.map(([name]) => ({ type: 'photo', media: `attach://${name}` }))),
+    );
+    for (const [name, blob] of files) form.set(name, blob, name);
+    await this.call('sendMediaGroup', form);
+  }
+
   async alert(text: string): Promise<void> {
     await this.call('sendMessage', { ...this.base(), text: esc(text) });
   }
@@ -65,8 +90,11 @@ export class TelegramNotifier implements Notifier {
     };
   }
 
-  private async call(method: string, payload: Record<string, unknown>): Promise<void> {
-    const body = JSON.stringify(payload);
+  private async call(method: string, payload: Record<string, unknown> | FormData): Promise<void> {
+    // Файлы — multipart: заголовок с границей браузерная часть Worker ставит сама
+    const body = payload instanceof FormData ? payload : JSON.stringify(payload);
+    const headers: Record<string, string> =
+      payload instanceof FormData ? {} : { 'Content-Type': 'application/json' };
     // Одна повторная попытка — только когда сообщение точно не ушло (сеть, 429, 5xx).
     // После таймаута не повторяем: Telegram мог уже доставить, другу пришёл бы дубль.
     for (let attempt = 1; ; attempt++) {
@@ -74,7 +102,7 @@ export class TelegramNotifier implements Notifier {
       try {
         response = await fetch(`https://api.telegram.org/bot${this.token}/${method}`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body,
           signal: AbortSignal.timeout(TIMEOUT_MS),
         });
