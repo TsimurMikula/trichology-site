@@ -179,6 +179,67 @@ test.describe('фильтры каталога (N105, ADR 0010)', () => {
     await expect(page.locator('app-product-card')).toHaveCount(61);
   });
 
+  test('порядок «Дешевле» / «Дороже» (N120): один список по цене, в адресе, вместе с фильтром; «Назад» — снова группы', async ({
+    page,
+  }) => {
+    const prices = () =>
+      page
+        .locator('app-product-card .price')
+        .evaluateAll((nodes) => nodes.map((n) => Number.parseInt(n.textContent, 10)));
+    await page.goto('/tovary');
+    await page.waitForLoadState('networkidle');
+    const sort = page.getByLabel('Порядок товаров');
+    await expect(sort).toHaveValue('');
+    await expect(sort.locator('option')).toHaveText(['Рекомендуем', 'Дешевле', 'Дороже']);
+
+    await sort.selectOption('deshevle');
+    await expect(page).toHaveURL(/\/tovary\?sort=deshevle$/);
+    await expect(page.locator('app-catalog h2.block-title')).toHaveCount(0);
+    await expect(page.locator('app-product-card')).toHaveCount(61);
+    const up = await prices();
+    expect(up).toEqual([...up].sort((a, b) => a - b));
+
+    // фильтр после порядка: порядок остаётся, «Найдено N» верно
+    await page.getByRole('button', { name: 'Фильтры', exact: true }).click();
+    const sheet = page.getByRole('dialog', { name: 'Фильтры' });
+    await sheet.getByRole('button', { name: 'Тип' }).click();
+    await sheet.getByRole('button', { name: /^Шампуни/ }).click();
+    await sheet.getByRole('button', { name: 'Показать 12 товаров' }).click();
+    await expect(page).toHaveURL(/sort=deshevle&tip=shampuni$/);
+    await expect(page.getByText('Найдено 12 товаров')).toBeVisible();
+    const shampoos = await prices();
+    expect(shampoos).toEqual([...shampoos].sort((a, b) => a - b));
+
+    await sort.selectOption('dorozhe');
+    await expect(page).toHaveURL(/sort=dorozhe&tip=shampuni$/);
+    const down = await prices();
+    expect(down).toEqual([...down].sort((a, b) => b - a));
+
+    // «Сбросить» снимает фильтры, порядок оставляет
+    await page.getByRole('button', { name: 'Сбросить', exact: true }).click();
+    await expect(page).toHaveURL(/\/tovary\?sort=dorozhe$/);
+    await expect(page.locator('app-product-card')).toHaveCount(61);
+
+    // «Рекомендуем» — снова группы, параметр уходит из адреса
+    await sort.selectOption('');
+    await expect(page).toHaveURL(/\/tovary$/);
+    await expect(page.locator('app-catalog h2.block-title').first()).toHaveText('Лосьоны и спреи');
+    // «Назад» возвращает прошлый порядок
+    await page.goBack();
+    await expect(page).toHaveURL(/\/tovary\?sort=dorozhe$/);
+    await expect(sort).toHaveValue('dorozhe');
+    await expect(page.locator('app-catalog h2.block-title')).toHaveCount(0);
+  });
+
+  test('ссылка с порядком открывает его; неизвестный порядок — «Рекомендуем»', async ({ page }) => {
+    await page.goto('/tovary?sort=dorozhe');
+    await expect(page.getByLabel('Порядок товаров')).toHaveValue('dorozhe');
+    await expect(page.locator('app-product-card .price').first()).toContainText('695 BYN');
+    await page.goto('/tovary?sort=populyarnye');
+    await expect(page.getByLabel('Порядок товаров')).toHaveValue('');
+    await expect(page.locator('app-catalog h2.block-title').first()).toHaveText('Лосьоны и спреи');
+  });
+
   test('ссылка с фильтрами открывает выбор; неизвестные значения — мимо', async ({ page }) => {
     await page.goto('/tovary?prichina=zhirnaya-kozha,net-takoy&utm_source=ig');
     await expect(page.locator('app-product-card')).toHaveCount(7);

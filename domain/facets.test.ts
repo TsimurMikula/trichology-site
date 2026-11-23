@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { facetView, parseSelection, selectionParams, toggleOption, type Facet } from './facets';
+import {
+  facetView,
+  parseSelection,
+  parseSort,
+  selectionParams,
+  sortParam,
+  sortProducts,
+  toggleOption,
+  type Facet,
+} from './facets';
 import type { Product } from './schema';
 
 const product = (id: string, patch: Partial<Product> = {}): Product => ({
@@ -177,5 +186,42 @@ describe('facetView — товары и связанные счётчики', ()
     );
     expect(ids(view.products)).toEqual(['m100']);
     expect(counts(view, 'tip')['losony']).toEqual([1, false, false]);
+  });
+});
+
+describe('сортировка каталога (тикет 16 п. 2, N120)', () => {
+  it('из адреса: deshevle / dorozhe; пусто и неизвестное — «Рекомендуем»', () => {
+    expect(parseSort('deshevle')).toBe('deshevle');
+    expect(parseSort('dorozhe')).toBe('dorozhe');
+    expect(parseSort(null)).toBe('rekomenduem');
+    expect(parseSort(undefined)).toBe('rekomenduem');
+    expect(parseSort('populyarnye')).toBe('rekomenduem');
+  });
+
+  it('в адрес: «Рекомендуем» — без параметра (null), остальное — как есть', () => {
+    expect(sortParam('rekomenduem')).toBeNull();
+    expect(sortParam('deshevle')).toBe('deshevle');
+    expect(parseSort(sortParam('dorozhe'))).toBe('dorozhe');
+  });
+
+  const priced = [
+    product('b', { price: 30 }),
+    product('a', { price: 10 }),
+    product('c', { price: 30 }),
+    product('d', { price: 20 }),
+  ];
+
+  it('«Рекомендуем» — порядок не меняется', () => {
+    expect(ids(sortProducts(priced, 'rekomenduem'))).toEqual(['b', 'a', 'c', 'd']);
+  });
+
+  it('«Дешевле» и «Дороже» — по цене за 1 упаковку; при равной цене — прежний порядок', () => {
+    expect(ids(sortProducts(priced, 'deshevle'))).toEqual(['a', 'd', 'b', 'c']);
+    expect(ids(sortProducts(priced, 'dorozhe'))).toEqual(['b', 'c', 'd', 'a']);
+  });
+
+  it('исходный список не меняется', () => {
+    sortProducts(priced, 'deshevle');
+    expect(ids(priced)).toEqual(['b', 'a', 'c', 'd']);
   });
 });

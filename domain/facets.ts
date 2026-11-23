@@ -66,6 +66,28 @@ export const toggleOption = (
     }),
   );
 
+/**
+ * Порядок каталога (тикет 16 п. 2, N120): «Рекомендуем» — как в данных (группы по типу, товары акцента первыми),
+ * «Дешевле» / «Дороже» — по цене за 1 упаковку. «Популярные» не пишем — продаж ещё нет (N107).
+ */
+export type SortOrder = 'rekomenduem' | 'deshevle' | 'dorozhe';
+
+/** `?sort=` из адреса; пусто и неизвестное — «Рекомендуем». */
+export const parseSort = (value: string | null | undefined): SortOrder =>
+  value === 'deshevle' || value === 'dorozhe' ? value : 'rekomenduem';
+
+/** Порядок → параметр адреса; «Рекомендуем» — без параметра (null). */
+export const sortParam = (sort: SortOrder): string | null => (sort === 'rekomenduem' ? null : sort);
+
+/** Новый список по порядку; при равной цене — прежний порядок (сортировка устойчивая). */
+export const sortProducts = <T extends Pick<Product, 'price'>>(
+  products: readonly T[],
+  sort: SortOrder,
+): T[] =>
+  sort === 'rekomenduem'
+    ? [...products]
+    : [...products].sort((a, b) => (sort === 'deshevle' ? a.price - b.price : b.price - a.price));
+
 /** Товар проходит фильтр: ничего не выбрано — да; иначе подходит хоть под один выбранный вариант. */
 const passes = (facet: Facet, ids: readonly string[], product: Product): boolean =>
   ids.length === 0 ||

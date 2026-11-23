@@ -5,10 +5,12 @@ app-product-browser {
   display: block;
 }
 
-/* Над товарами: «Фильтры» слева, сколько найдено — справа */
+/* Над товарами (N120): телефон — «Фильтры» слева, порядок справа, «Найдено N» строкой ниже
+   (втроём в 375 px не помещаются); компьютер — «Найдено N» слева, порядок справа */
 app-product-browser .bar {
   display: flex;
-  gap: var(--space-3);
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
   justify-content: space-between;
   align-items: center;
 }
@@ -49,11 +51,12 @@ app-product-browser .badge {
 }
 
 app-product-browser .found {
+  flex-basis: 100%;
+  order: 1;
   margin: 0;
   color: var(--muted);
   font-size: var(--fs-small);
   font-weight: 700;
-  text-align: right;
 }
 
 /* Выбранное — чипами с крестиком; «Сбросить» — тихим текстом в конце, переносится, но не уезжает за край */
@@ -152,8 +155,45 @@ app-product-browser .block-title {
 
 app-product-browser .bar + .block-title,
 app-product-browser .picked + .block-title,
-app-product-browser .sheet + .block-title {
+app-product-browser .sheet + .block-title,
+app-product-browser .sheet + .cards {
   margin-top: var(--space-5);
+}
+
+/* Порядок (N120): значок + тихий список без рамки по ширине выбранного; стрелка своя — как у фасовки в заказе (7б.2) */
+app-product-browser .sort {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--ink);
+}
+
+app-product-browser .sort svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+app-product-browser .sort select {
+  field-sizing: content;
+  min-height: 2.75rem;
+  padding: 0 var(--space-6) 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background:
+    linear-gradient(45deg, transparent 50%, var(--ink) 50%) calc(100% - 0.875rem) 55% / 0.375rem
+      0.375rem no-repeat,
+    linear-gradient(135deg, var(--ink) 50%, transparent 50%) calc(100% - 0.5rem) 55% / 0.375rem
+      0.375rem no-repeat,
+    transparent;
+  appearance: none;
+  color: inherit;
+  font: 700 0.9375rem / 1.2 var(--font);
+  cursor: pointer;
 }
 
 app-product-browser .none {
@@ -307,8 +347,12 @@ app-product-browser .show {
   }
 
   app-product-browser .bar {
-    justify-content: flex-start;
     margin-top: var(--space-4);
+  }
+
+  app-product-browser .found {
+    flex-basis: auto;
+    order: 0;
   }
 
   app-product-browser .sheet:not([open]) {

@@ -13,9 +13,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { catalogGroups } from '../../../domain/collection';
 import {
   type FacetSelection,
+  type SortOrder,
   facetView,
   parseSelection,
+  parseSort,
   selectionParams,
+  sortParam,
+  sortProducts,
   toggleOption,
 } from '../../../domain/facets';
 import { featuredFirst } from '../../../domain/featured';
@@ -56,15 +60,21 @@ export class ProductBrowser {
   /** Пререндер не знает адреса: до показа — ничего не выбрано, выбор из адреса — после (как `?kol=`). */
   protected readonly selection = signal<FacetSelection>(parseSelection(this.facets, {}));
   protected readonly view = computed(() => facetView(this.facets, this.products, this.selection()));
+  /** Порядок `?sort=` (N120): как и выбор — из адреса после показа. */
+  protected readonly sort = signal<SortOrder>('rekomenduem');
   private readonly featured = inject(Content).featured;
-  /** Товары акцента (N107) — первыми в каждой группе; акцент выключен — порядок как в products.json. */
-  protected readonly groups = computed(() =>
-    catalogGroups(
-      this.catalog.groups,
-      collections,
-      featuredFirst(this.view().products, this.featured),
-    ),
-  );
+  /**
+   * «Рекомендуем» — группы по типу, товары акцента (N107) первыми в каждой; акцент выключен — порядок файла.
+   * По цене — один список без заголовков (N120): самое дешёвое видно сразу, тип сужают фильтром.
+   */
+  protected readonly groups = computed(() => {
+    const products = featuredFirst(this.view().products, this.featured);
+    if (this.sort() === 'rekomenduem')
+      return catalogGroups(this.catalog.groups, collections, products);
+    return products.length > 0
+      ? [{ title: '', products: sortProducts(products, this.sort()) }]
+      : [];
+  });
   protected readonly total = computed(() => this.view().products.length);
   protected readonly picked = computed(() => this.view().chips.length);
   protected readonly found = computed(
@@ -80,6 +90,7 @@ export class ProductBrowser {
         this.selection.set(
           parseSelection(this.facets, Object.fromEntries(map.keys.map((k) => [k, map.get(k)]))),
         );
+        this.sort.set(parseSort(map.get('sort')));
       });
       destroyRef.onDestroy(() => {
         sub.unsubscribe();
@@ -98,6 +109,13 @@ export class ProductBrowser {
 
   protected reset(): void {
     this.go(parseSelection(this.facets, {}));
+  }
+
+  /** Смена порядка — тоже в адрес: своя запись в истории, выбор фильтров остаётся. */
+  protected setSort(event: Event): void {
+    const sort = parseSort((event.target as HTMLSelectElement).value);
+    this.sort.set(sort);
+    this.navigate({ sort: sortParam(sort) });
   }
 
   /** Раскрыта ли группа на телефоне: как решил покупатель; иначе — главная (`open`) или в ней что-то выбрано. */
@@ -137,9 +155,13 @@ export class ProductBrowser {
   /** Новый выбор — в адрес: своя запись в истории («Назад» отменяет), страница не прыгает наверх. */
   private go(selection: FacetSelection): void {
     this.selection.set(selection);
+    this.navigate(selectionParams(this.facets, selection));
+  }
+
+  private navigate(queryParams: Record<string, string | null>): void {
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: selectionParams(this.facets, selection),
+      queryParams,
       queryParamsHandling: 'merge',
       scroll: 'manual',
     });
