@@ -42,6 +42,11 @@ const ITEMS: [string, string, string] = ['товар', 'товара', 'това
   selector: 'app-product-browser',
   imports: [ProductCard],
   templateUrl: './product-browser.html',
+  // Чем пользуется покупатель — пальцем / мышью или клавиатурой: рамка фокуса у порядка только с клавиатуры (N120)
+  host: {
+    '(pointerdown)': 'sortByPointer.set(true)',
+    '(keydown)': 'sortByPointer.set(false)',
+  },
 })
 export class ProductBrowser {
   /** Уровень заголовков групп: 2 — в каталоге, 3 — внутри блока главной (там h2 — заголовок блока). */

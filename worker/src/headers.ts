@@ -13,8 +13,8 @@ export const INLINE_SCRIPT_HASHES: readonly string[] = [
   "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
   "'sha256-8sGKvDKC8crv9OBcqEMvqrNDWlm1/80h7NJpJzqOnLI='", // ["click"]
   "'sha256-eQxHdQTdVILkU0WaUq2agawcCeDRA33R2ar3RRl7nqw='", // ["click","change"]
-  // ["click","pointerdown","keydown","focusout","change"] — /tovary: рамка фокуса у порядка (N120)
-  "'sha256-u74eKVz4vFfza1DZ6fgl3qkonEgGVXomjOxcarNsN1s='",
+  // ["click","pointerdown","keydown","change"] + ["blur"] — /tovary: рамка фокуса у порядка (N120)
+  "'sha256-plgIdcMpep81GIrdSF+fLAJPkspfdhZL1uX3OZwIy38='",
 ];
 
 const SCRIPT_SRC = [
