@@ -1,6 +1,6 @@
 # DESIGN.md — «Густота»
 
-Описание стиля сайта для кода. Образец — `site/mockup/mockup.html` (палитра B «Шалфей»). Решения — N30–N32 в `research/DECISIONS.md`, структура и квиз — `research/7-site.md`. Скилл `frontend-design` — `.claude/skills/frontend-design`.
+Описание стиля сайта для кода. Образец — `mockup/mockup.html` (палитра B «Шалфей»). Решения — N30–N32 в `research/DECISIONS.md`, структура и квиз — `research/7-site.md`. Скилл `frontend-design` — `.claude/skills/frontend-design`.
 
 ## 1. Характер
 Спокойный, честный, заботливый магазин средств против выпадения и для роста волос. Не аптека и не «бьюти-глянец». Для женщин и мужчин одинаково. Покупают с телефона.

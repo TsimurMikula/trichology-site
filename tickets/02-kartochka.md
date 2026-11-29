@@ -4,7 +4,7 @@
 **Заблокирована:** 01.
 **Статус:** готова (11.11.2026)
 **Модель / effort:** Sonnet 5.5 / medium. В конце — `simplify`.
-**Читать:** `site/ARCHITECTURE.md`; `site/DESIGN.md`; `site/docs/data.md` §4; `site/docs/analytics-seo.md` §8 (п. 2–4); макет `site/mockup/mockup.html` (экраны 5 и 7).
+**Читать:** `ARCHITECTURE.md`; `DESIGN.md`; `docs/data.md` §4; `docs/analytics-seo.md` §8 (п. 2–4); макет `mockup/mockup.html` (экраны 5 и 7).
 
 ## Швы для тестов (TDD, сначала красный)
 - Схемы `products`, `site`, `delivery` + `validateContent`: дубли `id` / `slug`; ссылки `similar` и `components`; ровно одна фасовка по умолчанию; цена фасовки ≤ штуки × цена; стоп-слова D53; неизвестная подстановка `{…}`; «настоящий `content/` проходит».

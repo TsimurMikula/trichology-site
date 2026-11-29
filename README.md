@@ -1,42 +1,80 @@
-# Сайт «Густота» — запуск у себя (Windows, Cursor / VS Code)
+# Gustota — online shop for hair-loss care
 
-Устройство — [ARCHITECTURE.md](ARCHITECTURE.md), правила — [CLAUDE.md](CLAUDE.md).
+**Live test version:** https://gustota-test.mikulatsimur.workers.dev (test environment: orders go to a test Telegram chat, the site is hidden from search engines).
 
-## Нужно один раз
-1. **Node.js 24** (LTS) — https://nodejs.org (версия в `.nvmrc`; npm идёт в комплекте). Проверка: `node -v` → `v24.x`.
-2. **Git** и этот репозиторий.
-3. В Cursor / VS Code откройте папку `site/` (или весь репозиторий) и согласитесь поставить рекомендуемые расширения из `.vscode/extensions.json`: Angular Language Service, ESLint, Prettier, Vitest, Playwright, Stylelint.
-4. В терминале, в папке `site/`:
-   ```bash
-   npm ci
-   npx playwright install chromium
-   ```
+A small e-commerce site for a sole proprietor in Minsk who sells cosmetics against hair loss: catalog, product pages, a short quiz that picks products, and an order form. No accounts and no online payment — the order lands in the owner's Telegram chat, and the owner moves it through statuses with buttons right in Telegram.
 
-## Каждый день
-| Что | Команда |
-|---|---|
-| Сайт + API вместе (сайт — http://localhost:4200, API — через прокси на :8787) | `npm run dev` |
-| Тесты логики и сервера (Vitest) в режиме наблюдения | `npm run test:watch` |
-| Тесты один раз | `npm test` |
-| e2e-тесты (Playwright) один раз / с окном и перемоткой | `npm run e2e` / `npm run e2e:ui` |
-| Все проверки как в CI: типы, ESLint, стили, формат | `npm run lint && npm run lint:css && npm run format:check` |
-| Выправить формат | `npm run format` |
-| Боевая сборка (HTML + лимиты размера) | `npm run build` |
+Built in about two weeks (November 2026) with Claude Code: I set the tasks, made the decisions and checked the result; Claude Code wrote the code.
 
-Файл `dist/browser` — готовый сайт; `npm run e2e` сам собирает его и поднимает Worker.
+## How an order works
 
-## Заказы локально
-- `npm run dev` сам создаёт таблицы в локальной базе (миграции `worker/migrations`). Без секретов Telegram заказ пишется только в базу — это нормально.
-- Чтобы заказы шли в тестовый чат и локально: файл `site/.dev.vars` (не в git) со строками `TELEGRAM_BOT_TOKEN=…` и `TELEGRAM_CHAT_ID=…` (значения — в `private/wizard-03.env`).
-- Посмотреть заказы: `npx wrangler d1 execute gustota-test --local --env test --command "SELECT id + 1000 AS number, created_at, total FROM orders"` (для тестового сайта — `--remote`).
-- Бот, тестовый чат, база и секреты теста создаются один раз: `bash scripts/wizard-03-telegram-d1.sh` из корня репозитория.
+```
+Order form (static page)
+   → Cloudflare Worker  POST /api/order   — validates input and Turnstile, recalculates the total with the same domain/ functions as the site
+   → Cloudflare D1                         — stores the order
+   → Telegram bot                          — message to the shop chat with status buttons (confirmed → sent → paid / refused / cancelled)
+```
 
-## Выкладка и откат
-- **Тест выкладывается сам:** push в `main` → GitHub Actions → миграции D1 → `wrangler deploy --env test` (секреты `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` создаёт `scripts/wizard-01-accounts.sh`, запуск из корня репозитория: `bash scripts/wizard-01-accounts.sh`).
-- **Рабочее окружение** (`npm run deploy:production`) настроено, но закрыто: `workers_dev: false`, адреса нет до задачи 08. Руками не выкладываем.
-- **Откат за минуту:** `npx wrangler deployments list --env test` → `npx wrangler rollback <id прошлой версии> --env test`. Для рабочего — то же без `--env test`.
+If Telegram is down, the order is still saved and a scheduled job re-sends it within minutes; if the API is down, the customer sees a button to order via Telegram directly.
 
-## Если что-то не так
-- `npm run dev` пишет про занятый порт → закройте старый `wrangler`/`ng serve` (Ctrl-C в терминале).
-- Playwright не находит браузер → `npx playwright install chromium`.
-- Сборка упала на `finish-dist` с хешем → Angular изменил встроенный скрипт: скопируйте предложенный хеш в `INLINE_SCRIPT_HASHES` (`worker/src/headers.ts`).
+## Stack
+
+- **Angular 22**, pre-rendered to static HTML (SSG), standalone components, signals
+- **Cloudflare Workers + D1** (SQLite) for the API, static assets served by the same Worker
+- **TypeScript** everywhere; shop logic (prices, quiz, promo codes, order validation) lives in `domain/` as pure functions shared by the site and the Worker
+- Content in `content/*.json`, validated by Valibot schemas at build time (no CMS — see [ADR 0002](docs/adr/0002-json-bez-cms.md))
+
+## Quality
+
+- **Lighthouse (mobile): 99–100** on all page types (measured 15.11.2026)
+- JS budget: ≤ 110 KB on any page, enforced in CI (Angular budgets + a dist check)
+- **Tests:** 566 Vitest tests for domain logic and the Worker (test-first on the seams), Playwright e2e for the main flows, axe accessibility checks on every page type
+- **CI (GitHub Actions):** gitleaks, dependency audit, ESLint, type check, Prettier, Stylelint, unit tests, build, e2e — then automatic deploy to the test environment; one-click rollback workflow
+- Security: strict CSP with script hashes, Turnstile captcha, secrets only in Cloudflare / GitHub secrets, no customer data in logs or analytics
+
+## How it was made with Claude Code
+
+- [CLAUDE.md](CLAUDE.md) — rules for every session
+- [ARCHITECTURE.md](ARCHITECTURE.md), [GLOSSARY.md](GLOSSARY.md), [docs/adr/](docs/adr/) — architecture, shared vocabulary, decisions with reasons
+- [tickets/](tickets/) — one file per task: what to build, which seams to test, how to check it
+- `scripts/wizard-*.sh` — step-by-step scripts for the parts only a human can do (accounts, bot, secrets)
+
+Docs, tickets and commit messages are in Russian. Business research (market, suppliers, prices) stays in a separate private repository, so some links to `research/` and `handoff/` in the docs point to files that are not here.
+
+## Run locally
+
+See [docs/setup.md](docs/setup.md) (Node 24, `npm ci`, `npm run dev`).
+
+## Notes
+
+Product photos and descriptions belong to their manufacturers and are used only for this test site.
+
+---
+
+# Густота — интернет-магазин средств против выпадения волос
+
+**Тестовая версия:** https://gustota-test.mikulatsimur.workers.dev (заказы уходят в тестовый чат Telegram, сайт закрыт от поиска).
+
+Небольшой магазин для ИП в Минске: каталог, карточки товаров, подбор средства по нескольким вопросам и форма заказа. Без личного кабинета и онлайн-оплаты — заказ приходит в Telegram-чат владельца, статусы он меняет кнопками прямо в Telegram.
+
+Сделан примерно за две недели (ноябрь 2026) с Claude Code: постановка задач, решения и проверка — мои, код писал Claude Code.
+
+## Как проходит заказ
+
+Форма (статическая страница) → Cloudflare Worker `POST /api/order` (проверка данных и капчи Turnstile, пересчёт суммы теми же функциями из `domain/`, что и на сайте) → база Cloudflare D1 → бот Telegram: сообщение в чат магазина с кнопками статусов. Telegram недоступен — заказ всё равно сохранён и уйдёт позже; API недоступен — покупатель видит кнопку заказа через Telegram.
+
+## Стек
+
+Angular 22 (готовый HTML при сборке), Cloudflare Workers + D1, TypeScript; логика магазина — чистые функции в `domain/`; товары и тексты — `content/*.json` со схемами Valibot.
+
+## Качество
+
+Lighthouse на телефоне 99–100; JS ≤ 110 КБ на странице (проверяет CI); Vitest (логика и сервер, тест первым), e2e Playwright, axe на всех типах страниц; CI — gitleaks, аудит пакетов, линтеры, типы, тесты, сборка, e2e и автоматическая выкладка в тест; откат одной кнопкой.
+
+## Как сделано с Claude Code
+
+`CLAUDE.md` — правила сессий; `ARCHITECTURE.md`, `GLOSSARY.md`, `docs/adr/` — устройство, словарь, решения; `tickets/` — задача на файл; `scripts/wizard-*.sh` — пошаговые сценарии для того, что делает человек. Исследования рынка и поставщиков — в закрытом репозитории, поэтому ссылки на `research/` и `handoff/` в документах ведут на файлы, которых здесь нет.
+
+Запуск у себя — [docs/setup.md](docs/setup.md).
+
+Фото и описания товаров принадлежат производителям и используются только для тестового сайта.

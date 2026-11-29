@@ -1,4 +1,4 @@
-// Генератор макетов 7д: node site/mockup/7d/build.mjs → a.html, b.html, c.html.
+// Генератор макетов 7д: node mockup/7d/build.mjs → a.html, b.html, c.html.
 // Общие куски (шапка, товары, карточка, подвал) — одни; у вариантов свой первый экран и стиль.
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

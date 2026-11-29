@@ -55,3 +55,8 @@ playwright-report/
 # Локальные секреты wrangler (TELEGRAM_*, IP_HASH_SALT)
 .dev.vars
 .dev.vars.*
+
+# Ответы wizard-скриптов и прочие секреты — только вне репозитория
+.env
+.env.*
+private/

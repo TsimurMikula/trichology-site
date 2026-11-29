@@ -1,6 +1,6 @@
 # Сервер: заказ, Telegram, база, безопасность, выкладка
 
-Часть `site/ARCHITECTURE.md`.
+Часть `ARCHITECTURE.md`.
 
 ## 6. Заказ: `POST /api/order`, Telegram, база
 **Запрос:** `{ clientOrderId, lines: [{ productId, units }], recipient: { name, phone }, office: { city, index | null, label }, promo, remindRefill, attribution: {…}, clientTotal, captchaToken, website }`. `clientOrderId` — новый после успешного заказа и при любой смене позиций; `website` — ловушка для ботов.

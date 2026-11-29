@@ -4,7 +4,7 @@
 **Заблокирована:** 09.
 **Статус:** заготовка — дописать шаги и критерии в начале своей сессии (после запуска)
 **Модель / effort:** Sonnet 5.5 / medium.
-**Читать:** `site/ARCHITECTURE.md`; `site/docs/analytics-seo.md` §7.
+**Читать:** `ARCHITECTURE.md`; `docs/analytics-seo.md` §7.
 **Швы для тестов (TDD):** сопоставление событий для Meta и TikTok.
 
 ## Готово, когда

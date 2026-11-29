@@ -4,7 +4,7 @@
 **Заблокирована:** 03.
 **Статус:** код готов 12.11.2026 (`handoff/HANDOFF-11.md`); вебхук в тесте — за пользователем
 **Модель / effort:** Sonnet 5.5 / medium; в конце `simplify`.
-**Читать:** `site/ARCHITECTURE.md`; `site/docs/server.md` §6, §8г.
+**Читать:** `ARCHITECTURE.md`; `docs/server.md` §6, §8г.
 **Швы для тестов (TDD):** `handleTelegramUpdate` (чужой секрет, чат или пользователь → игнор; кнопка → статус и правка сообщения); `remindAt` (без `daysPerUnit` → «напомнить вручную»).
 
 ## Шаги

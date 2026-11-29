@@ -4,7 +4,7 @@
 **Заблокирована:** 03.
 **Статус:** ✅ готова 11.11.2026 (`handoff/HANDOFF-09.md`)
 **Модель / effort:** Sonnet 5.5 / medium; в конце `simplify`.
-**Читать:** `site/ARCHITECTURE.md`; `site/docs/data.md` §4 (витрины, блоки), §5; `site/docs/analytics-seo.md` §8.
+**Читать:** `ARCHITECTURE.md`; `docs/data.md` §4 (витрины, блоки), §5; `docs/analytics-seo.md` §8.
 **Швы для тестов (TDD):** схема блоков и посадочных (неизвестный блок, битая ссылка); `parseEntryParams`; `mergeAttribution` (замена, сохранение, 30 дней).
 
 ## Готово, когда

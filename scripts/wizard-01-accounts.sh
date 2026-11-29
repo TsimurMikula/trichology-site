@@ -201,7 +201,10 @@ finish() {
 run_wizard() {
 
 TOTAL_STAGES=5
-ENV_FILE="private/wizard-01.env"   # private/ не в git (библиотека выше уже ставит .env — задаём явно)
+# Библиотека выше уже ставит .env — задаём явно. Ответы — вне публичного репозитория:
+# private/ закрытого репозитория рядом (или свой путь в PRIVATE_DIR).
+PRIVATE_DIR="${PRIVATE_DIR:-../trichology-rb-business/private}"
+ENV_FILE="$PRIVATE_DIR/wizard-01.env"
 mkdir -p "$(dirname "$ENV_FILE")"
 
 banner "Задача 01: Cloudflare + GitHub (аккаунты, 2FA, токен для CI)"

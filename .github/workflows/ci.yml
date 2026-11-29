@@ -14,10 +14,6 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-defaults:
-  run:
-    working-directory: site
-
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -30,9 +26,9 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version-file: site/.nvmrc
+          node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: site/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - run: npm ci
 
@@ -63,7 +59,7 @@ jobs:
       - name: e2e (на сайте из шага «Сборка»)
         run: npx playwright test
         env:
-          CI: "true"
+          CI: 'true'
 
   deploy-test:
     # Отдельный job: токен Cloudflare не доступен шагам с npm ci и сборкой пакетов
@@ -77,9 +73,9 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version-file: site/.nvmrc
+          node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: site/package-lock.json
+          cache-dependency-path: package-lock.json
       - run: npm ci --ignore-scripts
       - run: npm run build
       - name: Миграции базы теста (D1 gustota-test)
@@ -106,9 +102,9 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version-file: site/.nvmrc
+          node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: site/package-lock.json
+          cache-dependency-path: package-lock.json
       - run: npm ci --ignore-scripts
       - run: npm run build
       - name: Миграции рабочей базы (D1 gustota)

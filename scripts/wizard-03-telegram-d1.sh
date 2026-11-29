@@ -203,18 +203,20 @@ run_wizard() {
 
 TOTAL_STAGES=6
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# Библиотека выше уже поставила ENV_FILE=.env — поэтому задаём явно (private/ не в git).
-ENV_FILE="$ROOT/private/wizard-03.env"
+# Библиотека выше уже поставила ENV_FILE=.env — поэтому задаём явно. Ответы — вне публичного репозитория:
+# private/ закрытого репозитория рядом (или свой путь в PRIVATE_DIR).
+PRIVATE_DIR="${PRIVATE_DIR:-$ROOT/../trichology-rb-business/private}"
+ENV_FILE="$PRIVATE_DIR/wizard-03.env"
 mkdir -p "$(dirname "$ENV_FILE")"
 # Прошлый запуск писал в .env в корне: переносим уже введённые значения, чтобы не вводить заново.
 if [[ ! -f "$ENV_FILE" && -f "$ROOT/.env" ]]; then
   (umask 077 && grep -E '^(TELEGRAM_BOT_TOKEN|TELEGRAM_CHAT_ID|D1_TEST_ID|IP_HASH_SALT)=' "$ROOT/.env" > "$ENV_FILE" || true)
 fi
-SITE="$ROOT/site"
+SITE="$ROOT"
 D1_NAME="gustota-test"
 
 # wrangler: токен из wizard-01 (права Workers + D1), иначе — вход через браузер.
-if [[ -f "$ROOT/private/wizard-01.env" ]]; then set -a; source "$ROOT/private/wizard-01.env"; set +a; fi
+if [[ -f "$PRIVATE_DIR/wizard-01.env" ]]; then set -a; source "$PRIVATE_DIR/wizard-01.env"; set +a; fi
 wr() { (cd "$SITE" && npx --no-install wrangler "$@"); }
 
 banner "Задача 03: бот Telegram, тестовый чат, база D1, секреты тестового окружения"
@@ -317,7 +319,7 @@ pause "Сообщение пришло в группу? Enter — дальше"
 
 stage "Cloudflare: вход для wrangler"
 if [[ -n "${CLOUDFLARE_API_TOKEN:-}" ]]; then
-  say "Беру токен CI из private/wizard-01.env (права только Workers и D1)."
+  say "Беру токен CI из $PRIVATE_DIR/wizard-01.env (права только Workers и D1)."
 else
   say "Откроется браузер: войдите в Cloudflare и нажмите Allow."
   wr login

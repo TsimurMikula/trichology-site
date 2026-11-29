@@ -6,21 +6,17 @@ on:
   workflow_dispatch:
     inputs:
       env:
-        description: "Окружение"
+        description: 'Окружение'
         type: choice
         options: [test, production]
         default: test
       version:
-        description: "ID версии (пусто — предыдущая)"
+        description: 'ID версии (пусто — предыдущая)'
         required: false
         type: string
 
 permissions:
   contents: read
-
-defaults:
-  run:
-    working-directory: site
 
 jobs:
   rollback:
@@ -32,9 +28,9 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version-file: site/.nvmrc
+          node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: site/package-lock.json
+          cache-dependency-path: package-lock.json
       - run: npm ci
       - name: Откат
         run: |
