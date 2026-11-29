@@ -8,3 +8,6 @@ package-lock.json
 mockup
 *.md
 content/belpost-offices.json
+
+# Отчёт gitleaks в CI
+results.sarif

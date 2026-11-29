@@ -60,3 +60,6 @@ playwright-report/
 .env
 .env.*
 private/
+
+# Отчёт gitleaks в CI
+results.sarif
