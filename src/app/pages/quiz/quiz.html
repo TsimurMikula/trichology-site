@@ -46,8 +46,8 @@
     <button type="button" class="action" (click)="restart()">Пройти заново</button>
   </div>
   @if (recommendation(); as rec) {
-  <!-- Итог — отдельный кусок JS: грузим, пока на экране «Подбираем…» -->
-  @defer (on immediate; prefetch when phase() === 'profile') {
+  <!-- Итог — отдельный кусок JS: грузим сразу, пока он грузится — «Подбираем…» (заглушка) -->
+  @defer (on immediate) {
   <app-quiz-result [rec]="rec" [summary]="summary()" [encoded]="encoded()" />
   } @placeholder {
   <p class="thinking" role="status">Подбираем средство…</p>
