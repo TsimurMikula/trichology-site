@@ -70,7 +70,9 @@ const kb = (file) => {
 };
 
 for (const file of readdirSync(dir)) {
-  if (file.endsWith('.js') && kb(join(dir, file)) > LIMITS_KB.lazyJs) {
+  // main-*.js — стартовый, не ленивый: с Angular 22.3 стартовые куски склеены в него; его меряет initialJs ниже
+  const lazy = file.endsWith('.js') && !file.startsWith('main-');
+  if (lazy && kb(join(dir, file)) > LIMITS_KB.lazyJs) {
     fail(`кусок ${file}: ${kb(join(dir, file)).toFixed(1)} КБ > ${String(LIMITS_KB.lazyJs)} КБ`);
   } else if (file.endsWith('.css') && kb(join(dir, file)) > LIMITS_KB.css) {
     fail(`CSS ${file} больше ${String(LIMITS_KB.css)} КБ`);
