@@ -1,4 +1,6 @@
-# Gustota — online shop for hair-loss care
+# trichology-site — online shop for hair-loss care
+
+Working name of the shop: «Густота» (Gustota).
 
 **Live test version:** https://gustota-test.mikulatsimur.workers.dev (test environment: orders go to a test Telegram chat, the site is hidden from search engines).
 
@@ -51,7 +53,9 @@ Product photos and descriptions belong to their manufacturers and are used only 
 
 ---
 
-# Густота — интернет-магазин средств против выпадения волос
+# trichology-site — интернет-магазин средств против выпадения волос
+
+Рабочее название магазина — «Густота».
 
 **Тестовая версия:** https://gustota-test.mikulatsimur.workers.dev (заказы уходят в тестовый чат Telegram, сайт закрыт от поиска).
 

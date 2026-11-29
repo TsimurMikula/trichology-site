@@ -28,7 +28,7 @@
 
 ## 2. Папки и модули
 ```
-gustota-site/
+trichology-site/
   ARCHITECTURE.md  CLAUDE.md  DESIGN.md  docs/  tickets/  mockup/
   content/
     products.json  facets.json  collections.json  landings.json  home.json  pages.json  quiz.json  promos.json
