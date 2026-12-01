@@ -1,12 +1,10 @@
-# trichology-site — online shop for hair-loss care
-
-Working name of the shop: «Густота» (Gustota).
+# Trichology online shop
 
 **Live test version:** https://gustota-test.mikulatsimur.workers.dev (test environment: orders go to a test Telegram chat, the site is hidden from search engines).
 
 A small e-commerce site for a sole proprietor in Minsk who sells cosmetics against hair loss: catalog, product pages, a short quiz that picks products, and an order form. No accounts and no online payment — the order lands in the owner's Telegram chat, and the owner moves it through statuses with buttons right in Telegram.
 
-Built in about two weeks (November 2026) with Claude Code: I set the tasks, made the decisions and checked the result; Claude Code wrote the code.
+Built in about two weeks (November 2026) with Claude Code.
 
 ## How an order works
 
@@ -45,7 +43,7 @@ Docs, tickets and commit messages are in Russian. Business research (market, sup
 
 ## Run locally
 
-See [docs/setup.md](docs/setup.md) (Node 24, `npm ci`, `npm run dev`).
+See [docs/setup.md](docs/setup.md).
 
 ## Notes
 
@@ -53,15 +51,13 @@ Product photos and descriptions belong to their manufacturers and are used only 
 
 ---
 
-# trichology-site — интернет-магазин средств против выпадения волос
-
-Рабочее название магазина — «Густота».
+# Интернет-магазин для трихологии
 
 **Тестовая версия:** https://gustota-test.mikulatsimur.workers.dev (заказы уходят в тестовый чат Telegram, сайт закрыт от поиска).
 
 Небольшой магазин для ИП в Минске: каталог, карточки товаров, подбор средства по нескольким вопросам и форма заказа. Без личного кабинета и онлайн-оплаты — заказ приходит в Telegram-чат владельца, статусы он меняет кнопками прямо в Telegram.
 
-Сделан примерно за две недели (ноябрь 2026) с Claude Code: постановка задач, решения и проверка — мои, код писал Claude Code.
+Сделан примерно за две недели (ноябрь 2026) с Claude Code.
 
 ## Как проходит заказ
 
