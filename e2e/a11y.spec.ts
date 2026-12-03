@@ -99,6 +99,35 @@ test.describe('доступность (axe)', () => {
     expect(await audit(page)).toEqual([]);
   });
 
+  test('каталог на компьютере: колонка фильтров с выбором (N127)', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/tovary?zadacha=rost&tip=shampuni');
+    await expect(page.getByText('Найдено 2 товара')).toBeVisible();
+    expect(await audit(page)).toEqual([]);
+  });
+
+  test('каталог на телефоне: панель группы и панель всех фильтров (N127)', async ({ page }) => {
+    await page.goto('/tovary?zadacha=rost');
+    await page.waitForLoadState('networkidle');
+    const sheet = page.locator('app-product-browser dialog');
+    await page.locator('app-product-browser .group-chip', { hasText: 'Тип' }).click();
+    await expect(sheet).toBeVisible();
+    await sheet.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+    expect(await audit(page)).toEqual([]);
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: /^Все фильтры/ }).click();
+    await sheet.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+    expect(await audit(page)).toEqual([]);
+  });
+
+  test('главная с блоком «Все товары» (N127)', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#vse-tovary').scrollIntoViewIfNeeded();
+    await expect(page.locator('#vse-tovary app-product-card')).toHaveCount(61);
+    expect(await audit(page)).toEqual([]);
+  });
+
   test('меню открыто (телефон)', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');

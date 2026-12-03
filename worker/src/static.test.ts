@@ -16,7 +16,12 @@ const assets = (files: Record<string, string>) => ({
   },
 });
 
-const site = assets({ '/chunk-AbCdEf12.js': 'код', '/404': '<h1>Страница не найдена</h1>' });
+const site = assets({
+  '/': 'главная',
+  '/tovary': 'каталог',
+  '/chunk-AbCdEf12.js': 'код',
+  '/404': '<h1>Страница не найдена</h1>',
+});
 const get = (path: string) => serveStatic(new Request(`https://gustota.by${path}`), site);
 
 describe('serveStatic — статика и 404 (кэш 404 не «замораживает» файл после выкладки)', () => {
@@ -40,5 +45,21 @@ describe('serveStatic — статика и 404 (кэш 404 не «замора�
     expect(response.headers.get('Content-Type')).toContain('text/html');
     expect(response.headers.get('Cache-Control')).toBe('no-store');
     expect(await response.text()).toContain('Страница не найдена');
+  });
+});
+
+describe('serveStatic — адреса с фильтром или порядком закрыты от поиска (N127)', () => {
+  it('каталог и главная с параметром фильтра — X-Robots-Tag: noindex, follow', async () => {
+    for (const path of ['/tovary?tip=shampuni', '/?sort=deshevle']) {
+      const response = await get(path);
+      expect(response.status, path).toBe(200);
+      expect(response.headers.get('X-Robots-Tag'), path).toBe('noindex, follow');
+    }
+  });
+
+  it('без фильтра и с метками рекламы — заголовка нет', async () => {
+    for (const path of ['/', '/tovary', '/tovary?utm_source=ig']) {
+      expect((await get(path)).headers.get('X-Robots-Tag'), path).toBeNull();
+    }
   });
 });

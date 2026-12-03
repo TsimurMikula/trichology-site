@@ -1,35 +1,68 @@
-/* Все товары с фильтрами (N105, вид — N107): каталог /tovary и блок «Все товары» главной.
-   Глобальные правила с тегом — стиль компонента Angular едет в JS (N55).
+/* Все товары с фильтрами (N105, вид — N127): каталог /tovary и блок «Все товары» главной.
+   Правила глобальные: стиль компонента Angular едет в JS (N55). Префикс — класс хоста `.pb`, не тег:
+   так короче, иначе несжатый стартовый код выходит за порог Angular.
    Без рамок и разделителей: группы отделяет воздух, чипы — фон. */
-app-product-browser {
+@keyframes sheet-up {
+  from {
+    transform: translateY(40%);
+    opacity: 0;
+  }
+}
+
+.pb,
+.pb .results {
+  scroll-margin-top: var(--space-2);
+}
+
+.pb {
   display: block;
 }
 
-/* Над товарами (N120): телефон — «Фильтры» слева, порядок справа, «Найдено N» строкой ниже
-   (втроём в 375 px не помещаются); компьютер — «Найдено N» слева, порядок справа */
-app-product-browser .bar {
+/* Телефон: строка чипов липнет в пределах блока; прокрутки вбок нет — уже 340 px чипы переносятся */
+.pb .chips-row {
+  position: sticky;
+  z-index: calc(var(--layer-sticky) - 1); /* под нижней липкой кнопкой главной (п. 7в.1) */
+  top: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
-  justify-content: space-between;
+  gap: var(--space-1);
   align-items: center;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: var(--space-2) var(--gutter);
+  background: var(--bg);
 }
 
-app-product-browser .open {
-  display: inline-flex;
-  gap: var(--space-2);
-  align-items: center;
+.pb .all-filters,
+.pb .group-chip {
   min-height: 2.75rem;
-  padding: 0 var(--space-5) 0 var(--space-4);
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--primary);
-  color: var(--on-primary);
-  font: 700 0.9375rem / 1.2 var(--font);
+  background: var(--surface);
+  color: var(--ink);
+  font: 700 0.875rem / 1.2 var(--font);
   cursor: pointer;
 }
 
-app-product-browser .open svg {
+.pb .all-filters {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  padding: 0;
+}
+
+.pb .group-chip {
+  flex: 1 0 auto;
+  padding: 0 var(--space-2);
+}
+
+.pb .group-chip.on {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.pb .all-filters svg {
   width: 1.125rem;
   height: 1.125rem;
   fill: none;
@@ -38,37 +71,57 @@ app-product-browser .open svg {
   stroke-linecap: round;
 }
 
-app-product-browser .badge {
+.pb .badge {
+  position: absolute;
+  top: 0;
+  right: calc(-1 * var(--space-1));
   display: inline-grid;
   place-items: center;
   min-width: 1.375rem;
   height: 1.375rem;
   padding: 0 var(--space-1);
   border-radius: var(--radius-pill);
-  background: var(--on-primary);
-  color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
   font-size: var(--fs-small);
 }
 
-app-product-browser .found {
-  flex-basis: 100%;
-  order: 1;
+/* Сколько товаров и порядок */
+.pb .line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  justify-content: space-between;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-bottom: var(--space-2);
+}
+
+.pb .line-found {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.pb .found {
   margin: 0;
   color: var(--muted);
   font-size: var(--fs-small);
   font-weight: 700;
+  white-space: nowrap;
 }
 
-/* Выбранное — чипами с крестиком; «Сбросить» — тихим текстом в конце, переносится, но не уезжает за край */
-app-product-browser .picked {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  align-items: center;
-  margin-top: var(--space-3);
+.pb .word,
+.pb .picked {
+  display: none;
 }
 
-app-product-browser .picked-chip {
+.pb .line-reset {
+  padding: 0 var(--space-1);
+}
+
+/* Выбранное — чипами с крестиком (компьютер); «Сбросить» — тихим текстом в конце */
+.pb .picked-chip {
   display: inline-flex;
   flex: none;
   gap: var(--space-1);
@@ -83,13 +136,13 @@ app-product-browser .picked-chip {
   cursor: pointer;
 }
 
-app-product-browser .picked-chip .x {
+.pb .picked-chip .x {
   color: var(--muted);
   font-size: 1.125rem;
   line-height: 1;
 }
 
-app-product-browser .reset {
+.pb .reset {
   flex: none;
   min-height: 2.75rem;
   padding: 0 var(--space-2);
@@ -101,68 +154,84 @@ app-product-browser .reset {
   cursor: pointer;
 }
 
-/* Варианты фильтра: белые на фоне панели, выбранный — зелёный, ноль — бледный и не нажимается */
-app-product-browser .options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+/* Группа — fieldset; вариант — строка «флажок · название · число», ноль — бледный и не нажимается */
+.pb .facet {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pb .options {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-app-product-browser .chip {
-  display: inline-flex;
-  gap: var(--space-2);
+.pb .option {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-3);
   align-items: center;
-  min-height: 2.75rem;
-  padding: 0 var(--space-4);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--ink);
-  font: 700 0.9375rem / 1.2 var(--font);
-  text-align: left;
+  min-height: 3rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-control);
   cursor: pointer;
 }
 
-app-product-browser .count {
+.pb .option input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--primary);
+  cursor: inherit;
+}
+
+.pb .option:has(input:checked) {
+  font-weight: 700;
+}
+
+.pb .option.zero {
+  cursor: default;
+  opacity: 0.45;
+}
+
+@media (hover: hover) {
+  .pb .option:not(.zero):hover {
+    background: var(--soft);
+  }
+}
+
+.pb .count {
   color: var(--muted);
   font-size: var(--fs-small);
   font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 
-app-product-browser .chip[aria-pressed='true'] {
-  background: var(--primary);
-  color: var(--on-primary);
-}
-
-app-product-browser .chip[aria-pressed='true'] .count {
-  color: inherit;
-}
-
-app-product-browser .chip:disabled {
+.pb .more {
+  display: none;
+  min-height: 2.25rem;
+  padding: 0 var(--space-2);
+  border: 0;
   background: none;
-  color: var(--muted);
-  cursor: default;
-  opacity: 0.5;
+  color: var(--primary);
+  font: 700 0.875rem / 1.2 var(--font);
+  cursor: pointer;
 }
 
-app-product-browser .block-title {
+.pb .block-title {
   margin: var(--space-8) 0 var(--space-4);
   font-size: var(--fs-subtitle);
 }
 
-app-product-browser .bar + .block-title,
-app-product-browser .picked + .block-title,
-app-product-browser .sheet + .block-title,
-app-product-browser .sheet + .cards,
-app-product-browser .visually-hidden + .cards {
-  margin-top: var(--space-5);
+.pb .line + .block-title,
+.pb .picked + .block-title {
+  margin-top: var(--space-3);
 }
 
 /* Порядок (N120): значок + тихий список без рамки по ширине выбранного; стрелка своя — как у фасовки в заказе (7б.2) */
-app-product-browser .sort {
+.pb .sort {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -171,7 +240,7 @@ app-product-browser .sort {
   color: var(--ink);
 }
 
-app-product-browser .sort svg {
+.pb .sort svg {
   width: 1.125rem;
   height: 1.125rem;
   fill: none;
@@ -181,7 +250,7 @@ app-product-browser .sort svg {
   stroke-linejoin: round;
 }
 
-app-product-browser .sort select {
+.pb .sort select {
   field-sizing: content;
   min-height: 2.75rem;
   padding: 0 var(--space-6) 0 var(--space-2);
@@ -200,17 +269,18 @@ app-product-browser .sort select {
 }
 
 /* Рамка — у всей кнопки, не у select; после нажатия пальцем или мышью её нет (класс by-pointer) */
-app-product-browser .sort select:focus-visible {
+.pb .sort select:focus-visible {
   outline: none;
 }
 
-app-product-browser .sort:has(select:focus-visible):not(.by-pointer) {
+.pb .sort:has(select:focus-visible):not(.by-pointer) {
   outline: 3px solid var(--primary);
   outline-offset: 2px;
 }
 
-/* Заголовок только для чтения с экрана (порядок по цене, N120) */
-app-product-browser .visually-hidden {
+/* Только для чтения с экрана: заголовок порядка по цене (N120), названия «всех фильтров» и групп в панели */
+.pb .visually-hidden,
+.pb .sheet legend {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -219,16 +289,16 @@ app-product-browser .visually-hidden {
   white-space: nowrap;
 }
 
-app-product-browser .none {
+.pb .none {
   color: var(--muted);
 }
 
-app-product-browser .none .reset {
+.pb .none .reset {
   color: var(--primary);
 }
 
 /* Телефон: панель снизу во всю ширину — шапка и «Показать» стоят, группы между ними прокручиваются */
-app-product-browser .sheet {
+.pb .sheet {
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
@@ -241,42 +311,35 @@ app-product-browser .sheet {
   color: var(--ink);
 }
 
-app-product-browser .sheet[open] {
+.pb .sheet[open] {
   display: flex;
   flex-direction: column;
   animation: sheet-up 0.22s ease-out;
 }
 
-app-product-browser .sheet::backdrop {
+.pb .sheet::backdrop {
   background: var(--backdrop);
 }
 
-@keyframes sheet-up {
-  from {
-    transform: translateY(40%);
-    opacity: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  app-product-browser .sheet[open] {
+  .pb .sheet[open] {
     animation: none;
   }
 }
 
-app-product-browser .sheet-head {
+.pb .sheet-head {
   display: flex;
   gap: var(--space-1);
   align-items: center;
   padding: var(--space-2) var(--space-2) var(--space-1) var(--gutter);
 }
 
-app-product-browser .sheet-head b {
+.pb .sheet-head b {
   margin-right: auto;
   font-size: var(--fs-subtitle);
 }
 
-app-product-browser .close {
+.pb .close {
   width: 2.75rem;
   height: 2.75rem;
   border: 0;
@@ -287,21 +350,21 @@ app-product-browser .close {
   cursor: pointer;
 }
 
-app-product-browser .sheet-body {
+.pb .sheet-body {
   flex: 1;
-  padding: 0 var(--gutter) var(--space-3);
+  padding: 0 calc(var(--gutter) - var(--space-2)) var(--space-3);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
 /* Строка группы: название, выбранное серым, стрелка; свёрнутая группа прячет варианты */
-app-product-browser .facet-toggle {
+.pb .facet-toggle {
   display: flex;
   gap: var(--space-2);
   align-items: center;
   width: 100%;
   min-height: 3rem;
-  padding: 0;
+  padding: 0 var(--space-2);
   border: 0;
   background: none;
   color: var(--ink);
@@ -310,7 +373,7 @@ app-product-browser .facet-toggle {
   cursor: pointer;
 }
 
-app-product-browser .facet-picked {
+.pb .facet-picked {
   flex: 1;
   overflow: hidden;
   color: var(--muted);
@@ -320,7 +383,7 @@ app-product-browser .facet-picked {
   text-overflow: ellipsis;
 }
 
-app-product-browser .facet-toggle::after {
+.pb .facet-toggle::after {
   flex: none;
   width: 0.5rem;
   height: 0.5rem;
@@ -332,96 +395,123 @@ app-product-browser .facet-toggle::after {
   transition: rotate 0.15s;
 }
 
-app-product-browser .facet-toggle[aria-expanded='true']::after {
+.pb .facet-toggle[aria-expanded='true']::after {
   margin-bottom: calc(-1 * var(--space-1));
   rotate: 225deg;
 }
 
-app-product-browser .facet-toggle[aria-expanded='true'] .facet-picked {
+.pb .facet-toggle[aria-expanded='true'] .facet-picked {
   visibility: hidden;
 }
 
-app-product-browser .facet .options {
-  margin-bottom: var(--space-3);
-}
-
-app-product-browser .facet.closed .options,
-app-product-browser .facet-title {
+.pb .sheet[open] .facet.closed .options {
   display: none;
 }
 
-app-product-browser .sheet-foot {
+.pb .sheet-foot {
   padding: var(--space-3) var(--gutter) var(--space-4);
   box-shadow: 0 -1px 0 var(--line);
 }
 
-app-product-browser .show {
+.pb .show {
   width: 100%;
   margin: 0;
 }
 
-/* Компьютер: фильтры всегда видны рядами над товарами — закрытый dialog показываем как обычный блок */
+/* Компьютер: колонка фильтров слева, липкая в пределах блока товаров, — тот же закрытый dialog */
 @media (width >= 900px) {
-  app-product-browser .open,
-  app-product-browser .sheet-head,
-  app-product-browser .sheet-foot,
-  app-product-browser .facet-toggle {
+  .pb .chips-row,
+  .pb .line-reset,
+  .pb .sheet:not([open]) .close,
+  .pb .sheet:not([open]) .sheet-foot,
+  .pb .sheet:not([open]) .facet-toggle {
     display: none;
   }
 
-  app-product-browser .bar {
+  .pb .layout {
+    display: grid;
+    grid-template-columns: 18rem minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: start;
     margin-top: var(--space-4);
   }
 
-  app-product-browser .found {
-    flex-basis: auto;
-    order: 0;
+  .pb .word {
+    display: inline;
   }
 
-  app-product-browser .sheet:not([open]) {
-    position: static;
+  .pb .picked {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .pb .results .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  .pb .line + .block-title,
+  .pb .picked + .block-title {
+    margin-top: var(--space-5);
+  }
+
+  .pb .sheet:not([open]) {
+    position: sticky;
+    top: var(--space-4);
     display: block;
-    max-height: none;
-    margin: 0 0 var(--space-2);
-    overflow: visible;
+    max-height: calc(100dvh - var(--space-8));
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
     border-radius: 0;
     background: none;
   }
 
-  app-product-browser .sheet-body {
+  .pb .sheet:not([open]) .sheet-head {
+    min-height: 2.75rem;
+    margin-bottom: var(--space-2);
+    padding: 0 0 0 var(--space-2);
+  }
+
+  .pb .sheet:not([open]) .sheet-body {
     padding: 0;
     overflow: visible;
   }
 
-  app-product-browser .facet {
-    display: flex;
-    gap: var(--space-3);
-    align-items: baseline;
+  .pb .sheet:not([open]) .facet + .facet {
+    margin-top: var(--space-4);
   }
 
-  app-product-browser .facet + .facet {
-    margin-top: var(--space-3);
-  }
-
-  app-product-browser .facet .options {
-    margin: 0;
-  }
-
-  app-product-browser .facet.closed .options,
-  app-product-browser .facet-title {
-    display: flex;
-  }
-
-  app-product-browser .facet-title {
-    flex: none;
-    width: 4.5rem;
-    color: var(--muted);
-    font-size: var(--fs-small);
+  .pb .sheet:not([open]) legend {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 0 var(--space-2);
+    overflow: visible;
+    clip-path: none;
+    font-size: 0.9375rem;
     font-weight: 700;
   }
 
-  app-product-browser .chip {
-    min-height: 2.5rem;
-    padding: 0 var(--space-3);
+  .pb .sheet:not([open]) .option {
+    gap: var(--space-2);
+    min-height: 2rem;
+    font-size: 0.9375rem;
+  }
+
+  .pb .sheet:not([open]) .option input {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .pb .sheet:not([open]) .folded {
+    display: none;
+  }
+
+  .pb .sheet:not([open]) .more {
+    display: inline-block;
   }
 }

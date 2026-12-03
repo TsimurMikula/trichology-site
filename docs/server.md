@@ -73,7 +73,7 @@ interface Captcha      { verify(token: string, ip: string | null): Promise<boole
 | Рабочее | `gustota.by` (с задачи 08) | чат друга (с задачи 09) | D1 `gustota` | Turnstile | открыт |
 | Тестовое | `*.workers.dev` | тестовый чат | D1 `gustota-test` | тестовые ключи | `noindex` |
 | Локальное | `ng serve` + `proxy.conf.json` → `wrangler dev` | память или тестовый чат | локальная D1 | тестовые ключи | — |
-**`wrangler.jsonc`:** `assets.directory: dist/browser`, `run_worker_first: ["/api/*", …]` (плюс то, что нужно для `noindex` на чужих адресах), `not_found_handling: "404-page"`, `html_handling: "drop-trailing-slash"`, `observability.enabled`, окружения.
+**`wrangler.jsonc`:** `assets.directory: dist/browser`, `run_worker_first: ["/api/*", "/", "/tovary"]` (главная и каталог — ради `noindex` адресам с фильтрами, N127), `not_found_handling: "404-page"`, `html_handling: "drop-trailing-slash"`, `observability.enabled`, окружения.
 **Выкладка:** до запуска — push в `main` → GitHub Actions (lint, stylelint, Vitest, `validateContent`, сборка, `check-dist`, e2e, лимиты) → `wrangler deploy` в тестовое окружение; с задачи 08 — `main` идёт и в рабочее. После запуска — ветка + PR (скилл `pr`) + превью-версия (`wrangler versions upload`), слияние → рабочее.
 **Ошибки:** журналы Worker; сбой базы при ушедшем уведомлении → `alert` в чат; ошибки браузера — `ErrorHandler` → console. Sentry не нужен.
 

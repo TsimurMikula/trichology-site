@@ -1,120 +1,177 @@
-<!-- Над товарами: «Фильтры» и сколько найдено — одной строкой; выбранное — чипами с крестиком (N107) -->
-<div class="bar">
-  <button class="open" type="button" aria-haspopup="dialog" (click)="openSheet()">
+<!-- Телефон (N127): липкая строка «все фильтры · группы»; чип открывает панель только своей группы.
+     До загрузки скриптов всё неактивно -->
+<div class="chips-row">
+  <button
+    class="all-filters"
+    type="button"
+    aria-haspopup="dialog"
+    [disabled]="!ready()"
+    (click)="openSheet($event)"
+  >
     <svg viewBox="0 0 20 20" aria-hidden="true">
       <path d="M3 6h8m5 0h1M3 14h1m5 0h8" />
       <circle cx="13.5" cy="6" r="2" />
       <circle cx="6.5" cy="14" r="2" />
     </svg>
-    Фильтры @if (picked() > 0) {<span class="badge">{{ picked() }}</span>}
+    <span class="visually-hidden">Все фильтры</span>
+    @if (picked() > 0) {
+    <span class="badge">{{ picked() }}<span class="visually-hidden"> выбрано</span></span>
+    }
   </button>
-  <p class="found" aria-live="polite">
-    @if (picked() > 0) { Найдено {{ found() }} } @else { {{ found() }} }
-  </p>
-  <!-- Порядок (N120): системный список — на телефоне 2 нажатия, доступен без доработок -->
-  <!-- Рамка фокуса — вокруг всего (значок + слово + стрелка) и только с клавиатуры: у select Chrome
-       рисует :focus-visible и после нажатия пальцем, и она оставалась после выбора -->
-  <label class="sort" [class.by-pointer]="sortByPointer()">
-    <svg viewBox="0 0 20 20" aria-hidden="true">
-      <path d="M6 15V4M3 7l3-3 3 3M14 5v11M11 13l3 3 3-3" />
-    </svg>
-    <select
-      aria-label="Порядок товаров"
-      (change)="setSort($event)"
-      (blur)="sortByPointer.set(false)"
-    >
-      <option value="" [selected]="sort() === 'rekomenduem'">Рекомендуем</option>
-      <option value="deshevle" [selected]="sort() === 'deshevle'">Дешевле</option>
-      <option value="dorozhe" [selected]="sort() === 'dorozhe'">Дороже</option>
-    </select>
-  </label>
-</div>
-@if (picked() > 0) {
-<div class="picked">
-  @for (chip of view().chips; track chip.key + chip.id) {
+  @for (facet of view().facets; track facet.key) {
+  <!-- Подпись не меняется: значение в чипе не влезает в 360 px; оно — зелёным цветом и в aria-label -->
   <button
-    class="picked-chip"
+    class="group-chip"
     type="button"
-    [attr.aria-label]="'Убрать фильтр: ' + chip.title"
-    (click)="toggle(chip.key, chip.id)"
+    aria-haspopup="dialog"
+    [class.on]="pickedIn(facet.key)"
+    [attr.aria-label]="chipLabel(facet.key, facet.title)"
+    [disabled]="!ready()"
+    (click)="openSheet($event, facet.key)"
   >
-    {{ chip.title }} <span class="x" aria-hidden="true">×</span>
+    {{ facet.title }}
   </button>
   }
-  <button class="reset" type="button" (click)="reset()">Сбросить</button>
 </div>
-}
 
-<!-- Телефон — панель снизу: шапка и кнопка «Показать» на месте, группы между ними прокручиваются.
-     Компьютер — те же фильтры рядами над товарами (закрытый dialog показан CSS) -->
-<dialog #sheet class="sheet" aria-label="Фильтры">
-  <div class="sheet-head">
-    <b>Фильтры</b>
-    @if (picked() > 0) {
-    <button class="reset" type="button" (click)="reset()">Сбросить</button>
-    }
-    <button #close class="close" type="button" aria-label="Закрыть фильтры" (click)="closeSheet()">
-      ×
-    </button>
-  </div>
-  <div class="sheet-body">
-    @for (facet of view().facets; track facet.key) {
-    <div
-      class="facet"
-      [class.closed]="!isOpen(facet.key)"
-      role="group"
-      [attr.aria-label]="facet.title"
-    >
+<div class="layout">
+  <!-- Телефон — панель снизу: шапка и «Показать» на месте, варианты между ними прокручиваются.
+       Компьютер — тот же закрытый dialog колонкой слева (CSS) -->
+  <dialog #sheet class="sheet" aria-labelledby="filters-title">
+    <div class="sheet-head">
+      <b id="filters-title">{{ single()?.title ?? 'Фильтры' }}</b>
+      @if (picked() > 0 && !single()) {
+      <button class="reset" type="button" (click)="reset()">Сбросить</button>
+      }
       <button
-        class="facet-toggle"
+        class="close"
         type="button"
-        [attr.aria-expanded]="isOpen(facet.key)"
-        (click)="toggleGroup(facet.key)"
+        #close
+        aria-label="Закрыть фильтры"
+        (click)="closeSheet()"
       >
-        {{ facet.title }} <span class="facet-picked">{{ pickedIn(facet.key) }}</span>
+        ×
       </button>
-      <span class="facet-title">{{ facet.title }}</span>
-      <ul class="options">
-        @for (option of facet.options; track option.id) {
-        <li>
-          <button
-            class="chip"
-            type="button"
-            [attr.aria-pressed]="option.selected"
-            [disabled]="option.disabled"
-            (click)="toggle(facet.key, option.id)"
-          >
-            {{ option.title }} <span class="count">{{ option.count }}</span>
-          </button>
-        </li>
+    </div>
+    <div class="sheet-body">
+      @for (facet of shown(); track facet.key) {
+      <fieldset class="facet" [class.closed]="!single() && !isOpen(facet.key)">
+        <legend>{{ facet.title }}</legend>
+        @if (!single()) {
+        <button
+          class="facet-toggle"
+          type="button"
+          [attr.aria-expanded]="isOpen(facet.key)"
+          (click)="toggleGroup(facet.key)"
+        >
+          {{ facet.title }} <span class="facet-picked">{{ pickedIn(facet.key) }}</span>
+        </button>
         }
-      </ul>
+        <ul class="options">
+          @for (option of facet.options; track option.id; let i = $index) {
+          <li [class.folded]="isFolded(facet.key, i, option.selected)">
+            <label class="option" [class.zero]="option.disabled">
+              <input
+                type="checkbox"
+                [checked]="option.selected"
+                [disabled]="!ready() || option.disabled"
+                (change)="toggle(facet.key, option.id)"
+              />
+              <span>{{ option.title }}</span>
+              <span class="count">{{ option.count }}</span>
+            </label>
+          </li>
+          }
+        </ul>
+        @if (foldOf(facet.key); as fold) { @if (facet.options.length > fold.after &&
+        !isUnfolded(facet.key)) {
+        <button
+          class="more"
+          type="button"
+          aria-expanded="false"
+          [disabled]="!ready()"
+          (click)="unfold(facet.key, $event)"
+        >
+          {{ fold.label }} · {{ facet.options.length }}
+        </button>
+        } }
+      </fieldset>
+      }
+    </div>
+    <div class="sheet-foot">
+      <button class="button show" type="button" [disabled]="total() === 0" (click)="closeSheet()">
+        @if (total() > 0) { Показать {{ found() }} } @else { Ничего не нашли — уберите фильтр }
+      </button>
+    </div>
+  </dialog>
+
+  <div #results class="results">
+    <!-- Сколько товаров и порядок; на телефоне без слова «Найдено» — иначе не влезает (N127) -->
+    <div class="line">
+      <div class="line-found">
+        <p class="found" aria-live="polite">
+          @if (picked() > 0) {<span class="word">Найдено </span>}{{ found() }}
+        </p>
+        @if (picked() > 0) {
+        <button class="reset line-reset" type="button" (click)="reset()">Сбросить</button>
+        }
+      </div>
+      <!-- Порядок (N120): системный список — на телефоне 2 нажатия, доступен без доработок -->
+      <!-- Рамка фокуса — вокруг всего (значок + слово + стрелка) и только с клавиатуры: у select Chrome
+           рисует :focus-visible и после нажатия пальцем, и она оставалась после выбора -->
+      <label class="sort" [class.by-pointer]="sortByPointer()">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M6 15V4M3 7l3-3 3 3M14 5v11M11 13l3 3 3-3" />
+        </svg>
+        <select
+          aria-label="Порядок товаров"
+          [disabled]="!ready()"
+          (change)="setSort($event)"
+          (blur)="sortByPointer.set(false)"
+        >
+          <option value="" [selected]="sort() === 'rekomenduem'">Рекомендуем</option>
+          <option value="deshevle" [selected]="sort() === 'deshevle'">Дешевле</option>
+          <option value="dorozhe" [selected]="sort() === 'dorozhe'">Дороже</option>
+        </select>
+      </label>
+    </div>
+    <!-- Чипы выбранного — только на компьютере: на телефоне выбранное видно в чипах групп -->
+    @if (picked() > 0) {
+    <div class="picked">
+      @for (chip of view().chips; track chip.key + chip.id) {
+      <button
+        class="picked-chip"
+        type="button"
+        [attr.aria-label]="'Убрать фильтр: ' + chip.title"
+        (click)="toggle(chip.key, chip.id)"
+      >
+        {{ chip.title }} <span class="x" aria-hidden="true">×</span>
+      </button>
+      }
+      <button class="reset" type="button" (click)="reset()">Сбросить</button>
     </div>
     }
-  </div>
-  <div class="sheet-foot">
-    <button class="button show" type="button" [disabled]="total() === 0" (click)="closeSheet()">
-      @if (total() > 0) { Показать {{ found() }} } @else { Ничего не нашли — уберите фильтр }
-    </button>
-  </div>
-</dialog>
 
-<!-- По цене — один список без видимого заголовка (N120); в каталоге — скрытый h2: карточки — h3 -->
-@for (group of groups(); track group.title) { @if (!group.title) { @if (level() === 2) {
-<h2 class="visually-hidden">{{ sort() === 'deshevle' ? 'Сначала дешевле' : 'Сначала дороже' }}</h2>
-} } @else if (level() === 2) {
-<h2 class="block-title">{{ group.title }}</h2>
-} @else {
-<h3 class="block-title">{{ group.title }}</h3>
-}
-<div class="cards">
-  @for (product of group.products; track product.id) {
-  <app-product-card [product]="product" />
-  }
+    <!-- По цене — один список без видимого заголовка (N120); в каталоге — скрытый h2: карточки — h3 -->
+    @for (group of groups(); track group.title) { @if (!group.title) { @if (level() === 2) {
+    <h2 class="visually-hidden">
+      {{ sort() === 'deshevle' ? 'Сначала дешевле' : 'Сначала дороже' }}
+    </h2>
+    } } @else if (level() === 2) {
+    <h2 class="block-title">{{ group.title }}</h2>
+    } @else {
+    <h3 class="block-title">{{ group.title }}</h3>
+    }
+    <div class="cards">
+      @for (product of group.products; track product.id) {
+      <app-product-card [product]="product" />
+      }
+    </div>
+    } @empty {
+    <p class="none">
+      Под такой выбор товаров нет.
+      <button class="reset" type="button" (click)="reset()">Сбросить фильтры</button>
+    </p>
+    }
+  </div>
 </div>
-} @empty {
-<p class="none">
-  Под такой выбор товаров нет.
-  <button class="reset" type="button" (click)="reset()">Сбросить фильтры</button>
-</p>
-}

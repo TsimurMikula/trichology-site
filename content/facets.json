@@ -120,6 +120,7 @@
   {
     "key": "brend",
     "title": "Бренд",
+    "fold": { "after": 5, "label": "Все бренды" },
     "options": [
       {
         "id": "time-to-grow",

@@ -65,6 +65,8 @@ export const facetsSchema = items(
     title: text,
     /** На телефоне группа раскрыта сразу (N107); остальные свёрнуты, пока в них ничего не выбрано. */
     open: v.optional(v.boolean()),
+    /** Компьютер (N127): в колонке видны первые `after` вариантов и выбранные, остальные — под кнопкой `label`. */
+    fold: v.optional(v.strictObject({ after: count, label: text })),
     options: items(v.strictObject({ id, title: text, filter: productFilterSchema })),
   }),
 );

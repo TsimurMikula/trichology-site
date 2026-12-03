@@ -132,7 +132,8 @@ async function route(request: Request, env: Env): Promise<Response> {
   if (pathname === '/api' || pathname.startsWith('/api/')) {
     return Response.json({ error: 'not_found' }, { status: 404 });
   }
-  // Сюда приходят: в тесте — всё, в рабочем — только адреса без файла (404 без долгого кэша, N106)
+  // Сюда приходят: в тесте — всё; в рабочем — главная и каталог (noindex адресам с фильтрами, N127)
+  // и адреса без файла (404 без долгого кэша, N106)
   return serveStatic(request, env.ASSETS);
 }
 

@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { validateContent, type ContentInput } from '../domain/content.ts';
+import { isFilteredAddress } from '../domain/facets.ts';
 import { featuredIds } from '../domain/featured.ts';
 import { REGIONS, findOffices, parseOffices } from '../domain/offices.ts';
 import {
@@ -182,5 +183,13 @@ describe('отделения Белпочты (belpost-offices.json, тикет 
     expect(findOffices(offices ?? [], 'Минск').offices.length).toBeGreaterThan(50);
     expect(findOffices(offices ?? [], 'Смолевичи').offices.length).toBeGreaterThan(0);
     expect(readFileSync('content/belpost-offices.json').length).toBeLessThan(300 * 1024);
+  });
+});
+
+describe('facets.json и noindex (N127)', () => {
+  it('каждый ключ фильтра закрывает адрес от поиска: новый фильтр — добавить в domain/facets', () => {
+    for (const { key } of read('facets') as { key: string }[]) {
+      expect(isFilteredAddress(`/tovary?${key}=x`), key).toBe(true);
+    }
   });
 });

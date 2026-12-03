@@ -100,85 +100,203 @@ test.describe('каталог /tovary', () => {
   });
 });
 
-test.describe('фильтры каталога (N105, ADR 0010)', () => {
-  test('два фильтра сразу: числа пересчитываются, ноль — серый; выбор в адресе; «Назад» и «Сбросить»', async ({
+const DESKTOP = { viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false };
+
+/** Каталог после загрузки скриптов: до того фильтры неактивны (N127). */
+const openCatalog = async (page: Page, path = '/tovary') => {
+  await page.goto(path);
+  await page.waitForLoadState('networkidle');
+};
+
+const sheetOf = (page: Page) => page.locator('app-product-browser dialog');
+const box = (page: Page, name: string) =>
+  page.getByRole('checkbox', { name: new RegExp(`^${name} \\d+$`) });
+const chip = (page: Page, name: string) =>
+  page.locator('app-product-browser .group-chip', { hasText: name });
+const robots = (page: Page) => page.locator('meta[name="robots"]');
+
+/** Страница и строка чипов не шире окна (N127: прокрутки вбок нет). */
+const noSideScroll = async (page: Page) => {
+  const widths = await page.evaluate(() => {
+    const row = document.querySelector('app-product-browser .chips-row');
+    const root = document.documentElement;
+    return [row?.scrollWidth, row?.clientWidth, root.scrollWidth, root.clientWidth];
+  });
+  expect(widths[0]).toBe(widths[1]);
+  expect(widths[2]).toBe(widths[3]);
+};
+
+test.describe('фильтры каталога: компьютер — колонка слева (N105, N127)', () => {
+  test.use(DESKTOP);
+
+  test('«Для роста» + «Шампуни»: результат на первом экране, адрес, нули неактивны; «Назад» и «Сбросить»', async ({
     page,
   }) => {
-    await page.goto('/tovary');
-    await page.waitForLoadState('networkidle');
-    const sheet = page.getByRole('dialog', { name: 'Фильтры' });
-    await page.getByRole('button', { name: 'Фильтры', exact: true }).click();
-    await expect(sheet).toBeVisible();
-    // Фокус — на «Закрыть», не на первом варианте (N107); раскрыты «Задача» и «Причина», «Тип» и «Бренд» свёрнуты (N108)
-    await expect(sheet.getByRole('button', { name: 'Закрыть фильтры' })).toBeFocused();
-    await expect(sheet.getByRole('button', { name: 'Задача' })).toHaveAttribute(
-      'aria-expanded',
-      'true',
+    await openCatalog(page);
+    await expect(page.locator('app-product-browser .chips-row')).toBeHidden();
+    await expect(robots(page)).toHaveCount(0);
+    await box(page, 'Для роста').check();
+    await expect(box(page, 'Для роста')).toBeFocused();
+    await box(page, 'Шампуни').check();
+    await expect(page).toHaveURL(/\/tovary\?zadacha=rost&tip=shampuni$/);
+    await expect(page.getByText('Найдено 2 товара')).toBeVisible();
+    await expect(page.locator('app-product-card')).toHaveCount(2);
+    const first = await page.locator('app-product-card').first().boundingBox();
+    expect(first?.y).toBeLessThan(800);
+    await expect(robots(page)).toHaveAttribute('content', 'noindex, follow');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://gustota.by/tovary',
     );
-    await expect(sheet.getByRole('button', { name: 'Причина' })).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    );
-    for (const group of ['Тип', 'Бренд']) {
-      await expect(sheet.getByRole('button', { name: group })).toHaveAttribute(
-        'aria-expanded',
-        'false',
-      );
-    }
-    await expect(sheet.getByRole('button', { name: /^Kirkland/ })).toBeHidden();
-    await expect(sheet.getByRole('button', { name: /^Шампуни/ })).toBeHidden();
-    await sheet.getByRole('button', { name: 'Тип' }).click();
-    await sheet.getByRole('button', { name: /^Шампуни/ }).click();
-    await expect(page).toHaveURL(/\/tovary\?tip=shampuni$/);
-    await expect(sheet.getByRole('button', { name: /^Показать 12 товаров/ })).toBeVisible();
-    // у шампуней нет Kirkland и причины «после стресса» — в раскрытой группе варианты видны, но неактивны
-    await sheet.getByRole('button', { name: 'Бренд' }).click();
-    await expect(sheet.getByRole('button', { name: /^Kirkland/ })).toBeDisabled();
-    await expect(sheet.getByRole('button', { name: /^После стресса/ })).toBeDisabled();
-    await sheet.getByRole('button', { name: /^DSD de Luxe 3$/ }).click();
-    await expect(page).toHaveURL(/tip=shampuni&brend=dsd-de-luxe$/);
-    await sheet.getByRole('button', { name: 'Показать 3 товара' }).click();
-    await expect(sheet).toBeHidden();
-    await expect(page.locator('app-product-card')).toHaveCount(3);
-    await expect(page.getByText('Найдено 3 товара')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Фильтры 2' })).toBeVisible();
+    await expect(page.locator('app-product-browser input:disabled').first()).toBeAttached();
     await expect(page.getByRole('button', { name: 'Убрать фильтр: Шампуни' })).toBeVisible();
 
     await page.goBack();
-    await expect(page).toHaveURL(/\/tovary\?tip=shampuni$/);
-    await expect(page.locator('app-product-card')).toHaveCount(12);
+    await expect(page).toHaveURL(/\/tovary\?zadacha=rost$/);
+    await expect(box(page, 'Шампуни')).not.toBeChecked();
 
-    await page.getByRole('button', { name: 'Сбросить', exact: true }).click();
+    await sheetOf(page).getByRole('button', { name: 'Сбросить' }).click();
     await expect(page).toHaveURL(/\/tovary$/);
-    await expect(page.locator('app-product-card')).toHaveCount(61);
     await expect(page.getByText('61 товар', { exact: true })).toBeVisible();
+    await expect(page.locator('app-product-card')).toHaveCount(61);
+    await expect(robots(page)).toHaveCount(0);
   });
 
-  test('«Задача» и «Причина» вместе: «и» между группами, выбранное — подписью свёрнутой группы (N107)', async ({
+  test('колонка липкая; выбор после прокрутки возвращает к началу товаров', async ({ page }) => {
+    await openCatalog(page);
+    await page.evaluate(() => {
+      window.scrollTo(0, 3000);
+    });
+    await expect(box(page, 'Для роста')).toBeInViewport();
+    await box(page, 'Для роста').check();
+    await expect(page.getByText('Найдено 30 товаров')).toBeInViewport();
+  });
+
+  test('клавиатура: пробел выбирает; «Все бренды» раскрывает остальные, фокус — на шестой', async ({
     page,
   }) => {
-    await page.goto('/tovary');
-    await page.waitForLoadState('networkidle');
-    const sheet = page.getByRole('dialog', { name: 'Фильтры' });
-    await page.getByRole('button', { name: 'Фильтры', exact: true }).click();
-    await sheet.getByRole('button', { name: /^Для роста/ }).click();
-    await expect(sheet.getByRole('button', { name: 'Показать 30 товаров' })).toBeVisible();
-    // «Причина» раскрыта сразу (N108)
-    await sheet.getByRole('button', { name: /^Жирная кожа головы/ }).click();
+    await openCatalog(page);
+    await box(page, 'Для роста').focus();
+    await page.keyboard.press('Space');
+    await expect(page).toHaveURL(/zadacha=rost$/);
+    const brands = page.getByRole('group', { name: 'Бренд' }).getByRole('checkbox');
+    await expect(brands).toHaveCount(5);
+    const more = page.getByRole('button', { name: /^Все бренды · \d+$/ });
+    await more.focus();
+    await page.keyboard.press('Enter');
+    await expect(more).toHaveCount(0);
+    expect(await brands.count()).toBeGreaterThan(5);
+    await expect(page.locator('app-product-browser fieldset input:focus')).toHaveCount(1);
+  });
+});
+
+test.describe('фильтры каталога: телефон — чипы групп и панель (N127)', () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test('чип открывает свою группу; выбор в адресе; «Сбросить»; строка липкая', async ({ page }) => {
+    await openCatalog(page);
+    const sheet = sheetOf(page);
+    await chip(page, 'Задача').click();
+    await expect(page.getByRole('dialog', { name: 'Задача' })).toBeVisible();
+    await expect(sheet.getByRole('button', { name: 'Закрыть фильтры' })).toBeFocused();
+    await expect(sheet.getByRole('group')).toHaveCount(1);
+    await box(page, 'Для роста').check();
+    await sheet.getByRole('button', { name: 'Показать 30 товаров' }).click();
+    await expect(sheet).toBeHidden();
+    await expect(chip(page, 'Задача')).toBeFocused();
+    await expect(chip(page, 'Задача')).toHaveAttribute('aria-label', 'Задача: Для роста');
+
+    await chip(page, 'Тип').click();
+    await box(page, 'Шампуни').check();
+    await sheet.getByRole('button', { name: 'Показать 2 товара' }).click();
+    await expect(page).toHaveURL(/\/tovary\?zadacha=rost&tip=shampuni$/);
+    await expect(page.locator('app-product-browser .found')).toHaveText('2 товара', {
+      useInnerText: true,
+    });
+    await expect(page.locator('app-product-browser .picked')).toBeHidden();
+
+    await page.evaluate(() => {
+      window.scrollTo(0, 0);
+    });
+    await page.getByRole('button', { name: 'Сбросить', exact: true }).click();
+    await expect(page).toHaveURL(/\/tovary$/);
+    await expect(page.getByText('61 товар', { exact: true })).toBeVisible();
+
+    await page.evaluate(() => {
+      window.scrollTo(0, 4000);
+    });
+    const row = await page.locator('app-product-browser .chips-row').boundingBox();
+    expect(Math.round(row?.y ?? -1)).toBe(0);
+  });
+
+  test('«все фильтры» — все группы гармошкой: «Задача» и «Причина» раскрыты; выбранное — подписью', async ({
+    page,
+  }) => {
+    await openCatalog(page);
+    const sheet = sheetOf(page);
+    await page.getByRole('button', { name: 'Все фильтры' }).click();
+    await expect(page.getByRole('dialog', { name: 'Фильтры' })).toBeVisible();
+    for (const [group, open] of [
+      ['Задача', 'true'],
+      ['Причина', 'true'],
+      ['Тип', 'false'],
+      ['Бренд', 'false'],
+    ] as const) {
+      await expect(sheet.getByRole('button', { name: group })).toHaveAttribute(
+        'aria-expanded',
+        open,
+      );
+    }
+    await box(page, 'Для роста').check();
+    await box(page, 'Жирная кожа головы').check();
     await expect(page).toHaveURL(/zadacha=rost&prichina=zhirnaya-kozha$/);
     await expect(sheet.getByRole('button', { name: 'Показать 3 товара' })).toBeVisible();
     await sheet.getByRole('button', { name: /^Причина/ }).click();
     await expect(sheet.getByRole('button', { name: 'Причина Жирная кожа головы' })).toBeVisible();
-    // «Сбросить» в шапке панели — тихой кнопкой, без подчёркивания
     const reset = sheet.getByRole('button', { name: 'Сбросить', exact: true });
     await expect(reset).toHaveCSS('text-decoration-line', 'none');
     await reset.click();
     await expect(sheet.getByRole('button', { name: 'Показать 61 товар' })).toBeVisible();
-    await sheet.getByRole('button', { name: 'Закрыть фильтры' }).click();
+    await page.keyboard.press('Escape');
     await expect(sheet).toBeHidden();
-    await expect(page.locator('app-product-card')).toHaveCount(61);
+    await expect(page.getByRole('button', { name: 'Все фильтры' })).toBeFocused();
   });
 
+  for (const width of [375, 360, 320]) {
+    test(`ширина ${String(width)} px: выбор во всех группах — без прокрутки вбок`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 740 });
+      await openCatalog(
+        page,
+        '/tovary?zadacha=rost&prichina=zhirnaya-kozha&tip=ampuly&brend=fabao',
+      );
+      await expect(chip(page, 'Бренд')).toHaveClass(/\bon\b/);
+      await noSideScroll(page);
+      // 360–375 px — чипы в одну строку; уже — перенос
+      const tops = await page
+        .locator('app-product-browser .chips-row > button')
+        .evaluateAll((nodes) => nodes.map((n) => Math.round(n.getBoundingClientRect().top)));
+      if (width >= 360) expect(new Set(tops).size).toBe(1);
+    });
+  }
+});
+
+test.describe('фильтры каталога без скриптов (N127)', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('видна вся сетка; флажки, чипы и порядок неактивны', async ({ page }) => {
+    await page.goto('/tovary');
+    await expect(page.locator('app-product-card')).toHaveCount(61);
+    const controls = page.locator(
+      'app-product-browser input, app-product-browser .chips-row button, app-product-browser select',
+    );
+    expect(await controls.count()).toBeGreaterThan(20);
+    for (const control of await controls.all()) await expect(control).toBeDisabled();
+  });
+});
+
+test.describe('фильтры каталога: порядок и ссылки', () => {
   test('порядок «Дешевле» / «Дороже» (N120): один список по цене, в адресе, вместе с фильтром; «Назад» — снова группы', async ({
     page,
   }) => {
@@ -200,13 +318,13 @@ test.describe('фильтры каталога (N105, ADR 0010)', () => {
     expect(up).toEqual([...up].sort((a, b) => a - b));
 
     // фильтр после порядка: порядок остаётся, «Найдено N» верно
-    await page.getByRole('button', { name: 'Фильтры', exact: true }).click();
-    const sheet = page.getByRole('dialog', { name: 'Фильтры' });
-    await sheet.getByRole('button', { name: 'Тип' }).click();
-    await sheet.getByRole('button', { name: /^Шампуни/ }).click();
-    await sheet.getByRole('button', { name: 'Показать 12 товаров' }).click();
+    await chip(page, 'Тип').click();
+    await box(page, 'Шампуни').check();
+    await sheetOf(page).getByRole('button', { name: 'Показать 12 товаров' }).click();
     await expect(page).toHaveURL(/sort=deshevle&tip=shampuni$/);
-    await expect(page.getByText('Найдено 12 товаров')).toBeVisible();
+    await expect(page.locator('app-product-browser .found')).toHaveText('12 товаров', {
+      useInnerText: true,
+    });
     const shampoos = await prices();
     expect(shampoos).toEqual([...shampoos].sort((a, b) => a - b));
 
@@ -237,18 +355,18 @@ test.describe('фильтры каталога (N105, ADR 0010)', () => {
     await page.goto('/tovary');
     await page.waitForLoadState('networkidle');
     const sort = page.getByLabel('Порядок товаров');
-    const box = page.locator('app-product-browser label.sort');
+    const frame = page.locator('app-product-browser label.sort');
     await sort.click();
     await sort.selectOption('deshevle');
     await expect(page).toHaveURL(/\?sort=deshevle$/);
     await expect(sort).toBeFocused();
-    await expect(box).toHaveCSS('outline-style', 'none');
+    await expect(frame).toHaveCSS('outline-style', 'none');
     await expect(sort).toHaveCSS('outline-style', 'none');
-    // с клавиатуры: с «Фильтры» по Tab — рамка у всей кнопки (значок + слово + стрелка)
-    await page.getByRole('button', { name: 'Фильтры', exact: true }).focus();
+    // с клавиатуры: с чипа «Бренд» по Tab — рамка у всей кнопки (значок + слово + стрелка)
+    await chip(page, 'Бренд').focus();
     await page.keyboard.press('Tab');
     await expect(sort).toBeFocused();
-    await expect(box).toHaveCSS('outline-style', 'solid');
+    await expect(frame).toHaveCSS('outline-style', 'solid');
     await expect(sort).toHaveCSS('outline-style', 'none');
   });
 
@@ -264,9 +382,11 @@ test.describe('фильтры каталога (N105, ADR 0010)', () => {
   test('ссылка с фильтрами открывает выбор; неизвестные значения — мимо', async ({ page }) => {
     await page.goto('/tovary?prichina=zhirnaya-kozha,net-takoy&utm_source=ig');
     await expect(page.locator('app-product-card')).toHaveCount(7);
-    await expect(
-      page.getByRole('button', { name: 'Убрать фильтр: Жирная кожа головы' }),
-    ).toBeVisible();
+    await expect(chip(page, 'Причина')).toHaveAttribute(
+      'aria-label',
+      'Причина: Жирная кожа головы',
+    );
+    await expect(robots(page)).toHaveAttribute('content', 'noindex, follow');
   });
 
   test('главная: под товарами фокуса — «Все товары» с теми же фильтрами, грузятся у экрана', async ({
@@ -283,7 +403,34 @@ test.describe('фильтры каталога (N105, ADR 0010)', () => {
     await all.scrollIntoViewIfNeeded();
     await expect(all.locator('app-product-card')).toHaveCount(61);
     await expect(all.locator('h3.block-title').first()).toHaveText('Лосьоны и спреи');
+    await expect(chip(page, 'Задача')).toBeEnabled();
+    // Адрес с фильтром на главной — meta появляется вместе с блоком (заголовок ставит Worker сразу)
+    await chip(page, 'Тип').click();
+    await box(page, 'Шампуни').check();
+    await expect(robots(page)).toHaveAttribute('content', 'noindex, follow');
   });
+
+  for (const [name, view, filters] of [
+    ['телефон', { width: 375, height: 812 }, '.chips-row'],
+    ['компьютер', { width: 1280, height: 800 }, '.sheet'],
+  ] as const) {
+    test(`главная, ${name}: фильтр липнет только внутри «Все товары» и уезжает с концом блока`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(view);
+      await openCatalog(page, '/');
+      const all = page.locator('#vse-tovary');
+      await all.scrollIntoViewIfNeeded();
+      await expect(all.locator('app-product-card')).toHaveCount(61);
+      const panel = all.locator(`app-product-browser ${filters}`);
+      await all.locator('app-product-card').nth(30).scrollIntoViewIfNeeded();
+      await expect(panel).toBeInViewport();
+      await all.evaluate((el) => {
+        window.scrollBy(0, el.getBoundingClientRect().bottom + 8);
+      });
+      await expect(panel).not.toBeInViewport();
+    });
+  }
 });
 
 test.describe('подборки', () => {
