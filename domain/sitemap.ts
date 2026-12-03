@@ -64,13 +64,16 @@ export const sitemapXml = (
   ].join('\n');
 };
 
+/** Фильтры каталога (ключи `content/facets.json`) и порядок: сетка та же, страница одна (N127, ADR 0010). */
+const CATALOG_PARAMS = ['zadacha', 'prichina', 'tip', 'brend', 'sort'];
+
 export const robotsTxt = (site: Pick<Site, 'domain'>): string =>
   [
     'User-agent: *',
     'Disallow: /api/',
     // «/_…» — закрытые страницы (/_bloki — все блоки на одной странице)
     'Disallow: /_',
-    `Clean-param: ${LINK_PARAMS.join('&')} /`,
+    `Clean-param: ${[...LINK_PARAMS, ...CATALOG_PARAMS].join('&')} /`,
     `Sitemap: ${absoluteUrl(site, '/sitemap.xml')}`,
     '',
   ].join('\n');

@@ -17,7 +17,6 @@ import {
   type FacetSelection,
   type SortOrder,
   facetView,
-  isFilteredAddress,
   parseSelection,
   parseSort,
   selectionParams,
@@ -31,7 +30,6 @@ import { Catalog } from '../core/catalog';
 import { collections } from '../core/collections-data';
 import { Content } from '../core/content';
 import { ScrollRestore } from '../core/scroll-restore';
-import { Seo } from '../core/seo';
 import { facets } from '../core/facets-data';
 import { ProductCard } from './product-card';
 
@@ -65,7 +63,6 @@ export class ProductBrowser {
   private readonly catalog = inject(Content).site.catalog;
   private readonly facets = facets;
   private readonly products = inject(Catalog).products;
-  private readonly seo = inject(Seo);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly sheet = viewChild<ElementRef<HTMLDialogElement>>('sheet');
@@ -127,7 +124,6 @@ export class ProductBrowser {
           parseSelection(this.facets, Object.fromEntries(map.keys.map((k) => [k, map.get(k)]))),
         );
         this.sort.set(parseSort(map.get('sort')));
-        this.seo.robots(isFilteredAddress(this.router.url));
       });
       destroyRef.onDestroy(() => {
         sub.unsubscribe();

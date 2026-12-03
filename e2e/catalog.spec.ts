@@ -113,7 +113,6 @@ const box = (page: Page, name: string) =>
   page.getByRole('checkbox', { name: new RegExp(`^${name} \\d+$`) });
 const chip = (page: Page, name: string) =>
   page.locator('app-product-browser .group-chip', { hasText: name });
-const robots = (page: Page) => page.locator('meta[name="robots"]');
 
 /** Страница и строка чипов не шире окна (N127: прокрутки вбок нет). */
 const noSideScroll = async (page: Page) => {
@@ -134,7 +133,6 @@ test.describe('фильтры каталога: компьютер — коло�
   }) => {
     await openCatalog(page);
     await expect(page.locator('app-product-browser .chips-row')).toBeHidden();
-    await expect(robots(page)).toHaveCount(0);
     await box(page, 'Для роста').check();
     await expect(box(page, 'Для роста')).toBeFocused();
     await box(page, 'Шампуни').check();
@@ -143,7 +141,8 @@ test.describe('фильтры каталога: компьютер — коло�
     await expect(page.locator('app-product-card')).toHaveCount(2);
     const first = await page.locator('app-product-card').first().boundingBox();
     expect(first?.y).toBeLessThan(800);
-    await expect(robots(page)).toHaveAttribute('content', 'noindex, follow');
+    // Адрес с фильтром не закрыт от поиска: дубль склеивает canonical без параметров (N127)
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       'https://gustota.by/tovary',
@@ -159,7 +158,6 @@ test.describe('фильтры каталога: компьютер — коло�
     await expect(page).toHaveURL(/\/tovary$/);
     await expect(page.getByText('61 товар', { exact: true })).toBeVisible();
     await expect(page.locator('app-product-card')).toHaveCount(61);
-    await expect(robots(page)).toHaveCount(0);
   });
 
   test('колонка липкая; выбор после прокрутки возвращает к началу товаров', async ({ page }) => {
@@ -386,7 +384,6 @@ test.describe('фильтры каталога: порядок и ссылки',
       'aria-label',
       'Причина: Жирная кожа головы',
     );
-    await expect(robots(page)).toHaveAttribute('content', 'noindex, follow');
   });
 
   test('главная: под товарами фокуса — «Все товары» с теми же фильтрами, грузятся у экрана', async ({
@@ -404,10 +401,6 @@ test.describe('фильтры каталога: порядок и ссылки',
     await expect(all.locator('app-product-card')).toHaveCount(61);
     await expect(all.locator('h3.block-title').first()).toHaveText('Лосьоны и спреи');
     await expect(chip(page, 'Задача')).toBeEnabled();
-    // Адрес с фильтром на главной — meta появляется вместе с блоком (заголовок ставит Worker сразу)
-    await chip(page, 'Тип').click();
-    await box(page, 'Шампуни').check();
-    await expect(robots(page)).toHaveAttribute('content', 'noindex, follow');
   });
 
   for (const [name, view, filters] of [
@@ -508,6 +501,7 @@ test.describe('поисковые файлы', () => {
   test('robots.txt — Clean-param и ссылка на sitemap', async ({ request }) => {
     const robots = await (await request.get('/robots.txt')).text();
     expect(robots).toContain('Clean-param: kol&promo');
+    expect(robots).toContain('&zadacha&prichina&tip&brend&sort /');
     expect(robots).toContain('Sitemap: https://gustota.by/sitemap.xml');
   });
   test('feed.yml — YML для Директа: товары в BYN, скрытых нет (задача 14)', async ({ request }) => {

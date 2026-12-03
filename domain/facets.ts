@@ -134,20 +134,3 @@ export const facetView = (
     ),
   };
 };
-
-const FILTERED_PATHS: ReadonlySet<string> = new Set(['/', '/tovary']);
-/** Ключи фильтров `content/facets.json` и порядка. */
-const FILTER_PARAMS: ReadonlySet<string> = new Set(['zadacha', 'prichina', 'tip', 'brend', 'sort']);
-
-/**
- * Адрес каталога или главной с фильтром или порядком — закрыт от поиска (N127): дубли страницы без параметров.
- * Одно правило для заголовка Worker и `<meta robots>`; метки рекламы и неизвестные параметры не считаются.
- */
-export const isFilteredAddress = (url: string): boolean => {
-  const [address = ''] = url.split('#');
-  const [path = '', query = ''] = address.split('?');
-  return (
-    FILTERED_PATHS.has(path) &&
-    query.split('&').some((pair) => FILTER_PARAMS.has(pair.split('=')[0] ?? ''))
-  );
-};

@@ -35,15 +35,10 @@ export class Seo {
     this.property('og:url', url);
     if (page.image) this.property('og:image', absoluteUrl(this.site, page.image));
     else this.meta.removeTag(`property='og:image'`);
-    this.robots(page.noindex === true);
+    if (page.noindex) this.name('robots', 'noindex, follow');
+    else this.meta.removeTag(`name='robots'`);
     this.canonical(url);
     this.jsonLd(page.jsonLd ?? []);
-  }
-
-  /** Закрыть страницу от поиска или открыть: адрес с фильтрами меняется без смены страницы (N127). */
-  robots(noindex: boolean): void {
-    if (noindex) this.name('robots', 'noindex, follow');
-    else this.meta.removeTag(`name='robots'`);
   }
 
   private name(name: string, content: string): void {

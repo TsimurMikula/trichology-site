@@ -19,8 +19,7 @@
     "not_found_handling": "none",
     "html_handling": "drop-trailing-slash",
     // Рабочее: Worker для API и адресов без файла — существующая статика не тратит лимит запросов.
-    // Главная и каталог — тоже через Worker: заголовок noindex адресам с фильтрами (N127).
-    "run_worker_first": ["/api/*", "/", "/tovary"],
+    "run_worker_first": ["/api/*"],
   },
   "env": {
     "test": {

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   facetView,
-  isFilteredAddress,
   parseSelection,
   parseSort,
   selectionParams,
@@ -224,26 +223,5 @@ describe('сортировка каталога (тикет 16 п. 2, N120)', ()
   it('исходный список не меняется', () => {
     sortProducts(priced, 'deshevle');
     expect(ids(priced)).toEqual(['b', 'a', 'c', 'd']);
-  });
-});
-
-describe('isFilteredAddress — адрес с фильтром или порядком закрыт от поиска (N127)', () => {
-  it('каталог и главная с параметром фильтра или порядка — да', () => {
-    expect(isFilteredAddress('/tovary?tip=shampuni')).toBe(true);
-    expect(isFilteredAddress('/?sort=deshevle')).toBe(true);
-    for (const key of ['zadacha', 'prichina', 'tip', 'brend', 'sort']) {
-      expect(isFilteredAddress(`/tovary?utm_source=ig&${key}=x#vverh`), key).toBe(true);
-    }
-  });
-
-  it('без параметров, с метками рекламы и неизвестными параметрами — нет', () => {
-    expect(isFilteredAddress('/tovary')).toBe(false);
-    expect(isFilteredAddress('/')).toBe(false);
-    expect(isFilteredAddress('/tovary?utm_source=x')).toBe(false);
-    expect(isFilteredAddress('/tovary?cvet=zelenyi')).toBe(false);
-  });
-
-  it('другие страницы с таким параметром — нет: фильтр есть только в каталоге и на главной', () => {
-    expect(isFilteredAddress('/uhod?tip=shampuni')).toBe(false);
   });
 });

@@ -1,9 +1,9 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { validateContent, type ContentInput } from '../domain/content.ts';
-import { isFilteredAddress } from '../domain/facets.ts';
 import { featuredIds } from '../domain/featured.ts';
 import { REGIONS, findOffices, parseOffices } from '../domain/offices.ts';
+import { robotsTxt } from '../domain/sitemap.ts';
 import {
   answerQuestion,
   encodeAnswers,
@@ -186,10 +186,14 @@ describe('отделения Белпочты (belpost-offices.json, тикет 
   });
 });
 
-describe('facets.json и noindex (N127)', () => {
-  it('каждый ключ фильтра закрывает адрес от поиска: новый фильтр — добавить в domain/facets', () => {
-    for (const { key } of read('facets') as { key: string }[]) {
-      expect(isFilteredAddress(`/tovary?${key}=x`), key).toBe(true);
-    }
+describe('facets.json и Clean-param (N127)', () => {
+  it('каждый ключ фильтра и порядок — в Clean-param: Яндекс склеивает такие адреса с каталогом', () => {
+    const line = robotsTxt({ domain: 'https://example.by' })
+      .split('\n')
+      .find((l) => l.startsWith('Clean-param:'));
+    const params = line?.split(' ')[1]?.split('&');
+    const keys = (read('facets') as { key: string }[]).map((f) => f.key);
+    for (const key of [...keys, 'sort']) expect(params, key).toContain(key);
+    expect(line?.length).toBeLessThanOrEqual(500); // предел правила у Яндекса
   });
 });
