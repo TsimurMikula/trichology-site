@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Фильтр каталога N127 — прототип</title>
+<!--
+  ПРОТОТИП N127 (throwaway): какой вид фильтра каталога выбрать. Не код сайта.
+  Данные настоящие: data.js собирает build.mjs из content/*.json тем же domain/, что и сайт (61 товар в сетке).
+  Варианты в адресе: компьютер ?d=side (колонка слева, выбран) | row (строка раскрывашек);
+  телефон ?m=chips (чипы групп, выбран) | sheet (почти как есть). Выбор фильтров — как на сайте: ?zadacha=…&tip=…&sort=…
+  Переключатель вариантов — плашка внизу слева или стрелки ← →.
+  Запуск: preview «filter-mockup» (.claude/launch.json) → http://localhost:4311/mockup/n127-filter/
+-->
+<link rel="stylesheet" href="../../src/styles/tokens.css">
+<style>
+  @font-face { font-family: 'Golos Text'; font-weight: 400; src: url('../../public/fonts/golos-text-cyrillic-400.woff2') format('woff2'); }
+  @font-face { font-family: 'Golos Text'; font-weight: 700; src: url('../../public/fonts/golos-text-cyrillic-700.woff2') format('woff2'); }
+  @font-face { font-family: 'Golos Text'; font-weight: 800; src: url('../../public/fonts/golos-text-cyrillic-800.woff2') format('woff2'); }
+  @font-face { font-family: 'Golos Text'; font-weight: 400; src: url('../../public/fonts/golos-text-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF; }
+  @font-face { font-family: 'Golos Text'; font-weight: 700; src: url('../../public/fonts/golos-text-latin-700.woff2') format('woff2'); unicode-range: U+0000-00FF; }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 var(--fs-body) / 1.45 var(--font); -webkit-tap-highlight-color: transparent; }
+  button, select, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Каркас страницы — упрощённая копия /tovary, чтобы варианты стояли «в жизни» */
+  .site { display: flex; align-items: center; gap: var(--space-6); max-width: var(--wide-width); margin: 0 auto; padding: var(--space-4) var(--gutter); }
+  .logo { font-weight: 800; font-size: 1.25rem; }
+  .nav { display: none; gap: var(--space-5); font-weight: 700; font-size: 0.875rem; }
+  .menu { margin-left: auto; font-size: 1.5rem; }
+  main { max-width: var(--wide-width); margin: 0 auto; padding: 0 var(--gutter) 6rem; }
+  .crumbs { margin: var(--space-2) 0 0; color: var(--muted); font-size: var(--fs-small); }
+  h1 { margin: var(--space-2) 0 var(--space-2); font-size: var(--fs-title); }
+  .intro { margin: 0 0 var(--space-3); color: var(--muted); }
+  .hint { margin: 0 0 var(--space-3); color: var(--muted); }
+  .hint b { color: var(--primary); }
+  .note { margin: 0 0 var(--space-5); padding-left: var(--space-3); border-left: 3px solid var(--primary); font-size: 0.875rem; }
+  @media (width >= 900px) {
+    .nav { display: flex; }
+    .menu { display: none; }
+    h1 { font-size: var(--fs-section); }
+  }
+
+  /* Главная (?page=home) — только чтобы блок «Все товары» стоял в своём окружении */
+  .hero { padding: var(--space-6) 0 var(--space-4); }
+  .hero h1 { font-size: var(--fs-display); line-height: 1.1; }
+  .cta { display: inline-flex; align-items: center; min-height: var(--control-height); padding: 0 var(--space-6); border-radius: var(--radius-control); background: var(--primary); color: var(--on-primary); font-weight: 700; }
+  .bt { margin: var(--space-section) 0 var(--space-4); font-size: var(--fs-section); line-height: 1.15; }
+  .qchips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .qchips span { padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--surface); font-weight: 700; }
+  .dark { margin-top: var(--space-section); padding: var(--space-8); border-radius: var(--radius-card); background: var(--dark); color: var(--on-dark); }
+  .dark h2 { margin: 0 0 var(--space-2); font-size: var(--fs-section); }
+  /* Карточки (упрощённо: фото, бренд, название, цена) */
+  .gt { margin: var(--space-8) 0 var(--space-4); font-size: var(--fs-subtitle); }
+  .gt:first-child { margin-top: 0; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
+  .card .ph { aspect-ratio: 1; display: grid; place-items: center; background: var(--surface); }
+  .card img { width: 80%; height: 80%; object-fit: contain; }
+  .card .in { padding: var(--space-3); }
+  .card .brand { margin: 0; color: var(--muted); font-size: var(--fs-small); font-weight: 700; }
+  .card h3 { margin: var(--space-1) 0; font-size: 0.9375rem; line-height: 1.25; }
+  .card .tag { margin: 0 0 var(--space-2); color: var(--muted); font-size: var(--fs-small); }
+  .card .price { margin: 0; font-size: var(--fs-small); color: var(--muted); }
+  .card .price b { color: var(--ink); font-size: 1.125rem; }
+  .none { color: var(--muted); }
+  @media (width >= 900px) { .cards { grid-template-columns: repeat(3, 1fr); gap: var(--space-5); } }
+
+  /* Общие кусочки фильтра */
+  .found { margin: 0; color: var(--muted); font-size: var(--fs-small); font-weight: 700; }
+  .reset { min-height: 2.75rem; padding: 0 var(--space-2); border: 0; background: none; color: var(--muted); font-weight: 700; font-size: 0.875rem; cursor: pointer; }
+  .reset.link { color: var(--primary); }
+  .sort { display: inline-flex; align-items: center; gap: var(--space-1); border-radius: var(--radius-control); }
+  .sort svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentcolor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .sort select { min-height: 2.75rem; padding: 0 var(--space-2); border: 0; background: transparent; font-weight: 700; font-size: 0.9375rem; cursor: pointer; }
+  .badge { display: inline-grid; place-items: center; min-width: 1.375rem; height: 1.375rem; padding: 0 var(--space-1); border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); font-size: var(--fs-small); font-weight: 700; }
+  .picked { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin: var(--space-3) 0 0; }
+  .pchip { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 2.25rem; padding: 0 var(--space-3) 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--soft); font-weight: 700; font-size: 0.875rem; cursor: pointer; }
+  .pchip .x { color: var(--muted); font-size: 1.125rem; line-height: 1; }
+  .icon { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentcolor; stroke-width: 2; stroke-linecap: round; }
+
+  /* Список вариантов: группа — fieldset, вариант — флажок, название, число справа; ноль — бледный, не нажимается */
+  fieldset.g { min-width: 0; margin: 0; padding: 0; border: 0; }
+  fieldset.g legend { padding: 0; font-weight: 700; }
+  .opt { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-3); align-items: center; min-height: 3rem; padding: 0 var(--space-2); border-radius: var(--radius-control); cursor: pointer; }
+  .opt input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--primary); cursor: inherit; }
+  .opt .n { color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+  .opt:has(input:checked) { font-weight: 700; }
+  .opt:has(input:disabled) { opacity: 0.45; cursor: default; }
+  @media (hover: hover) { .opt:not(:has(input:disabled)):hover { background: var(--soft); } }
+  .more { min-height: 2.25rem; padding: 0 var(--space-2); border: 0; background: none; color: var(--primary); font-weight: 700; font-size: 0.875rem; cursor: pointer; }
+
+  /* ===== Компьютер, вариант side — колонка слева, липкая ===== */
+  .layout { display: block; }
+  .side, .dbar, .rbar { display: none; }
+  @media (width >= 900px) {
+    [data-d='side'] .layout { display: grid; grid-template-columns: 18rem minmax(0, 1fr); gap: var(--space-8); align-items: start; }
+    [data-d='side'] .side { display: block; position: sticky; top: var(--space-4); max-height: calc(100dvh - var(--space-8)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+    .side-head { display: flex; align-items: center; justify-content: space-between; min-height: 2.75rem; margin-bottom: var(--space-2); }
+    .side-head b { font-size: var(--fs-subtitle); }
+    .side fieldset.g + fieldset.g { margin-top: var(--space-4); }
+    .side fieldset.g legend { padding-left: var(--space-2); font-size: 0.9375rem; }
+    .side .opt { min-height: 2rem; gap: var(--space-2); font-size: 0.9375rem; }
+    .side .opt input { width: 1.125rem; height: 1.125rem; }
+    [data-d='side'] .rbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 2.75rem; }
+    [data-d='side'] .rbar + .gt, [data-d='side'] .picked + .gt { margin-top: var(--space-5); }
+  }
+
+  /* ===== Компьютер, вариант row — строка раскрывашек над сеткой ===== */
+  @media (width >= 900px) {
+    [data-d='row'] .dbar { display: flex; align-items: center; gap: var(--space-2); }
+    [data-d='row'] .dbar .found { margin-left: auto; margin-right: var(--space-3); }
+    .dd { position: relative; }
+    .ddb { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; padding: 0 var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); font-weight: 700; font-size: 0.9375rem; cursor: pointer; }
+    .ddb[aria-expanded='true'] { border-color: var(--ink); }
+    .ddb.on { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+    .ddb::after { width: 0.4rem; height: 0.4rem; margin: 0 0 var(--space-1) var(--space-1); border-right: 2px solid currentcolor; border-bottom: 2px solid currentcolor; content: ''; rotate: 45deg; }
+    .pop { position: absolute; z-index: var(--layer-menu); top: calc(100% + var(--space-2)); left: 0; width: 18rem; max-height: 26rem; overflow-y: auto; padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
+    .pop .opt { min-height: 2.5rem; }
+    [data-d='row'] .dbar + .gt, [data-d='row'] .picked + .gt { margin-top: var(--space-5); }
+  }
+
+  /* ===== Телефон ===== */
+  .mbar, .mline { display: flex; }
+  @media (width >= 900px) { .mbar, .mline, .mbar ~ .found, .mbar ~ .picked:not(.dpicked) { display: none; } }
+  /* На телефоне выбранное видно в чипах групп и в «Найдено N · Сбросить»; чипы с крестиком — у компьютера и в варианте sheet */
+  @media (width < 900px) { .dpicked-wrap, .dpicked { display: none; } }
+  .mbar { position: sticky; z-index: var(--layer-sticky); top: 0; gap: var(--space-2); align-items: center; margin: 0 calc(-1 * var(--gutter)); padding: var(--space-2) var(--gutter); background: var(--bg); flex-wrap: wrap; }
+  .mbar.stuck { box-shadow: 0 1px 0 var(--line); }
+  .mline { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-2); margin-bottom: var(--space-2); }
+  .mline .reset { padding: 0 var(--space-1); }
+  .mline .left { display: flex; align-items: center; gap: var(--space-1); }
+  .mline .found { white-space: nowrap; }
+  .all, .gchip { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--surface); font-weight: 700; font-size: 0.9375rem; white-space: nowrap; cursor: pointer; }
+  /* Всё в 335 px (375 − поля): «Фильтры» — значок (подпись для чтения с экрана), у чипов групп без стрелок */
+  [data-m='chips'] .mbar { gap: var(--space-1); }
+  .all { position: relative; justify-content: center; width: 2.75rem; padding: 0; }
+  .all .badge { position: absolute; top: 0; right: calc(-1 * var(--space-1)); }
+  /* Ширина: без прокрутки вбок. Чипы тянутся на всю строку; в чипе — только название группы (выбранное — зелёным,
+     сами варианты — в подписи для чтения с экрана), иначе «Шампуни» / «Задача · 2» не влезают в 320 px. Уже 340 px — перенос */
+  .gchip { flex: 1 0 auto; justify-content: center; padding: 0 var(--space-2); font-size: 0.875rem; }
+  .gchip.on { background: var(--primary); color: var(--on-primary); }
+  /* Вариант sheet: одна кнопка «Фильтры» (как сейчас), но строка липкая */
+  .allp { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; padding: 0 var(--space-5) 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); font-weight: 700; font-size: 0.9375rem; cursor: pointer; }
+  .allp .badge { background: var(--on-primary); color: var(--primary); }
+  [data-m='sheet'] .mbar { justify-content: space-between; overflow: visible; }
+
+  /* Панель снизу (телефон): шапка и «Показать N» на месте, список между ними прокручивается */
+  .sheet { box-sizing: border-box; width: 100%; max-width: 100%; max-height: 88dvh; margin: auto 0 0; padding: 0; border: 0; border-radius: var(--radius-card) var(--radius-card) 0 0; background: var(--bg); color: var(--ink); }
+  .sheet[open] { display: flex; flex-direction: column; animation: up 0.2s ease-out; }
+  .sheet::backdrop { background: var(--backdrop); }
+  @keyframes up { from { transform: translateY(30%); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .sheet[open] { animation: none; } }
+  .sh-head { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-2) var(--space-2) var(--space-1) var(--gutter); }
+  .sh-head b { margin-right: auto; font-size: var(--fs-subtitle); }
+  .close { width: 2.75rem; height: 2.75rem; border: 0; border-radius: var(--radius-pill); background: none; font-size: 1.75rem; line-height: 1; cursor: pointer; }
+  .sh-body { flex: 1; padding: 0 calc(var(--gutter) - var(--space-2)) var(--space-3); overflow-y: auto; overscroll-behavior: contain; }
+  .sh-body fieldset.g + fieldset.g { margin-top: var(--space-2); }
+  .acc { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 3rem; padding: 0 var(--space-2); border: 0; background: none; font-weight: 700; font-size: 1rem; text-align: left; cursor: pointer; }
+  .acc .sel { flex: 1; overflow: hidden; color: var(--muted); font-size: 0.875rem; font-weight: 400; white-space: nowrap; text-overflow: ellipsis; }
+  .acc::after { flex: none; width: 0.5rem; height: 0.5rem; margin: 0 var(--space-2) var(--space-1) auto; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); content: ''; rotate: 45deg; }
+  .acc[aria-expanded='true']::after { margin-bottom: calc(-1 * var(--space-1)); rotate: 225deg; }
+  .sh-foot { padding: var(--space-3) var(--gutter) var(--space-4); box-shadow: 0 -1px 0 var(--line); }
+  .show { width: 100%; min-height: var(--control-height); border: 0; border-radius: var(--radius-control); background: var(--primary); color: var(--on-primary); font-weight: 700; font-size: var(--fs-button); cursor: pointer; }
+  .show:disabled { background: var(--soft); color: var(--muted); cursor: default; }
+
+  /* Плашка прототипа — не часть дизайна */
+  .proto { position: fixed; z-index: 20; left: var(--space-3); bottom: var(--space-3); display: flex; align-items: center; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-pill); background: var(--ink); color: var(--surface); font-size: var(--fs-small); font-weight: 700; }
+  .proto button { width: 2rem; height: 2rem; border: 0; border-radius: var(--radius-pill); background: none; color: inherit; cursor: pointer; }
+  .proto span { padding: 0 var(--space-1); }
+</style>
+</head>
+<body>
+<header class="site">
+  <span class="logo">густота</span>
+  <nav class="nav"><span>Каталог</span><span>Подбор</span><span>Доставка и оплата</span><span>Контакты</span></nav>
+  <span class="menu" aria-hidden="true">☰</span>
+</header>
+<main>
+  <div id="head-catalog">
+    <p class="crumbs">Густота / Каталог</p>
+    <h1>Каталог</h1>
+    <p class="intro">Средства против выпадения и для роста волос. Цены в BYN.</p>
+    <p class="hint">Не знаете, с чего начать? <b>Подбор за 1 минуту →</b></p>
+    <p class="note">Оплата на почте при получении. Доставка 5 BYN, от 300 BYN — бесплатно.</p>
+  </div>
+  <!-- ?page=home: главная из home.json упрощённо — блок «Все товары» стоит между «Рекомендуем» и «Как идёт курс» -->
+  <div id="head-home" hidden>
+    <div class="hero"><h1>Волосы выпадают сильнее обычного?</h1>
+      <p class="intro">Ответьте на несколько коротких вопросов — подскажем средство и сколько месяцев его применять. Без регистрации.</p>
+      <span class="cta">Подобрать средство за 1 минуту</span></div>
+    <h2 class="bt">Что вас беспокоит?</h2>
+    <div class="qchips"><span>Волосы выпадают сильнее обычного</span><span>Волос стало меньше</span><span>Хочу гуще и крепче</span><span>Хочу отрастить бороду</span><span>Пока не знаю</span></div>
+    <h2 class="bt">Рекомендуем</h2>
+    <p class="intro">С этих проще всего начать: подобрали против выпадения — лосьоны, ампулы и шампуни к ним.</p>
+    <div class="cards" id="featured"></div>
+    <h2 class="bt" id="all-title">Все товары</h2>
+  </div>
+  <section id="app" aria-label="Все товары"></section>
+  <div id="tail-home" hidden>
+    <div class="dark"><h2>Как идёт курс</h2><p>Честно, без «результата за неделю». Волосы растут медленно, поэтому курс — от трёх месяцев.</p></div>
+    <h2 class="bt">Как заказать</h2><p class="intro">Выберите средство → «Заказать» → оплата на почте.</p>
+    <h2 class="bt">Вопросы</h2><p class="intro">…</p>
+  </div>
+</main>
+<dialog id="sheet" class="sheet" aria-labelledby="sheet-title"></dialog>
+<div class="proto" id="proto"></div>
+
+<script src="data.js"></script>
+<script>
+'use strict';
+const { facets, groups, products } = window.DATA;
+const byId = new Map(products.map((p) => [p.id, p]));
+const ITEMS = ['товар', 'товара', 'товаров'];
+const plural = (n, f) => f[n % 10 === 1 && n % 100 !== 11 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 1 : 2];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const VARIANTS = {
+  d: [['side', 'Колонка слева — выбор'], ['row', 'Строка раскрывашек']],
+  m: [['chips', 'Чипы групп — выбор'], ['sheet', 'Почти как есть']],
+};
+
+// ---- Логика — копия domain/facets.ts (facetView): внутри группы «или», между — «и», число с учётом других групп
+const matches = (f, p) =>
+  (!f.type || f.type.includes(p.type)) && (!f.brand || f.brand.includes(p.brand)) &&
+  (!f.concern || f.concern.some((c) => p.concerns.includes(c)));
+const passes = (facet, ids, p) => ids.length === 0 || facet.options.some((o) => ids.includes(o.id) && matches(o.filter, p));
+function facetView(sel) {
+  const picked = (f) => sel[f.key] ?? [];
+  const list = products.filter((p) => facets.every((f) => passes(f, picked(f), p)));
+  return {
+    list,
+    facets: facets.map((facet) => {
+      const base = products.filter((p) => facets.every((f) => f === facet || passes(f, picked(f), p)));
+      return { ...facet, options: facet.options.map((o) => {
+        const count = base.filter((p) => matches(o.filter, p)).length;
+        const selected = picked(facet).includes(o.id);
+        return { ...o, count, selected, disabled: count === 0 && !selected };
+      }) };
+    }),
+    chips: facets.flatMap((f) => f.options.filter((o) => picked(f).includes(o.id)).map((o) => ({ key: f.key, id: o.id, title: o.title }))),
+  };
+}
+
+// ---- Состояние: выбор и порядок — в адресе (как на сайте), остальное — в памяти
+const ui = { sheet: null, pop: null, brandsAll: false, acc: {} };
+let sel = {}, sort = 'rekomenduem', d = 'side', m = 'chips', page = 'catalog';
+function readUrl() {
+  const q = new URLSearchParams(location.search);
+  sel = Object.fromEntries(facets.map((f) => {
+    const asked = new Set((q.get(f.key) ?? '').split(','));
+    return [f.key, f.options.filter((o) => asked.has(o.id)).map((o) => o.id)];
+  }));
+  sort = ['deshevle', 'dorozhe'].includes(q.get('sort')) ? q.get('sort') : 'rekomenduem';
+  d = q.get('d') === 'row' ? 'row' : 'side';
+  m = q.get('m') === 'sheet' ? 'sheet' : 'chips';
+  page = q.get('page') === 'home' ? 'home' : 'catalog';
+}
+function writeUrl(push) {
+  const q = new URLSearchParams();
+  for (const f of facets) if (sel[f.key].length) q.set(f.key, sel[f.key].join(','));
+  if (sort !== 'rekomenduem') q.set('sort', sort);
+  if (d !== 'side') q.set('d', d);
+  if (m !== 'chips') q.set('m', m);
+  if (page === 'home') q.set('page', 'home');
+  const url = `${location.pathname}${q.size ? `?${decodeURIComponent(q.toString())}` : ''}`;
+  history[push ? 'pushState' : 'replaceState'](null, '', url);
+}
+function toggle(key, id) {
+  const ids = sel[key];
+  const next = ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id];
+  sel = { ...sel, [key]: facets.find((f) => f.key === key).options.filter((o) => next.includes(o.id)).map((o) => o.id) };
+  writeUrl(true);
+}
+function reset(key) {
+  sel = Object.fromEntries(facets.map((f) => [f.key, key && f.key !== key ? sel[f.key] : []]));
+  writeUrl(true);
+}
+
+// ---- Разметка
+const ICON_F = '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h8m5 0h1M3 14h1m5 0h8"/><circle cx="13.5" cy="6" r="2"/><circle cx="6.5" cy="14" r="2"/></svg>';
+const sortSelect = () => `<label class="sort"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 15V4M3 7l3-3 3 3M14 5v11M11 13l3 3 3-3"/></svg><select aria-label="Порядок товаров" data-act="sort" data-f="sort">
+  ${[['rekomenduem', 'Рекомендуем'], ['deshevle', 'Дешевле'], ['dorozhe', 'Дороже']].map(([v, t]) => `<option value="${v}"${sort === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
+const found = (v, short = false) => `<p class="found" aria-live="polite">${v.chips.length && !short ? 'Найдено ' : ''}${v.list.length} ${plural(v.list.length, ITEMS)}</p>`;
+const pickedChips = (v) => v.chips.length ? `<div class="picked">${v.chips.map((c) =>
+  `<button class="pchip" type="button" data-act="rm" data-key="${c.key}" data-id="${c.id}" data-f="rm-${c.key}-${c.id}" aria-label="Убрать фильтр: ${esc(c.title)}">${esc(c.title)} <span class="x" aria-hidden="true">×</span></button>`).join('')}
+  <button class="reset" type="button" data-act="reset" data-f="reset-picked">Сбросить</button></div>` : '';
+// Подпись группы: один короткий вариант — им самим («Шампуни»), иначе «Задача · 2»
+const chipLabel = (f, s) => s.length === 1 && s[0].length <= 14 ? s[0] : s.length ? `${f.title} · ${s.length}` : f.title;
+const summary = (f) => f.options.filter((o) => o.selected).map((o) => o.title);
+function options(f, { limit = Infinity } = {}) {
+  const shown = f.options.filter((o, i) => i < limit || o.selected);
+  return shown.map((o) => `<label class="opt"><input type="checkbox" data-key="${f.key}" data-id="${o.id}" data-f="o-${f.key}-${o.id}"${o.selected ? ' checked' : ''}${o.disabled ? ' disabled' : ''}><span class="t">${esc(o.title)}</span><span class="n">${o.count}</span></label>`).join('');
+}
+const H = () => (page === 'home' ? 'h3' : 'h2');
+function cards(v) {
+  if (!v.list.length) return `<p class="none">Под такой выбор товаров нет. <button class="reset link" type="button" data-act="reset" data-f="reset-none">Сбросить фильтры</button></p>`;
+  const card = (p) => `<article class="card"><div class="ph">${p.img ? `<img src="../../public/img/${p.img}-480.webp" alt="${esc(p.alt)}" loading="lazy">` : ''}</div>
+    <div class="in"><p class="brand">${esc(p.brand)}</p><h3>${esc(p.name)}</h3><p class="tag">${esc(p.tag)}</p><p class="price"><b>${p.price} BYN</b> за 1 ${esc(p.unit)}</p></div></article>`;
+  if (v.flat) return v.list.map(card).join('');
+  const inList = new Set(v.list.map((p) => p.id));
+  if (sort !== 'rekomenduem') {
+    const list = [...v.list].sort((a, b) => sort === 'deshevle' ? a.price - b.price : b.price - a.price);
+    return `<h2 class="vh">${sort === 'deshevle' ? 'Сначала дешевле' : 'Сначала дороже'}</h2><div class="cards">${list.map(card).join('')}</div>`;
+  }
+  return groups.map((g) => {
+    const items = g.ids.filter((id) => inList.has(id)).map((id) => byId.get(id));
+    return items.length ? `<${H()} class="gt">${esc(g.title)}</${H()}><div class="cards">${items.map(card).join('')}</div>` : '';
+  }).join('');
+}
+
+function desktopSide(v) {
+  return `<aside class="side" aria-label="Фильтры">
+    <div class="side-head"><b>Фильтры</b>${v.chips.length ? '<button class="reset" type="button" data-act="reset" data-f="reset-side">Сбросить</button>' : ''}</div>
+    ${v.facets.map((f) => {
+      const long = f.key === 'brend' && !ui.brandsAll && f.options.length > 6;
+      return `<fieldset class="g"><legend>${esc(f.title)}</legend>${options(f, { limit: long ? 5 : Infinity })}
+        ${long ? `<button class="more" type="button" data-act="brands" data-f="brands" aria-expanded="false">Все бренды · ${f.options.length}</button>` : ''}</fieldset>`;
+    }).join('')}</aside>`;
+}
+function desktopRow(v) {
+  return `<div class="dbar">${v.facets.map((f) => {
+    const s = summary(f);
+    const label = chipLabel(f, s);
+    const open = ui.pop === f.key;
+    return `<div class="dd"><button class="ddb${s.length ? ' on' : ''}" type="button" data-act="pop" data-key="${f.key}" data-f="pop-${f.key}" aria-expanded="${open}" aria-controls="pop-${f.key}">${esc(label)}</button>
+      ${open ? `<div class="pop" id="pop-${f.key}"><fieldset class="g"><legend class="vh">${esc(f.title)}</legend>${options(f)}</fieldset></div>` : ''}</div>`;
+  }).join('')}${found(v)}${sortSelect()}</div>`;
+}
+function phoneBar(v) {
+  if (m === 'sheet') {
+    return `<div class="mbar"><button class="allp" type="button" data-act="sheet" data-key="all" data-f="sheet-all" aria-haspopup="dialog">${ICON_F} Фильтры${v.chips.length ? ` <span class="badge">${v.chips.length}</span>` : ''}</button>${sortSelect()}</div>
+      ${found(v)}${pickedChips(v)}`;
+  }
+  return `<div class="mbar" aria-label="Фильтры" role="group">
+      <button class="all" type="button" data-act="sheet" data-key="all" data-f="sheet-all" aria-haspopup="dialog">${ICON_F}<span class="vh">Все фильтры</span>${v.chips.length ? ` <span class="badge">${v.chips.length}<span class="vh"> выбрано</span></span>` : ''}</button>
+      ${v.facets.map((f) => {
+        const s = summary(f);
+        return `<button class="gchip${s.length ? ' on' : ''}" type="button" data-act="sheet" data-key="${f.key}" data-f="sheet-${f.key}" aria-haspopup="dialog"${s.length ? ` aria-label="${esc(f.title)}: ${esc(s.join(', '))}"` : ''}>${esc(f.title)}</button>`;
+      }).join('')}</div>
+    <div class="mline"><div class="left">${found(v, true)}${v.chips.length ? '<button class="reset" type="button" data-act="reset" data-f="reset-line">Сбросить</button>' : ''}</div>${sortSelect()}</div>`;
+}
+function sheetHtml(v) {
+  const key = ui.sheet;
+  const one = key !== 'all' ? v.facets.find((f) => f.key === key) : null;
+  const isOpen = (f) => ui.acc[f.key] ?? (f.open === true || (m === 'sheet' && f.key === 'tip') || summary(f).length > 0);
+  const body = one
+    ? `<fieldset class="g"><legend class="vh">${esc(one.title)}</legend>${options(one)}</fieldset>`
+    : v.facets.map((f) => `<fieldset class="g"><legend class="vh">${esc(f.title)}</legend>
+        <button class="acc" type="button" data-act="acc" data-key="${f.key}" data-f="acc-${f.key}" aria-expanded="${isOpen(f)}">${esc(f.title)} <span class="sel">${isOpen(f) ? '' : esc(summary(f).join(', '))}</span></button>
+        ${isOpen(f) ? options(f) : ''}</fieldset>`).join('');
+  return `<div class="sh-head"><b id="sheet-title">${one ? esc(one.title) : 'Фильтры'}</b>
+      ${!one && v.chips.length ? '<button class="reset" type="button" data-act="reset" data-f="reset-sheet">Сбросить</button>' : ''}
+      <button class="close" type="button" data-act="close" data-f="close" aria-label="Закрыть фильтры">×</button></div>
+    <div class="sh-body">${body}</div>
+    <div class="sh-foot"><button class="show" type="button" data-act="close" data-f="show"${v.list.length ? '' : ' disabled'}>${v.list.length ? `Показать ${v.list.length} ${plural(v.list.length, ITEMS)}` : 'Ничего не нашли — уберите фильтр'}</button></div>`;
+}
+
+// ---- Отрисовка; фокус остаётся на том же элементе (data-f), прокрутка панели — на месте
+const app = document.getElementById('app');
+const sheet = document.getElementById('sheet');
+function render() {
+  const v = facetView(sel);
+  const focusKey = document.activeElement?.dataset?.f;
+  const bodyScroll = sheet.querySelector('.sh-body')?.scrollTop ?? 0;
+  app.dataset.d = d; app.dataset.m = m;
+  document.getElementById('head-catalog').hidden = page === 'home';
+  document.getElementById('head-home').hidden = page !== 'home';
+  document.getElementById('tail-home').hidden = page !== 'home';
+  app.setAttribute('aria-labelledby', page === 'home' ? 'all-title' : '');
+  app.innerHTML = `${phoneBar(v)}${d === 'row' ? desktopRow(v) + pickedChips(v).replace('class="picked"', 'class="picked dpicked"') : ''}
+    <div class="layout">${d === 'side' ? desktopSide(v) : ''}<div class="results">
+      ${d === 'side' ? `<div class="rbar">${found(v)}${sortSelect()}</div><div class="dpicked-wrap">${pickedChips(v)}</div>` : ''}
+      ${cards(v)}</div></div>`;
+  if (sheet.open) {
+    sheet.innerHTML = sheetHtml(v);
+    sheet.querySelector('.sh-body').scrollTop = bodyScroll;
+  }
+  if (focusKey) {
+    const root = sheet.open ? sheet : app;
+    root.querySelector(`[data-f="${focusKey}"]`)?.focus({ preventScroll: true });
+  }
+  renderProto();
+}
+function renderProto() {
+  const wide = matchMedia('(width >= 900px)').matches;
+  const [k, list, cur] = wide ? ['d', VARIANTS.d, d] : ['m', VARIANTS.m, m];
+  const i = list.findIndex(([id]) => id === cur);
+  document.getElementById('proto').innerHTML = `<button type="button" data-proto="-1" aria-label="Прошлый вариант">‹</button><span>${wide ? 'Компьютер' : 'Телефон'}: ${String.fromCharCode(65 + i)} · ${list[i][1]}</span><button type="button" data-proto="1" aria-label="Следующий вариант">›</button><button type="button" data-page style="width:auto;padding:0 var(--space-3)">${page === 'home' ? '→ Каталог' : '→ Главная'}</button>`;
+  document.getElementById('proto').dataset.k = k;
+}
+function cycle(step) {
+  const k = document.getElementById('proto').dataset.k;
+  const list = VARIANTS[k];
+  const i = list.findIndex(([id]) => id === (k === 'd' ? d : m));
+  const next = list[(i + step + list.length) % list.length][0];
+  if (k === 'd') d = next; else m = next;
+  ui.pop = null; writeUrl(false); render();
+}
+
+// Выбрали в середине списка — показать начало товаров (под липкой строкой на телефоне)
+function toResults() {
+  const target = matchMedia('(width >= 900px)').matches ? app.querySelector('.results') : app;
+  const top = target.getBoundingClientRect().top + scrollY - 8;
+  if (scrollY > top) scrollTo({ top, behavior: 'instant' });
+}
+
+// ---- События
+let opener = null;
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.matches('input[data-key]')) { toggle(t.dataset.key, t.dataset.id); render(); if (!sheet.open) toResults(); }
+  if (t.matches('select[data-act="sort"]')) { sort = t.value; writeUrl(true); render(); }
+});
+document.addEventListener('click', (e) => {
+  const p = e.target.closest('[data-proto]');
+  if (p) { cycle(Number(p.dataset.proto)); return; }
+  if (e.target.closest('[data-page]')) { page = page === 'home' ? 'catalog' : 'home'; writeUrl(false); render(); scrollTo(0, 0); return; }
+  const b = e.target.closest('[data-act]');
+  if (ui.pop && !e.target.closest('.dd')) { ui.pop = null; render(); }
+  if (!b) { if (e.target === sheet) closeSheet(); return; }
+  const { act, key, id } = b.dataset;
+  if (act === 'rm') { toggle(key, id); render(); toResults(); }
+  else if (act === 'reset') { reset(); render(); toResults(); }
+  else if (act === 'brands') { ui.brandsAll = true; render(); app.querySelector('[data-f="o-brend-hairmeet"]')?.focus(); }
+  else if (act === 'pop') { ui.pop = ui.pop === key ? null : key; render(); }
+  else if (act === 'acc') { ui.acc[key] = !(b.getAttribute('aria-expanded') === 'true'); render(); }
+  else if (act === 'sheet') { opener = b.dataset.f; ui.sheet = key; sheet.innerHTML = ''; sheet.showModal(); render(); sheet.querySelector('[data-f="close"]').focus(); }
+  else if (act === 'close') { closeSheet(); }
+});
+function closeSheet() { sheet.close(); }
+sheet.addEventListener('close', () => { ui.sheet = null; ui.acc = {}; render(); toResults(); app.querySelector(`[data-f="${opener}"]`)?.focus({ preventScroll: true }); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && ui.pop) { const k = ui.pop; ui.pop = null; render(); app.querySelector(`[data-f="pop-${k}"]`)?.focus(); }
+  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.target.closest('input, select, textarea, [contenteditable], dialog')) cycle(e.key === 'ArrowLeft' ? -1 : 1);
+});
+addEventListener('popstate', () => { readUrl(); render(); });
+addEventListener('resize', () => renderProto());
+// Тень под липкой строкой телефона — только когда она прилипла
+addEventListener('scroll', () => app.querySelector('.mbar')?.classList.toggle('stuck', app.getBoundingClientRect().top < 0), { passive: true });
+
+readUrl();
+document.getElementById('featured').innerHTML = cards({ list: DATA.featured.map((id) => byId.get(id)) , flat: true });
+render();
+</script>
+</body>
+</html>

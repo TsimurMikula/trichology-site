@@ -12,6 +12,12 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "4310", "--directory", "mockup/7d"],
       "port": 4310
+    },
+    {
+      "name": "filter-mockup",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "4311", "--bind", "127.0.0.1"],
+      "port": 4311
     }
   ]
 }
